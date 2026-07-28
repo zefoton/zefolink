@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id" class="scroll-smooth dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,7 +12,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="font-sans antialiased overflow-hidden">
+<body class="font-sans antialiased overflow-hidden bg-gray-900 text-gray-100">
     {{-- Nature splash with organic particles --}}
     <div class="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-nature-gradient">
 
@@ -90,8 +90,15 @@
             </span>
         </div>
 
+        {{-- Splash disable coming soon --}}
+        <div class="absolute bottom-16 left-0 right-0 flex items-center justify-center">
+            <span class="badge bg-gray-800/60 text-gray-300 border border-gray-600 backdrop-blur-sm">
+                <x-icon name="sparkles" class="h-3 w-3 inline mr-1" /> Opsi nonaktifkan splash — Coming Soon
+            </span>
+        </div>
+
         {{-- Navigation dots indicator --}}
-        <div class="absolute bottom-20 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
+        <div class="absolute bottom-24 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
             <span class="h-1.5 w-1.5 rounded-full bg-nature-400 animate-pulse-soft"></span>
             <span class="h-1.5 w-1.5 rounded-full bg-nature-300 animate-pulse-soft" style="animation-delay: 0.3s;"></span>
             <span class="h-1.5 w-1.5 rounded-full bg-nature-200 animate-pulse-soft" style="animation-delay: 0.6s;"></span>

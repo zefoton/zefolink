@@ -17,9 +17,6 @@
         <h1 class="mt-8 text-4xl font-extrabold tracking-tight sm:text-6xl text-shadow-nature animate-fade-up" style="animation-delay: 0.2s;">
             Satu link untuk <span class="text-gradient-nature">semua</span> yang kamu bagikan
         </h1>
-        <p class="mx-auto mt-6 max-w-2xl text-lg text-nature-700/90 dark:text-bio-200 leading-relaxed animate-fade-up" style="animation-delay: 0.4s;">
-            Buat shortlink custom seperti <code class="font-mono text-nature-600">{{ preg_replace('#^https?://#', '', config('shortlink.base_url')) }}/datajanuari</code>, halaman biolink, dan pantau setiap klik dengan analytics mendalam.
-        </p>
 
         {{-- Inline shortener --}}
         <div class="mx-auto mt-10 max-w-2xl text-left animate-fade-up" style="animation-delay: 0.6s;">
@@ -75,12 +72,14 @@
 <section class="mx-auto max-w-6xl px-4 py-16">
     <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
         @foreach ([
-            ['🔗', 'Custom Shortlink', 'Ubah URL panjang jadi ringkas. Pilih kode sendiri, cek ketersediaan realtime, plus QR code otomatis.'],
-            ['📊', 'Analytics Mendalam', 'Lacak klik realtime: perangkat, browser, OS, negara, referrer, dan tren harian dalam grafik interaktif.'],
-            ['🌟', 'Biolink Cantik', 'Halaman bezn.me/@kamu dengan banyak link, drag & drop, tema light/dark, dan tombol yang bisa dikustomisasi.'],
-        ] as [$emoji, $t, $d])
+            ['link', 'Custom Shortlink', 'Ubah URL panjang jadi ringkas. Pilih kode sendiri, cek ketersediaan realtime, plus QR code otomatis.'],
+            ['chart', 'Analytics Mendalam', 'Lacak klik realtime: perangkat, browser, OS, negara, referrer, dan tren harian dalam grafik interaktif.'],
+            ['star', 'Biolink Cantik', 'Halaman bezn.me/@kamu dengan banyak link, drag & drop, tema gelap, dan tombol yang bisa dikustomisasi.'],
+        ] as [$icon, $t, $d])
             <div class="organic-card card-adaptive reveal-on-scroll bio-interactive">
-                <div class="mb-3 text-3xl animate-float">{{ $emoji }}</div>
+                <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-nature-200/60 to-bio-200/40 text-nature-600 animate-float">
+                    <x-icon :name="$icon" class="h-6 w-6" />
+                </div>
                 <h3 class="text-lg font-semibold">{{ $t }}</h3>
                 <p class="mt-2 text-sm text-nature-600 dark:text-bio-300">{{ $d }}</p>
             </div>

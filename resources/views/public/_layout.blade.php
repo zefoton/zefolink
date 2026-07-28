@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id" class="scroll-smooth dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,17 +8,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    (function () {
-        const pref = localStorage.getItem('bezn-theme') || 'auto';
-        if (pref === 'dark' || (pref === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-        }
-    })();
-
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="font-sans antialiased bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100">
-    <header class="sticky top-0 z-40 border-b border-bio-200/60 bg-white/70 backdrop-blur-md dark:border-gray-700 dark:bg-gray-900/70">
+<body class="font-sans antialiased bg-gray-900 text-gray-100">
+    <header class="sticky top-0 z-40 border-b border-bio-200/60 bg-gray-800/70 backdrop-blur-md dark:border-gray-700 dark:bg-gray-900/70">
         <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
             <a href="{{ route('home') }}" class="flex items-center gap-2 group">
                 <div class="relative flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-nature-500 to-bio-500 shadow-nature transition-all duration-500 group-hover:shadow-nature-lg animate-morph">
@@ -43,7 +36,7 @@
 
     @yield("content")
 
-    <footer class="relative border-t border-bio-200/60 bg-white/40 backdrop-blur-sm dark:border-gray-700 dark:bg-gray-900/40">
+    <footer class="relative border-t border-bio-200/60 bg-gray-800/40 backdrop-blur-sm dark:border-gray-700 dark:bg-gray-900/40">
         <div class="pointer-events-none absolute inset-0 overflow-hidden">
             <div class="absolute -left-20 -bottom-20 h-40 w-40 animate-blob-morph bg-gradient-to-br from-nature-200/30 to-bio-200/20 blur-2xl"></div>
             <div class="absolute -right-20 -bottom-20 h-48 w-48 animate-blob-morph bg-gradient-to-tr from-bio-200/40 to-nature-200/30 blur-2xl" style="animation-delay: -7s;"></div>

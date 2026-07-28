@@ -27,7 +27,11 @@
                 @endphp
                 <a href="{{ isset($preview) && $preview ? $item->url : route('biolink.item.click', $item) }}"
                    target="_blank" rel="noopener" class="{{ $base }} {{ $style }}">
-                    <span class="text-lg" style="color: {{ $item->icon_color }}">{{ $item->icon ?: '🔗' }}</span>
+                    @if ($item->icon)
+                     <span class="text-lg" style="color: {{ $item->icon_color }}">{!! $item->icon !!}</span>
+                 @else
+                     <span class="text-lg" style="color: {{ $item->icon_color }}"><x-icon name="link" class="h-5 w-5 inline" /></span>
+                 @endif
                     <span class="flex-1">{{ $item->title }}</span>
                 </a>
             @empty
@@ -35,6 +39,8 @@
             @endforelse
         </div>
 
-        <a href="{{ url('/') }}" class="mt-10 text-xs {{ $dark ? 'text-gray-400' : 'text-gray-400' }}">⚡ Powered by BeznLink</a>
+        <a href="{{ url('/') }}" class="mt-10 text-xs {{ $dark ? 'text-gray-400' : 'text-gray-400' }}">
+            <x-icon name="zap" class="inline h-3 w-3 mr-1" /> Powered by BeznLink
+        </a>
     </div>
 </div>

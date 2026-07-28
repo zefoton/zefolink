@@ -21,7 +21,7 @@
                 <p class="mt-3"><span class="text-3xl font-extrabold">{{ $price }}</span><span class="text-sm text-gray-400">{{ $per }}</span></p>
                 <ul class="mt-6 flex-1 space-y-2 text-sm">
                     @foreach ($features as $f)
-                        <li class="flex items-center gap-2"><span class="text-green-500">✓</span> {{ $f }}</li>
+                        <li class="flex items-center gap-2"><x-icon name="check" class="h-4 w-4 text-green-500" /> {{ $f }}</li>
                     @endforeach
                 </ul>
                 <a href="{{ route('register') }}" class="{{ $popular ? 'btn-primary' : 'btn-secondary' }} mt-6">Pilih {{ $name }}</a>

@@ -1,26 +1,14 @@
 <x-layouts.dashboard title="Preferensi">
     <div class="mx-auto max-w-2xl">
-        <div class="card">
-            <h2 class="mb-4 font-semibold">Tampilan</h2>
-            <form method="POST" action="{{ route('settings.preferences.update') }}" class="space-y-4"
-                  x-data="{ theme: '{{ $user->theme_preference }}' }">
-                @csrf @method('PUT')
-                <div>
-                    <label class="label">Tema Default</label>
-                    <div class="grid grid-cols-3 gap-3">
-                        @foreach (['light' => '☀️ Light', 'dark' => '🌙 Dark', 'auto' => '💻 Auto'] as $val => $lbl)
-                            <label class="cursor-pointer rounded-xl border-2 p-4 text-center text-sm font-medium transition"
-                                   :class="theme === '{{ $val }}' ? 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-200' : 'border-gray-200 dark:border-gray-700'">
-                                <input type="radio" name="theme_preference" value="{{ $val }}" x-model="theme"
-                                       @change="$store.theme.pref = '{{ $val }}'; localStorage.setItem('bezn-theme', '{{ $val }}')" class="sr-only">
-                                {{ $lbl }}
-                            </label>
-                        @endforeach
-                    </div>
-                    <p class="mt-2 text-xs text-gray-400">Perubahan tema langsung diterapkan di browser ini. Klik simpan untuk menyimpan sebagai default akun.</p>
+        <div class="organic-card">
+            <h2 class="mb-4 font-semibold text-nature-800 dark:text-bio-100">Tampilan</h2>
+            <div class="rounded-xl border border-dashed border-bio-300 p-6 text-center">
+                <div class="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-morph-100 dark:bg-morph-900/40">
+                    <x-icon name="sparkles" class="h-6 w-6 text-morph-500" />
                 </div>
-                <div class="flex justify-end"><button class="btn-primary">Simpan</button></div>
-            </form>
+                <p class="text-sm font-medium text-nature-800 dark:text-bio-100">Mode gelap aktif permanen</p>
+                <p class="mt-1 text-xs text-nature-500 dark:text-bio-400">Saat ini interface hanya mendukung tema gelap. Opsi tema lain akan hadir di update mendatang.</p>
+            </div>
         </div>
     </div>
 </x-layouts.dashboard>

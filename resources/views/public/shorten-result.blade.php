@@ -3,7 +3,9 @@
 @section('content')
 <section class="mx-auto flex min-h-[70vh] max-w-lg items-center px-4">
     <div class="card w-full text-center" x-data="{ copied: false }">
-        <div class="mb-3 text-5xl">🎉</div>
+        <div class="mb-3 text-5xl">
+            <x-icon name="sparkles" class="h-16 w-16 mx-auto text-brand-500" />
+        </div>
         <h1 class="text-xl font-bold">Shortlink kamu siap!</h1>
 
         <div class="mt-5 flex items-stretch">
@@ -14,7 +16,7 @@
                     @click="navigator.clipboard.writeText($refs.url.value); copied = true; setTimeout(() => copied = false, 1500)"
                     class="btn-primary rounded-l-none">
                 <span x-show="!copied"><x-icon name="copy" /> Salin</span>
-                <span x-show="copied" x-cloak>✓ Tersalin</span>
+                     <span x-show="copied" x-cloak class="text-green-500"><x-icon name="check" class="h-4 w-4 inline" /> Tersalin</span>
             </button>
         </div>
 
@@ -30,9 +32,9 @@
         @endif
 
         @guest
-            <p class="mt-6 rounded-lg bg-amber-50 p-3 text-xs text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">
-                ⏳ Link ini berlaku sampai
-                <strong>{{ $shortlink->expires_at?->translatedFormat('d F Y') }}</strong>.
+                <p class="mt-6 rounded-lg bg-amber-900/20 p-3 text-xs text-amber-300">
+                    <x-icon name="clock" class="inline h-3.5 w-3.5 mr-1" /> Link ini berlaku sampai
+                    <strong>{{ $shortlink->expires_at?->translatedFormat('d F Y') }}</strong>.
                 <a href="{{ route('register') }}" class="font-semibold underline">Daftar gratis</a>
                 untuk link permanen, password, dan analytics lengkap.
             </p>

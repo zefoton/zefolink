@@ -34,7 +34,7 @@
                     <div class="mt-1 text-xs">
                         <span x-show="status === 'idle'" class="text-gray-400">Kosongkan untuk kode acak. Min 3 karakter, huruf/angka/-/_.</span>
                         <span x-show="status === 'checking'" x-cloak class="text-gray-400">Mengecek…</span>
-                        <span x-show="status === 'available'" x-cloak class="text-green-500 font-medium">✓ Tersedia!</span>
+                        <span x-show="status === 'available'" x-cloak class="text-green-500 font-medium"><x-icon name="check" class="h-4 w-4 inline" /> Tersedia!</span>
                         <span x-show="status === 'reserved'" x-cloak class="text-amber-500">Kode ini dipesan sistem.</span>
                         <span x-show="status === 'invalid'" x-cloak class="text-amber-500">Format tidak valid.</span>
                         <div x-show="status === 'taken'" x-cloak class="text-red-500">

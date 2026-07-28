@@ -71,15 +71,17 @@
                 <p class="mt-3 text-nature-700 dark:text-bio-100">Dengan akun (gratis), kamu mendapat:</p>
                 <ul class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                     @foreach ([
-                        ['♾️', 'Link permanen', 'Tidak kadaluarsa otomatis.'],
-                        ['🔒', 'Password', 'Kunci link dengan password.'],
-                        ['⏰', 'Atur kadaluarsa', 'Tentukan sendiri kapan link mati.'],
-                        ['📊', 'Analytics lengkap', 'Klik per hari, perangkat, negara, dsb.'],
-                        ['✏️', 'Kelola & edit', 'Ubah, nonaktifkan, hapus kapan saja.'],
-                        ['🌟', 'Biolink', 'Halaman {{ $base }}/@kamu ala Linktree.'],
-                    ] as [$emoji, $t, $d])
+                        ['infinity', 'Link permanen', 'Tidak kadaluarsa otomatis.'],
+                        ['lock', 'Password', 'Kunci link dengan password.'],
+                        ['clock', 'Atur kadaluarsa', 'Tentukan sendiri kapan link mati.'],
+                        ['chart', 'Analytics lengkap', 'Klik per hari, perangkat, negara, dsb.'],
+                        ['edit', 'Kelola & edit', 'Ubah, nonaktifkan, hapus kapan saja.'],
+                        ['star', 'Biolink', 'Halaman {{ $base }}/@kamu ala Linktree.'],
+                    ] as [$icon, $t, $d])
                         <li class="flex gap-3 rounded-lg border border-nature-200/50 bg-white/60 p-3 dark:border-gray-800 dark:bg-gray-800/60 backdrop-blur-sm transition-all duration-300 hover:shadow-nature hover:scale-[1.01]">
-                            <span class="text-xl">{{ $emoji }}</span>
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-nature-100 dark:bg-gray-700 text-nature-600 dark:text-bio-300">
+                                <x-icon :name="$icon" class="h-4 w-4" />
+                            </span>
                             <span><strong class="block">{{ $t }}</strong><span class="text-sm text-nature-600 dark:text-bio-300">{{ $d }}</span></span>
                         </li>
                     @endforeach
@@ -123,7 +125,7 @@
                 <p class="mt-3 text-nature-700 dark:text-bio-100">
                     Halaman <code class="font-mono text-nature-600">{{ $base }}/@username</code> berisi banyak link
                     sekaligus — cocok untuk bio Instagram/TikTok. Atur di Dashboard → <strong class="text-nature-800 dark:text-bio-100">Biolink</strong>:
-                    tambah link, drag & drop untuk mengurutkan, toggle visibility, pilih tema light/dark, gaya tombol,
+                    tambah link, drag & drop untuk mengurutkan, toggle visibility, pilih tema gelap, gaya tombol,
                     dan warna/gradient background.
                 </p>
             </section>
@@ -131,17 +133,12 @@
             <section id="domain">
                 <h2 class="text-2xl font-bold">Custom domain</h2>
                 <p class="mt-3 text-nature-700 dark:text-bio-100">
-                    Pengguna berbayar (paket <strong class="text-nature-800 dark:text-bio-100">Business</strong>) bisa menyajikan link dari domain sendiri, mis.
-                    <code class="font-mono text-nature-600">links.brand.com/promo</code>. Langkah:
+                    Fitur custom domain akan hadir untuk pengguna paket <strong class="text-nature-800 dark:text-bio-100">Business</strong>.
+                    Saat ini masih <span class="badge bg-amber-900/40 text-amber-300 border border-amber-700">Coming Soon</span>.
                 </p>
-                <ol class="mt-3 list-decimal space-y-2 pl-5 text-nature-700 dark:text-bio-100">
-                    <li>Dashboard → <strong class="text-nature-800 dark:text-bio-100">Domain</strong> → masukkan host (mis. <code class="font-mono">links.brand.com</code>).</li>
-                    <li>Arahkan DNS domain tersebut (A/CNAME) ke server BeznLink.</li>
-                    <li>Tambahkan DNS <strong class="text-nature-800 dark:text-bio-100">TXT</strong> record berisi token verifikasi yang ditampilkan, lalu klik <strong class="text-nature-800 dark:text-bio-100">Verifikasi</strong>.</li>
-                    <li>Setelah terverifikasi, pilih domain itu saat membuat/mengedit shortlink.</li>
-                </ol>
-                <p class="mt-3 text-sm text-nature-500 dark:text-bio-400">
-                    Domain dasar aplikasi diatur admin lewat variabel <code class="font-mono">SHORTLINK_BASE_URL</code> di <code class="font-mono">.env</code>.
+                <p class="mt-3 text-nature-700 dark:text-bio-100">
+                    Yang akan datang: arahkan DNS domain (A/CNAME) ke server BeznLink, verifikasi via TXT record,
+                    lalu pilih domain saat membuat shortlink.
                 </p>
             </section>
 

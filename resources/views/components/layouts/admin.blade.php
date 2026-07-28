@@ -1,27 +1,20 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Admin' }} · {{ config('app.name') }}</title>
-    <script>
-        (function () {
-            const pref = localStorage.getItem('bezn-theme') || 'auto';
-            if (pref === 'dark' || (pref === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                document.documentElement.classList.add('dark');
-            }
-        })();
-    </script>
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="font-sans antialiased bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100">
+<body class="font-sans antialiased bg-gray-900 text-gray-100">
 <div x-data="{ sidebarOpen: false }" class="min-h-screen">
     <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false" class="fixed inset-0 z-30 bg-black/40 lg:hidden"></div>
 
     <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-           class="fixed inset-y-0 left-0 z-40 w-64 transform border-r border-gray-200 bg-white transition-transform duration-200 dark:border-gray-700 dark:bg-gray-800 lg:translate-x-0">
-        <div class="flex h-16 items-center gap-2 border-b border-gray-200 px-6 dark:border-gray-700">
+           class="fixed inset-y-0 left-0 z-40 w-64 transform border-r border-gray-700 bg-gray-800 transition-transform duration-200 dark:border-gray-700 dark:bg-gray-800 lg:translate-x-0">
+        <div class="flex h-16 items-center gap-2 border-b border-gray-700 px-6 dark:border-gray-700">
             <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-red-500 to-accent-500 text-white font-bold">A</div>
             <span class="text-lg font-bold tracking-tight">Admin<span class="text-red-500">Panel</span></span>
         </div>
@@ -35,11 +28,11 @@
     </aside>
 
     <div class="lg:pl-64">
-        <header class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-gray-200 bg-white/80 px-4 backdrop-blur dark:border-gray-700 dark:bg-gray-800/80 sm:px-6">
-            <button @click="sidebarOpen = !sidebarOpen" class="rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 lg:hidden"><x-icon name="menu" /></button>
+        <header class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-gray-700 bg-gray-800/80 px-4 backdrop-blur dark:border-gray-700 dark:bg-gray-800/80 sm:px-6">
+            <button @click="sidebarOpen = !sidebarOpen" class="rounded-lg p-2 text-gray-400 hover:bg-gray-700 dark:hover:bg-gray-700 lg:hidden"><x-icon name="menu" /></button>
             <h1 class="flex-1 text-base font-semibold lg:ml-2 sm:text-lg">{{ $title ?? 'Admin' }}</h1>
             <div class="flex items-center gap-2">
-                <span class="badge bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300">ADMIN</span>
+                <span class="badge bg-red-900/40 text-red-400">ADMIN</span>
                 <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn-secondary">Keluar</button></form>
             </div>
         </header>
@@ -47,7 +40,7 @@
         <main class="p-4 sm:p-6 lg:p-8">
             @if (session('status'))
                 <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 8000)"
-                     class="mb-6 flex items-start justify-between gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-900/30 dark:text-green-200">
+                     class="mb-6 flex items-start justify-between gap-3 rounded-xl border border-green-700 bg-green-900/30 px-4 py-3 text-sm text-green-300">
                     <span>{{ session('status') }}</span><button @click="show = false">&times;</button>
                 </div>
             @endif
