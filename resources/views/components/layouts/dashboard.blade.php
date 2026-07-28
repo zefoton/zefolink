@@ -17,7 +17,7 @@
 
     {{-- Sidebar --}}
     <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-           class="fixed inset-y-0 left-0 z-40 w-72 transform border-r border-morph-200/60 bg-gradient-to-b from-gray-800/90 via-gray-800/70 to-gray-900/80 transition-all duration-700 ease-out dark:border-gray-700 dark:from-gray-800/90 dark:via-gray-800/70 dark:to-gray-900/80 lg:translate-x-0 shadow-morph backdrop-blur-md"
+           class="fixed inset-y-0 left-0 z-40 w-72 transform overflow-y-auto border-r border-morph-200/60 bg-gradient-to-b from-gray-800/90 via-gray-800/70 to-gray-900/80 transition-all duration-700 ease-out dark:border-gray-700 dark:from-gray-800/90 dark:via-gray-800/70 dark:to-gray-900/80 lg:translate-x-0 shadow-morph backdrop-blur-md"
            @mouseenter="sidebarMorph = true" @mouseleave="sidebarMorph = false"
            :class="sidebarMorph ? 'w-80 shadow-morph-lg' : 'w-72'">
         <div class="flex h-16 items-center gap-3 border-b border-morph-200/40 px-6 dark:border-gray-700">

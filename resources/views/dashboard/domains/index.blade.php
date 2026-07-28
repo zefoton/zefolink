@@ -2,20 +2,20 @@
     <div class="mx-auto max-w-3xl space-y-6">
 
         @if (session('status'))
-            <div class="rounded-lg bg-green-50 p-3 text-sm text-green-700 dark:bg-green-900/20 dark:text-green-300">
+            <div class="rounded-lg bg-green-900/40 p-3 text-sm text-green-300 border border-green-700">
                 {{ session('status') }}
             </div>
         @endif
 
         <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <h1 class="text-xl font-bold">Custom Domain</h1>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                    Sajikan shortlink dari domainmu sendiri, mis. <code class="font-mono">links.brand.com/promo</code>.
+                <h1 class="text-xl font-bold text-gray-100">Custom Domain</h1>
+                <p class="mt-1 text-sm text-gray-400">
+                    Sajikan shortlink dari domainmu sendiri, mis. <code class="font-mono text-morph-300">links.brand.com/promo</code>.
                 </p>
             </div>
             @if ($isAdmin)
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1 text-xs font-medium text-red-700 dark:bg-red-900/30 dark:text-red-300">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-red-900/40 px-3 py-1 text-xs font-medium text-red-300 border border-red-700">
                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                     </svg>
@@ -27,8 +27,8 @@
         @if ($isAdmin)
             {{-- Admin add domain form (with user selector) --}}
             <div class="organic-card">
-                <h2 class="mb-3 font-semibold flex items-center gap-2">
-                    <svg class="h-5 w-5 text-morph-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <h2 class="mb-3 font-semibold text-gray-100 flex items-center gap-2">
+                    <svg class="h-5 w-5 text-morph-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="16"/><line x1="8" x2="16" y1="12" y2="12"/>
                     </svg>
                     Tambah domain (admin)
@@ -71,14 +71,14 @@
                     <div class="organic-card">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <p class="font-mono font-medium">{{ $domain->baseUrl() }}</p>
+                                <p class="font-mono font-medium text-morph-300">{{ $domain->baseUrl() }}</p>
                                 <p class="text-xs text-gray-400 mt-0.5">
                                     Pemilik: {{ $domain->user->name ?? '—' }} ({{ $domain->user->email ?? '—' }})
                                 </p>
                                 @if ($domain->is_verified)
                                     <span class="badge bg-green-900/40 text-green-300 border border-green-700"><x-icon name="check" class="h-3.5 w-3.5 inline mr-1" /> Terverifikasi</span>
                                 @else
-                                    <span class="badge bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">Menunggu verifikasi</span>
+                                    <span class="badge bg-amber-900/40 text-amber-300 border border-amber-700">Menunggu verifikasi</span>
                                 @endif
                             </div>
                             <div class="flex items-center gap-2">
@@ -91,7 +91,7 @@
                                 <form method="POST" action="{{ route('domains.destroy', $domain) }}"
                                       onsubmit="return confirm('Hapus domain ini? Shortlink terkait akan kembali ke domain utama.')">
                                     @csrf @method('DELETE')
-                                    <button class="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20" title="Hapus">
+                                    <button class="rounded-lg p-1.5 text-gray-400 hover:bg-red-900/20 hover:text-red-400 transition-colors" title="Hapus">
                                         <x-icon name="trash" class="h-4 w-4" />
                                     </button>
                                 </form>
@@ -99,32 +99,32 @@
                         </div>
 
                         @unless ($domain->is_verified)
-                            <div class="mt-3 rounded-lg bg-nature-50/60 p-3 text-xs dark:bg-gray-900/40">
-                                <p class="font-semibold text-nature-700 dark:text-bio-200">Cara verifikasi:</p>
-                                <ol class="mt-1 list-decimal space-y-1 pl-4 text-nature-600 dark:text-bio-300">
-                                    <li>Buat DNS record <code class="font-mono">A</code> / <code class="font-mono">CNAME</code> untuk <code class="font-mono">{{ $domain->host }}</code> ke server ini.</li>
-                                    <li>Tambahkan DNS <code class="font-mono">TXT</code> record dengan nilai:
-                                        <code class="mt-1 block break-all rounded bg-white px-2 py-1 font-mono text-brand-600 dark:bg-gray-800">{{ $domain->expectedTxt() }}</code>
+                            <div class="mt-3 rounded-lg bg-gray-900/60 p-3 text-xs border border-gray-700">
+                                <p class="font-semibold text-gray-200">Cara verifikasi:</p>
+                                <ol class="mt-1 list-decimal space-y-1 pl-4 text-gray-400">
+                                    <li>Buat DNS record <code class="font-mono text-morph-300">A</code> / <code class="font-mono text-morph-300">CNAME</code> untuk <code class="font-mono text-morph-300">{{ $domain->host }}</code> ke server ini.</li>
+                                    <li>Tambahkan DNS <code class="font-mono text-morph-300">TXT</code> record dengan nilai:
+                                        <code class="mt-1 block break-all rounded bg-gray-700 px-2 py-1 font-mono text-morph-300">{{ $domain->expectedTxt() }}</code>
                                     </li>
-                                    <li>Klik <strong>Verifikasi</strong> setelah DNS menyebar.</li>
+                                    <li>Klik <strong class="text-gray-200">Verifikasi</strong> setelah DNS menyebar.</li>
                                 </ol>
                             </div>
                         @endunless
                     </div>
                 @empty
-                    <div class="organic-card text-center text-sm text-nature-500/70 dark:text-bio-300">
+                    <div class="organic-card text-center text-sm text-gray-400">
                         Belum ada domain. Tambahkan yang pertama di atas.
                     </div>
                 @endforelse
             </div>
         @else
             {{-- Coming soon for non-admin --}}
-            <div class="organic-card border-2 border-dashed border-bio-300 text-center">
-                <div class="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-morph-100 dark:bg-morph-900/40 mx-auto">
-                    <x-icon name="globe" class="h-8 w-8 text-morph-500" />
+            <div class="organic-card border-2 border-dashed border-gray-600 text-center">
+                <div class="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-morph-900/40 mx-auto">
+                    <x-icon name="globe" class="h-8 w-8 text-morph-400" />
                 </div>
-                <h2 class="text-lg font-semibold text-gradient-nature">Custom Domain — Coming Soon</h2>
-                <p class="mx-auto mt-2 max-w-md text-sm text-nature-600 dark:text-bio-300">
+                <h2 class="text-lg font-semibold text-gray-100">Custom Domain — Coming Soon</h2>
+                <p class="mx-auto mt-2 max-w-md text-sm text-gray-400">
                     Fitur custom domain akan hadir untuk pengguna berbayar. Saat ini masih dalam pengembangan.
                 </p>
                 <span class="badge bg-amber-900/40 text-amber-300 border border-amber-700 mt-3">Coming Soon</span>

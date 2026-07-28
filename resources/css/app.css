@@ -6,8 +6,9 @@
 @tailwind utilities;
 
 /* ============================================================
-   BeznLink — Base + Component Styles
+   Base
    ============================================================ */
+[x-cloak] { display: none !important; }
 
 @layer base {
     :root {
@@ -48,13 +49,13 @@
         @apply btn bg-bio-500 text-white hover:bg-bio-600 hover:shadow-lg hover:shadow-bio-500/25 focus:ring-bio-400 active:scale-[0.98];
     }
     .card {
-        @apply rounded-2xl bg-white/80 p-6 shadow-sm ring-1 ring-gray-100 backdrop-blur-sm transition-all duration-500 hover:shadow-lg hover:shadow-brand-500/10 dark:bg-gray-800/80 dark:ring-gray-700;
+        @apply rounded-2xl bg-gray-800/80 p-6 shadow-sm ring-1 ring-gray-700 backdrop-blur-sm transition-all duration-500 hover:shadow-lg hover:shadow-morph-500/10 dark:bg-gray-800/80 dark:ring-gray-700;
     }
     .card-nature {
-        @apply rounded-3xl bg-bio-50/90 p-6 shadow-nature border border-bio-200/60 backdrop-blur-sm transition-all duration-500 hover:shadow-nature-lg hover:scale-[1.01];
+        @apply rounded-3xl bg-bio-50/90 p-6 shadow-nature border border-bio-200/60 backdrop-blur-sm transition-all duration-500 hover:shadow-nature-lg hover:scale-[1.01] dark:bg-gray-800/90 dark:border-gray-700;
     }
     .card-morph {
-        @apply rounded-3xl bg-gradient-to-br from-white/90 to-white/60 p-6 shadow-morph border border-morph-200/40 backdrop-blur-md transition-all duration-700 hover:shadow-morph-lg hover:scale-[1.02];
+        @apply rounded-3xl bg-gradient-to-br from-white/90 to-white/60 p-6 shadow-morph border border-morph-200/40 backdrop-blur-md transition-all duration-700 hover:shadow-morph-lg hover:scale-[1.02] dark:from-gray-800/90 dark:via-gray-900/60 dark:to-gray-800/90 dark:border-gray-700;
     }
     .input {
         @apply block w-full rounded-xl border-gray-200 shadow-sm transition-all duration-300 focus:border-nature-400 focus:ring-nature-400 focus:shadow-nature dark:border-gray-600 dark:bg-gray-900/70 dark:text-gray-100 dark:focus:border-bio-400 sm:text-sm;
@@ -75,13 +76,13 @@
         @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
     }
     .glass {
-        @apply bg-white/10 backdrop-blur-md border border-white/20;
+        @apply bg-white/10 backdrop-blur-md border border-white/20 dark:bg-gray-700/40 dark:border-gray-600;
     }
     .glass-nature {
-        @apply bg-bio-50/60 backdrop-blur-md border border-bio-200/40;
+        @apply bg-bio-50/60 backdrop-blur-md border border-bio-200/40 dark:bg-gray-800/60 dark:border-gray-700;
     }
     .glass-morph {
-        @apply bg-white/70 backdrop-blur-lg border border-white/30 shadow-morph;
+        @apply bg-white/70 backdrop-blur-lg border border-white/30 shadow-morph dark:bg-gray-800/70 dark:border-gray-600;
     }
     .text-gradient {
         @apply bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-accent-500;
@@ -93,7 +94,7 @@
         @apply bg-clip-text text-transparent bg-gradient-to-r from-morph-500 to-brand-500;
     }
     .organic-card {
-        @apply relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-bio-100/80 via-white/60 to-nature-100/80 p-8 shadow-nature border border-bio-200/30 backdrop-blur-sm transition-all duration-700 hover:shadow-nature-lg hover:scale-[1.01];
+        @apply relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-bio-100/80 via-white/60 to-nature-100/80 p-8 shadow-nature border border-bio-200/30 backdrop-blur-sm transition-all duration-700 hover:shadow-nature-lg hover:scale-[1.01] dark:from-gray-800/80 dark:via-gray-900/60 dark:to-gray-800/80 dark:border-gray-700;
     }
     .organic-card::before {
         content: '';

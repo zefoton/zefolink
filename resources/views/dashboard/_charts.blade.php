@@ -2,39 +2,51 @@
 @php($uid = $uid ?? 'a')
 
 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-    <x-stat label="Total" :value="number_format($data['summary']['total'])" icon="chart" accent="brand" />
-    <x-stat label="Hari Ini" :value="number_format($data['summary']['today'])" icon="eye" accent="accent" />
-    <x-stat label="Minggu Ini" :value="number_format($data['summary']['week'])" icon="globe" accent="green" />
-    <x-stat label="Bulan Ini" :value="number_format($data['summary']['month'])" icon="chart" accent="blue" />
+    <div class="organic-card text-center">
+        <p class="text-xs text-gray-400 uppercase tracking-wider">Total</p>
+        <p class="text-2xl font-bold text-gray-100">{{ number_format($data['summary']['total']) }}</p>
+    </div>
+    <div class="organic-card text-center">
+        <p class="text-xs text-gray-400 uppercase tracking-wider">Hari Ini</p>
+        <p class="text-2xl font-bold text-gray-100">{{ number_format($data['summary']['today']) }}</p>
+    </div>
+    <div class="organic-card text-center">
+        <p class="text-xs text-gray-400 uppercase tracking-wider">Minggu Ini</p>
+        <p class="text-2xl font-bold text-gray-100">{{ number_format($data['summary']['week']) }}</p>
+    </div>
+    <div class="organic-card text-center">
+        <p class="text-xs text-gray-400 uppercase tracking-wider">Bulan Ini</p>
+        <p class="text-2xl font-bold text-gray-100">{{ number_format($data['summary']['month']) }}</p>
+    </div>
 </div>
 
-<div class="mt-6 card">
-    <h2 class="mb-4 font-semibold">Tren Klik</h2>
+<div class="mt-6 organic-card">
+    <h2 class="mb-4 font-semibold text-nature-800 dark:text-bio-100">Tren Klik</h2>
     <canvas id="{{ $uid }}Trend" height="90"></canvas>
 </div>
 
 <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-    <div class="card">
-        <h2 class="mb-4 font-semibold">Perangkat</h2>
+    <div class="organic-card">
+        <h2 class="mb-4 font-semibold text-nature-800 dark:text-bio-100">Perangkat</h2>
         <canvas id="{{ $uid }}Devices" height="180"></canvas>
     </div>
-    <div class="card">
-        <h2 class="mb-4 font-semibold">Browser</h2>
+    <div class="organic-card">
+        <h2 class="mb-4 font-semibold text-nature-800 dark:text-bio-100">Browser</h2>
         <canvas id="{{ $uid }}Browsers" height="180"></canvas>
     </div>
     @isset($data['os'])
-    <div class="card">
-        <h2 class="mb-4 font-semibold">Sistem Operasi</h2>
+    <div class="organic-card">
+        <h2 class="mb-4 font-semibold text-nature-800 dark:text-bio-100">Sistem Operasi</h2>
         <canvas id="{{ $uid }}Os" height="180"></canvas>
     </div>
     @endisset
-    <div class="card">
-        <h2 class="mb-4 font-semibold">Negara Teratas</h2>
+    <div class="organic-card">
+        <h2 class="mb-4 font-semibold text-nature-800 dark:text-bio-100">Negara Teratas</h2>
         @forelse ($data['countries'] as $c)
             <div class="mb-2">
-                <div class="flex justify-between text-sm"><span>{{ $c->label }}</span><span class="font-semibold">{{ $c->total }}</span></div>
-                <div class="mt-1 h-2 rounded-full bg-gray-100 dark:bg-gray-700">
-                    <div class="h-2 rounded-full bg-brand-500" style="width: {{ $data['countries']->max('total') ? ($c->total / $data['countries']->max('total') * 100) : 0 }}%"></div>
+                <div class="flex justify-between text-sm"><span class="text-gray-300">{{ $c->label }}</span><span class="font-semibold text-gray-100">{{ $c->total }}</span></div>
+                <div class="mt-1 h-2 rounded-full bg-gray-700">
+                    <div class="h-2 rounded-full bg-nature-500" style="width: {{ $data['countries']->max('total') ? ($c->total / $data['countries']->max('total') * 100) : 0 }}%"></div>
                 </div>
             </div>
         @empty
@@ -43,13 +55,13 @@
     </div>
 </div>
 
-<div class="mt-6 card">
-    <h2 class="mb-4 font-semibold">Sumber Referrer</h2>
+<div class="mt-6 organic-card">
+    <h2 class="mb-4 font-semibold text-nature-800 dark:text-bio-100">Sumber Referrer</h2>
     <table class="min-w-full text-sm">
         <thead><tr class="text-left text-xs uppercase text-gray-400"><th class="py-2">Domain</th><th class="py-2 text-right">Klik</th></tr></thead>
-        <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+        <tbody class="divide-y divide-gray-700">
             @forelse ($data['referrers'] as $r)
-                <tr><td class="py-2">{{ $r->label === 'Unknown' ? 'Direct / Unknown' : $r->label }}</td><td class="py-2 text-right font-semibold">{{ $r->total }}</td></tr>
+                <tr><td class="py-2 text-gray-300">{{ $r->label === 'Unknown' ? 'Direct / Unknown' : $r->label }}</td><td class="py-2 text-right font-semibold text-gray-100">{{ $r->total }}</td></tr>
             @empty
                 <tr><td colspan="2" class="py-4 text-center text-gray-400">Belum ada data.</td></tr>
             @endforelse
@@ -64,7 +76,7 @@
 
         new Chart(document.getElementById('{{ $uid }}Trend'), {
             type: 'line',
-            data: { labels: @json($data['trend']['labels']), datasets: [{ data: @json($data['trend']['data']), borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.12)', fill: true, tension: 0.35, pointRadius: 2 }] },
+            data: { labels: @json($data['trend']['labels']), datasets: [{ data: @json($data['trend']['data']), borderColor: '#78894a', backgroundColor: 'rgba(120,137,74,0.12)', fill: true, tension: 0.35, pointRadius: 2 }] },
             options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: gridColor } }, x: { grid: { display: false } } } },
         });
 
@@ -77,7 +89,7 @@
 
         new Chart(document.getElementById('{{ $uid }}Browsers'), {
             type: 'bar',
-            data: { labels: @json($data['browsers']->pluck('label')), datasets: [{ data: @json($data['browsers']->pluck('total')), backgroundColor: '#ec4899', borderRadius: 6 }] },
+            data: { labels: @json($data['browsers']->pluck('label')), datasets: [{ data: @json($data['browsers']->pluck('total')), backgroundColor: '#95a35a', borderRadius: 6 }] },
             options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: gridColor } }, x: { grid: { display: false } } } },
         });
 

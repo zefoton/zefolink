@@ -1,7 +1,7 @@
 <x-layouts.dashboard title="Pengaturan Profil">
     <div class="mx-auto max-w-2xl space-y-6">
-        <div class="card">
-            <h2 class="mb-4 font-semibold">Informasi Profil</h2>
+        <div class="organic-card">
+            <h2 class="mb-4 font-semibold text-nature-800 dark:text-bio-100">Informasi Profil</h2>
             <form method="POST" action="{{ route('settings.profile.update') }}" class="space-y-4">
                 @csrf @method('PUT')
                 <div>
@@ -22,12 +22,12 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="flex justify-end"><button class="btn-primary">Simpan</button></div>
+                <div class="flex justify-end"><button class="btn-morph">Simpan</button></div>
             </form>
         </div>
 
-        <div class="card">
-            <h2 class="mb-4 font-semibold">Ganti Password</h2>
+        <div class="organic-card">
+            <h2 class="mb-4 font-semibold text-nature-800 dark:text-bio-100">Ganti Password</h2>
             <form method="POST" action="{{ route('settings.password.update') }}" class="space-y-4">
                 @csrf @method('PUT')
                 <div>
@@ -44,14 +44,14 @@
                     <label class="label">Konfirmasi Password Baru</label>
                     <input type="password" name="password_confirmation" class="input">
                 </div>
-                <div class="flex justify-end"><button class="btn-primary">Update Password</button></div>
+                <div class="flex justify-end"><button class="btn-morph">Update Password</button></div>
             </form>
         </div>
 
-        <div class="card">
-            <h2 class="mb-2 font-semibold">Plan</h2>
-            <p class="text-sm text-gray-500">Plan kamu saat ini: <span class="badge bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300 uppercase">{{ $user->plan }}</span></p>
-            <a href="{{ route('pricing') }}" class="mt-3 inline-block text-sm text-brand-600 hover:underline">Lihat paket lainnya →</a>
+        <div class="organic-card">
+            <h2 class="mb-2 font-semibold text-nature-800 dark:text-bio-100">Plan</h2>
+            <p class="text-sm text-gray-400">Plan kamu saat ini: <span class="badge bg-morph-900/40 text-morph-300 border border-morph-700 uppercase">{{ $user->plan }}</span></p>
+            <a href="{{ route('pricing') }}" class="mt-3 inline-block text-sm text-morph-400 hover:text-morph-300 transition-colors">Lihat paket lainnya →</a>
         </div>
     </div>
 </x-layouts.dashboard>

@@ -6,6 +6,8 @@ use App\Models\Biolink;
 use App\Models\BiolinkItem;
 use App\Services\AnalyticsService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class BiolinkController extends Controller
@@ -36,6 +38,7 @@ class BiolinkController extends Controller
             'background_gradient' => ['nullable', 'string', 'max:255'],
             'button_style' => ['required', Rule::in(['solid', 'outline', 'gradient', 'rounded'])],
             'theme_mode' => ['required', Rule::in(['light', 'dark'])],
+            'profile_image' => ['nullable', 'image', 'max:1024', 'mimes:png'],
         ];
 
         // Username can only be set on creation.
@@ -58,19 +61,63 @@ class BiolinkController extends Controller
                 'background_gradient' => $data['background_gradient'] ?? null,
                 'button_style' => $data['button_style'],
                 'theme_mode' => $data['theme_mode'],
+                'profile_image' => $this->storeProfileImage($request),
             ]);
         } else {
-            $biolink->update([
+            $updateData = [
                 'display_name' => $data['display_name'] ?? $biolink->display_name,
                 'bio' => $data['bio'] ?? null,
                 'background_color' => $data['background_color'] ?? $biolink->background_color,
                 'background_gradient' => $data['background_gradient'] ?? null,
                 'button_style' => $data['button_style'],
                 'theme_mode' => $data['theme_mode'],
-            ]);
+            ];
+
+            if ($request->hasFile('profile_image')) {
+                $this->deleteProfileImage($biolink);
+                $updateData['profile_image'] = $this->storeProfileImage($request);
+            }
+
+            $biolink->update($updateData);
         }
 
         return redirect()->route('biolink.edit')->with('status', 'Biolink disimpan. URL kamu: '.$biolink->publicUrl());
+    }
+
+    /**
+     * Securely store a PNG profile image.
+     */
+    private function storeProfileImage(Request $request): ?string
+    {
+        if (! $request->hasFile('profile_image')) {
+            return null;
+        }
+
+        $file = $request->file('profile_image');
+        
+        // Double-check MIME type server-side
+        $mime = $file->getClientMimeType();
+        if ($mime !== 'image/png') {
+            abort(422, 'Only PNG images are allowed.');
+        }
+
+        // Generate random filename to prevent path traversal and overwrite attacks
+        $filename = Str::random(40) . '.png';
+        
+        // Store in a dedicated directory outside public root, served via storage link
+        $path = $file->storeAs('biolink/avatars', $filename, 'public');
+
+        return $path;
+    }
+
+    /**
+     * Delete old profile image from storage.
+     */
+    private function deleteProfileImage(Biolink $biolink): void
+    {
+        if ($biolink->profile_image && Storage::disk('public')->exists($biolink->profile_image)) {
+            Storage::disk('public')->delete($biolink->profile_image);
+        }
     }
 
     /**

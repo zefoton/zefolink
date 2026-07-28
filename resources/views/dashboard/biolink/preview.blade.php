@@ -1,6 +1,7 @@
 <x-layouts.dashboard title="Preview Biolink">
     <div class="mx-auto max-w-md">
         <div class="mb-4 flex items-center justify-between">
+            <a href="{{ route('biolink.edit') }}" class="btn-secondary"><x-icon name="arrow-left" /> Kembali</a>
             <div x-data="{ copied: false }" class="flex items-center gap-2">
                 <code class="rounded bg-gray-100 px-2 py-1 font-mono text-sm text-brand-600 dark:bg-gray-700">{{ $biolink->publicUrl() }}</code>
                 <button @click="navigator.clipboard.writeText('{{ $biolink->publicUrl() }}'); copied = true; setTimeout(() => copied=false,1500)" class="text-gray-400 hover:text-brand-600"><x-icon name="copy" class="h-4 w-4" /></button>

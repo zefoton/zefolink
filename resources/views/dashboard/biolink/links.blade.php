@@ -44,7 +44,7 @@
                     <li data-id="{{ $item->id }}" class="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-900/40">
                         <span class="drag-handle cursor-grab text-gray-400"><x-icon name="drag" /></span>
                          @if ($item->icon)
-                             <span class="text-xl" style="color: {{ $item->icon_color }}">{!! $item->icon !!}</span>
+                             <span class="text-xl" style="color: {{ $item->icon_color }}">{{ $item->icon }}</span>
                          @else
                              <span class="text-xl" style="color: {{ $item->icon_color }}"><x-icon name="link" class="h-5 w-5 inline" /></span>
                          @endif
