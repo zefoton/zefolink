@@ -10,11 +10,6 @@ class SettingSeeder extends Seeder
 {
     public function run(): void
     {
-        Setting::updateOrCreate(
-            ['key' => 'base_url'],
-            ['value' => rtrim(env('SHORTLINK_BASE_URL', env('APP_URL', 'http://localhost')), '/'), 'type' => 'string']
-        );
-
         // Seed system domains if not exists
         $primary = Domain::firstOrCreate(
             ['host' => 'beznlink.xyz', 'scheme' => 'https'],
@@ -32,6 +27,12 @@ class SettingSeeder extends Seeder
                 'is_verified' => true,
                 'is_primary' => false,
             ]
+        );
+
+        // Sync base_url setting with primary domain
+        Setting::updateOrCreate(
+            ['key' => 'base_url'],
+            ['value' => $primary->baseUrl(), 'type' => 'string']
         );
     }
 }
