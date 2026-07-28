@@ -674,6 +674,86 @@ server {
 }
 ```
 
+### Deploy dengan aaPanel Reverse Proxy
+
+Jika kamu menggunakan aaPanel sebagai reverse proxy, pastikan konfigurasi berikut:
+
+#### 1. Build Assets untuk Produksi
+
+```bash
+cd /path/to/beznlink
+npm run build
+```
+
+Ini akan mengompilasi semua asset ke `public/build/`. **Jangan gunakan `npm run dev` di production** karena itu menjalankan Vite dev server yang berbeda.
+
+#### 2. Konfigurasi aaPanel
+
+Di aaPanel:
+
+1. **Buat Website Baru**:
+   - Domain: `dev.bezn.me`
+   - Root directory: `/path/to/beznlink/public`
+   - PHP version: 8.3+
+   - Pastikan document root mengarah ke folder `public/` Laravel, BUKAN root repository
+
+2. **Konfigurasi Reverse Proxy** (jika ada Nginx tambahan):
+   ```nginx
+   location / {
+       try_files $uri $uri/ /index.php?$query_string;
+   }
+   ```
+
+3. **SSL Certificate**:
+   - Install SSL via aaPanel untuk domain `dev.bezn.me`
+   - Atau gunakan Let's Encrypt
+
+4. **Set Permissions**:
+   ```bash
+   chown -R www-data:www-data /path/to/beznlink/storage
+   chown -R www-data:www-data /path/to/beznlink/bootstrap/cache
+   ```
+
+#### 3. Laravel Configuration
+
+Pastikan `.env` di production:
+
+```env
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://dev.bezn.me
+SHORTLINK_BASE_URL=https://dev.bezn.me
+```
+
+#### 4. Important: Vite Config
+
+`vite.config.js` **TIDAK PERLU** diubah untuk production. Konfigurasi `server.allowedHosts` hanya berfungsi untuk `npm run dev` (development). Di production, kamu hanya perlu `npm run build` dan serve static files.
+
+Jika kamu mendapatkan error "Blocked request. This host is not allowed" di production, itu berarti kamu masih menjalankan `npm run dev` (Vite dev server) di server. **Solusinya:**
+
+```bash
+# Jangan jalankan npm run dev di production
+# Build assets sekali saja:
+npm run build
+
+# Kemudian restart PHP-FPM / Nginx
+```
+
+#### 5. Verify Deployment
+
+```bash
+# Cek file build exists
+ls -la public/build/
+
+# Cek storage link
+ls -la public/storage
+
+# Test Laravel
+php artisan route:list --path=admin
+```
+
+---
+
 ---
 
 ## Troubleshooting
@@ -704,6 +784,20 @@ Jika get `database is locked`:
 # Pastikan tidak ada proses lain yang akses database
 # Atau switch ke MySQL untuk production
 ```
+
+---
+
+### Error: Vite "Blocked request. This host is not allowed"
+
+Error ini hanya terjadi saat menjalankan **development server** (`npm run dev`). Di production, kamu harus menggunakan **`npm run build`** untuk mengompilasi asset menjadi file statis di `public/build/`.
+
+**Solusi untuk aaPanel/Production:**
+1. Jangan jalankan `npm run dev` di server production
+2. Build assets: `npm run build`
+3. Restart PHP-FPM / Nginx
+4. Konfigurasi document root aaPanel mengarah ke folder `public/` Laravel
+
+File `vite.config.js` tidak perlu diubah untuk production.
 
 ---
 
