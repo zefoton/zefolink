@@ -5,7 +5,7 @@ URL shortener + biolink platform with analytics. Laravel 13, Blade, Tailwind CSS
 ## Stack
 
 - **Backend**: Laravel 13 (PHP 8.3+), Breeze for auth
-- **Frontend**: Vite, Tailwind CSS (dark mode via `class`), Alpine.js, Chart.js, SortableJS
+- **Frontend**: Vite, Tailwind CSS (dark mode forced via `class="dark"` on `<html>`), Alpine.js, Chart.js, SortableJS
 - **Database**: SQLite (dev file), SQLite `:memory:` (tests)
 - **Testing**: PHPUnit (Pest plugin installed in composer.json but not configured — use `php artisan test`)
 
@@ -71,13 +71,30 @@ php artisan test tests/Path/Test.php # single file
 | `config/shortlink.php` | Base URL, anonymous TTL, custom domain plans, auto-verify flag |
 | `resources/views/` | `admin/`, `auth/`, `dashboard/`, `public/`, `components/` |
 
+## UI / Design Conventions
+
+- **Dark mode only**: theme switcher removed. `<html>` always has `class="dark"`. Do not add theme toggles or light-mode variants.
+- **Lucide icons only**: all icons use `<x-icon name="...">` component from `resources/views/components/icon.blade.php`. No emoji allowed in views. Add missing icons to that component's `$paths` array.
+- **Color palette**: `nature` (greens/browns), `bio` (earthy darks), `morph` (purples), `brand` (indigo), `accent` (pink).
+- **Animations**: `animate-blob-morph`, `animate-morph`, `animate-float`, `animate-fade-up`, `animate-pulse-soft`, `animate-gradient-shift` defined in `tailwind.config.js` and `app.css`.
+- **Textures**: `bg-leaf-pattern`, `bg-water-ripple`, `.grain-overlay` available in `app.css`.
+- **Glassmorphism cards**: `.organic-card`, `.morphic-card`, `.glass-morphism` classes in `app.css`.
+
 ## Repo-Specific Conventions
 
 - **IP anonymization**: Last octet (IPv4) / segment (IPv6) zeroed before storage. Done in `ClickTracker::anonymizeIp()` and `PublicShortlinkController::anonymizeIp()`.
 - **User-agent parsing**: `ClickTracker` uses its own lightweight regex parser — no external library.
-- **GeoIP**: `GeoipService` returns nulls by default (privacy-first). Only localhost/private ranges map to "Indonesia / Localhost".
+- **GeoIP**: `GeoipService` returns nulls by default (privacy-first). Only localhost/private ranges map to "ID / Localhost".
 - **Shortlink codes**: `ShortcodeGenerator` produces lowercase `Str::random`. Reserved codes are hardcoded in `ShortcodeGenerator::reserved()`. Suggestions append incrementing integers, then random suffixes.
-- **Tailwind safelist**: Dynamic dark-mode color classes (`bg-brand-900/40`, etc.) are in `tailwind.config.js` safelist — safe to use in Blade conditionals without purging.
+- **Tailwind safelist**: Dynamic dark-mode and biophilic color classes are safelisted in `tailwind.config.js` — safe to use in Blade conditionals without purging.
 - **Email**: Defaults to `log` mailer. Set SMTP in `.env` for real delivery.
-- **Custom domains**: Restricted to plans listed in `config/shortlink.php` `custom_domain_plans` (currently `['business']`). `SHORTLINK_AUTO_VERIFY_DOMAINS=true` in `.env` for local/demo use.
+- **Custom domains**: Restricted to plans listed in `config/shortlink.php` `custom_domain_plans` (currently `['business']`).
+  - **Coming Soon**: custom domain feature is not yet released. Admin sees management UI; non-admin users see a "Coming Soon" notice.
+  - `SHORTLINK_AUTO_VERIFY_DOMAINS=true` in `.env` for local/demo use.
+- **Splash disable**: Coming Soon. Badge shown on splash page.
 - **No CI**: No `.github/workflows/`.
+
+## Git
+
+- Remote: `git@gitlab.com:bezn.project/beznlink.git`
+- Identity: `nafiurohman` / `nafiurohman25@gmail.com`
