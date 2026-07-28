@@ -38,7 +38,7 @@ class BiolinkController extends Controller
             'background_gradient' => ['nullable', 'string', 'max:255'],
             'button_style' => ['required', Rule::in(['solid', 'outline', 'gradient', 'rounded'])],
             'theme_mode' => ['required', Rule::in(['light', 'dark'])],
-            'profile_image' => ['nullable', 'image', 'max:1024', 'mimes:png'],
+            'profile_image' => ['nullable', 'mimes:png', 'max:1024'],
         ];
 
         // Username can only be set on creation.
@@ -95,10 +95,25 @@ class BiolinkController extends Controller
 
         $file = $request->file('profile_image');
         
-        // Double-check MIME type server-side
+        // Verify file extension via mimes:png rule
+        $extension = strtolower($file->getClientOriginalExtension());
+        if ($extension !== 'png') {
+            abort(422, 'Only PNG images are allowed.');
+        }
+
+        // Verify client-reported MIME type
         $mime = $file->getClientMimeType();
         if ($mime !== 'image/png') {
             abort(422, 'Only PNG images are allowed.');
+        }
+
+        // Verify PNG magic bytes (file signature) to prevent disguised uploads
+        $handle = fopen($file->getRealPath(), 'rb');
+        $bytes = fread($handle, 8);
+        fclose($handle);
+        
+        if ($bytes !== "\x89PNG\r\n\x1a\n") {
+            abort(422, 'Invalid PNG file signature.');
         }
 
         // Generate random filename to prevent path traversal and overwrite attacks
