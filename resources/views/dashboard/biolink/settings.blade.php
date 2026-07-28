@@ -1,0 +1,77 @@
+<x-layouts.dashboard title="Profil Biolink">
+    <div class="mx-auto max-w-2xl">
+        @if ($biolink)
+            <div class="card mb-6 flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-400">Biolink kamu aktif di:</p>
+                    <a href="{{ $biolink->publicUrl() }}" target="_blank" class="font-mono font-semibold text-brand-600 hover:underline">{{ $biolink->publicUrl() }}</a>
+                </div>
+                <div class="flex gap-2">
+                    <a href="{{ route('biolink.preview') }}" class="btn-secondary"><x-icon name="eye" /> Preview</a>
+                    <a href="{{ route('biolink.links') }}" class="btn-primary"><x-icon name="list" /> Kelola Link</a>
+                </div>
+            </div>
+        @endif
+
+        <div class="card">
+            <form method="POST" action="{{ route('biolink.update') }}" class="space-y-5">
+                @csrf @method('PUT')
+
+                @unless ($biolink)
+                    <div>
+                        <label class="label">Username <span class="text-red-500">*</span></label>
+                        <div class="flex items-stretch">
+                            <span class="inline-flex items-center rounded-l-lg border border-r-0 border-gray-300 bg-gray-50 px-3 font-mono text-sm text-gray-500 dark:border-gray-600 dark:bg-gray-700">bezn.me/@</span>
+                            <input type="text" name="username" value="{{ old('username') }}" required placeholder="username" class="input rounded-l-none font-mono">
+                        </div>
+                        <p class="mt-1 text-xs text-gray-400">Tidak bisa diubah setelah dibuat. Huruf, angka, titik, underscore.</p>
+                        <x-input-error :messages="$errors->get('username')" class="mt-1" />
+                    </div>
+                @endunless
+
+                <div>
+                    <label class="label">Nama Tampilan</label>
+                    <input type="text" name="display_name" value="{{ old('display_name', $biolink->display_name ?? auth()->user()->name) }}" class="input">
+                </div>
+
+                <div>
+                    <label class="label">Bio</label>
+                    <textarea name="bio" rows="3" maxlength="500" placeholder="Ceritakan tentang dirimu…" class="input">{{ old('bio', $biolink->bio ?? '') }}</textarea>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="label">Warna Background</label>
+                        <input type="color" name="background_color" value="{{ old('background_color', $biolink->background_color ?? '#ffffff') }}" class="h-10 w-full rounded-lg border-gray-300 dark:border-gray-600">
+                    </div>
+                    <div>
+                        <label class="label">Gradient (CSS, opsional)</label>
+                        <input type="text" name="background_gradient" value="{{ old('background_gradient', $biolink->background_gradient ?? '') }}" placeholder="linear-gradient(135deg,#6366f1,#ec4899)" class="input font-mono text-xs">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <label class="label">Style Tombol</label>
+                        <select name="button_style" class="input">
+                            @foreach (['solid' => 'Solid', 'outline' => 'Outline', 'gradient' => 'Gradient', 'rounded' => 'Rounded'] as $val => $lbl)
+                                <option value="{{ $val }}" @selected(old('button_style', $biolink->button_style ?? 'solid') === $val)>{{ $lbl }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="label">Tema Halaman</label>
+                        <select name="theme_mode" class="input">
+                            <option value="light" @selected(old('theme_mode', $biolink->theme_mode ?? 'light') === 'light')>Light</option>
+                            <option value="dark" @selected(old('theme_mode', $biolink->theme_mode ?? 'light') === 'dark')>Dark</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-2">
+                    <button type="submit" class="btn-primary">{{ $biolink ? 'Simpan' : 'Buat Biolink' }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</x-layouts.dashboard>
