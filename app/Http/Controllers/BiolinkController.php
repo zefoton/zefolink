@@ -85,7 +85,7 @@ class BiolinkController extends Controller
     }
 
     /**
-     * Securely store a PNG profile image.
+     * Securely store a PNG profile image without relying on fileinfo.
      */
     private function storeProfileImage(Request $request): ?string
     {
@@ -94,35 +94,42 @@ class BiolinkController extends Controller
         }
 
         $file = $request->file('profile_image');
-        
-        // Verify file extension via mimes:png rule
+
+        // Verify file size (1MB = 1024KB)
+        if ($file->getSize() > 1024 * 1024) {
+            abort(422, 'File terlalu besar. Maksimal 1MB.');
+        }
+
+        // Verify file extension
         $extension = strtolower($file->getClientOriginalExtension());
         if ($extension !== 'png') {
             abort(422, 'Only PNG images are allowed.');
         }
 
-        // Verify client-reported MIME type
-        $mime = $file->getClientMimeType();
-        if ($mime !== 'image/png') {
-            abort(422, 'Only PNG images are allowed.');
-        }
-
-        // Verify PNG magic bytes (file signature) to prevent disguised uploads
+        // Verify PNG magic bytes to prevent disguised uploads
         $handle = fopen($file->getRealPath(), 'rb');
         $bytes = fread($handle, 8);
         fclose($handle);
-        
+
         if ($bytes !== "\x89PNG\r\n\x1a\n") {
             abort(422, 'Invalid PNG file signature.');
         }
 
-        // Generate random filename to prevent path traversal and overwrite attacks
+        // Store manually to avoid fileinfo dependency in Flysystem
         $filename = Str::random(40) . '.png';
-        
-        // Store in a dedicated directory outside public root, served via storage link
-        $path = $file->storeAs('biolink/avatars', $filename, 'public');
+        $relativePath = 'biolink/avatars/' . $filename;
+        $absolutePath = storage_path('app/public/' . $relativePath);
 
-        return $path;
+        // Ensure directory exists
+        $dir = dirname($absolutePath);
+        if (! is_dir($dir)) {
+            mkdir($dir, 0775, true);
+        }
+
+        // Move uploaded file manually
+        move_uploaded_file($file->getRealPath(), $absolutePath);
+
+        return $relativePath;
     }
 
     /**
@@ -130,8 +137,11 @@ class BiolinkController extends Controller
      */
     private function deleteProfileImage(Biolink $biolink): void
     {
-        if ($biolink->profile_image && Storage::disk('public')->exists($biolink->profile_image)) {
-            Storage::disk('public')->delete($biolink->profile_image);
+        if ($biolink->profile_image) {
+            $path = storage_path('app/public/' . $biolink->profile_image);
+            if (file_exists($path)) {
+                @unlink($path);
+            }
         }
     }
 
