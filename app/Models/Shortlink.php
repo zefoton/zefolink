@@ -78,8 +78,23 @@ class Shortlink extends Model
             }
         }
 
-        return \App\Models\Setting::where('key', 'base_url')->value('value')
-            ?? config('shortlink.base_url');
+        // Primary system domain (available to all users)
+        $primaryDomain = \App\Models\Domain::where('is_primary', true)
+            ->where('is_verified', true)
+            ->whereNull('user_id')
+            ->first();
+
+        if ($primaryDomain) {
+            return $primaryDomain->baseUrl();
+        }
+
+        // Admin setting override
+        $setting = \App\Models\Setting::where('key', 'base_url')->value('value');
+        if ($setting) {
+            return $setting;
+        }
+
+        return config('shortlink.base_url');
     }
 
     public function shortUrl(): string

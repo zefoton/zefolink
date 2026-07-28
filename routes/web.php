@@ -55,6 +55,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard/domains', [DomainController::class, 'index'])->name('domains.index');
     Route::post('/dashboard/domains', [DomainController::class, 'store'])->name('domains.store');
     Route::post('/dashboard/domains/{domain}/verify', [DomainController::class, 'verify'])->name('domains.verify');
+    Route::post('/dashboard/domains/{domain}/set-primary', [DomainController::class, 'setPrimary'])->name('domains.set-primary');
     Route::delete('/dashboard/domains/{domain}', [DomainController::class, 'destroy'])->name('domains.destroy');
 
     // Biolink

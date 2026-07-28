@@ -17,6 +17,7 @@ class Domain extends Model
         'host',
         'scheme',
         'is_verified',
+        'is_primary',
         'verification_token',
         'verified_at',
     ];
@@ -25,6 +26,7 @@ class Domain extends Model
     {
         return [
             'is_verified' => 'boolean',
+            'is_primary' => 'boolean',
             'verified_at' => 'datetime',
         ];
     }
@@ -58,4 +60,13 @@ class Domain extends Model
     {
         return $this->verification_token;
     }
+
+    /**
+     * Whether this is a system domain (available to all users).
+     */
+    public function isSystem(): bool
+    {
+        return $this->user_id === null;
+    }
 }
+

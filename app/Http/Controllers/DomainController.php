@@ -44,37 +44,51 @@ class DomainController extends Controller
             ],
             'scheme' => ['nullable', Rule::in(['http', 'https'])],
             'user_id' => ['nullable', 'exists:users,id'],
+            'is_primary' => ['nullable', 'boolean'],
         ], [
             'host.regex' => 'Masukkan domain valid tanpa http:// atau path, mis. links.brand.com.',
             'host.unique' => 'Domain ini sudah terdaftar.',
         ]);
 
-
         $ownerId = $data['user_id'] ?? $user->id;
-        if ($isAdmin && $data['user_id'] ?? false) {
-            $targetUser = User::findOrFail($data['user_id']);
-            abort_unless($targetUser->canUseCustomDomains() || $targetUser->isAdmin(), 403,
-                'Pengguna tersebut tidak memiliki paket yang mendukung custom domain.');
-            $ownerId = $targetUser->id;
-        } elseif (! $isAdmin) {
+        $isSystem = false;
+
+        if ($isAdmin) {
+            if ($data['user_id'] ?? false) {
+                $targetUser = User::findOrFail($data['user_id']);
+                abort_unless($targetUser->canUseCustomDomains() || $targetUser->isAdmin(), 403,
+                    'Pengguna tersebut tidak memiliki paket yang mendukung custom domain.');
+                $ownerId = $targetUser->id;
+            } else {
+                // System domain (available to all users)
+                $isSystem = true;
+                $ownerId = null;
+            }
+        } else {
             $ownerId = $user->id;
         }
 
         $host = Str::lower($data['host']);
         $scheme = $data['scheme'] ?? 'https';
+        $isPrimary = $isAdmin && $request->boolean('is_primary');
 
-        DB::transaction(function () use ($host, $scheme, $ownerId) {
+        // If setting as primary, unset other primary domains
+        if ($isPrimary) {
+            Domain::where('is_primary', true)->update(['is_primary' => false]);
+        }
+
+        DB::transaction(function () use ($host, $scheme, $ownerId, $isPrimary) {
             Domain::create([
                 'host' => $host,
                 'scheme' => $scheme,
                 'user_id' => $ownerId,
-                'is_verified' => false,
-                'verified_at' => null,
+                'is_verified' => $isSystem, // System domains are auto-verified
+                'is_primary' => $isPrimary,
             ]);
         });
 
-        $owner = User::findOrFail($ownerId);
-        $message = "Domain {$host} ditambahkan untuk akun {$owner->name}.";
+        $ownerName = $ownerId ? User::findOrFail($ownerId)->name : 'Semua User';
+        $message = "Domain {$host} ditambahkan" . ($isSystem ? ' sebagai domain sistem' : " untuk akun {$ownerName}") . ".";
 
         return redirect()->route('domains.index')->with('status', $message);
     }
@@ -119,5 +133,15 @@ class DomainController extends Controller
         $domain->delete(); // Attached shortlinks fall back to the base domain.
 
         return redirect()->route('domains.index')->with('status', 'Domain dihapus.');
+    }
+
+    public function setPrimary(Request $request, Domain $domain)
+    {
+        abort_if(! $request->user()->isAdmin(), 403);
+
+        Domain::where('is_primary', true)->update(['is_primary' => false]);
+        $domain->update(['is_primary' => true]);
+
+        return back()->with('status', "Domain {$domain->baseUrl()} sekarang menjadi domain utama.");
     }
 }

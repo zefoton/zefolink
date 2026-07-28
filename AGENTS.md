@@ -93,7 +93,7 @@ php artisan test tests/Path/Test.php # single file
 - **Custom domains**: Restricted to plans listed in `config/shortlink.php` `custom_domain_plans` (currently `['business']`).
   - **Coming Soon**: custom domain feature is not yet released. Admin sees management UI; non-admin users see a "Coming Soon" notice.
   - `SHORTLINK_AUTO_VERIFY_DOMAINS=true` in `.env` for local/demo use.
-- **Base domain**: The default shortlink domain can be changed from `.env` (`SHORTLINK_BASE_URL`) or via admin UI at `/admin/settings`. Admin setting overrides `.env` and is stored in the `settings` table.
+- **Base domain**: Website utama dapat diatur lewat admin panel di `/admin/domains`. Tersedia 2 TLD sistem: `beznlink.xyz` (utama) dan `bezn.me`. Admin bisa mengganti mana yang jadi domain utama kapan saja. Default fallback via `.env` (`SHORTLINK_BASE_URL`).
 - **Profile image**: Admin can upload PNG profile images for biolink. Stored in `storage/app/public/biolink/avatars/`. Validated by extension and magic bytes, not MIME type.
 - **Splash disable**: Coming Soon. Badge shown on splash page.
 - **No CI**: No `.github/workflows/`.

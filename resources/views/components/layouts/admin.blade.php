@@ -21,7 +21,7 @@
         <nav class="space-y-1 p-4">
             <a href="{{ route('admin.index') }}" class="sidebar-link {{ request()->routeIs('admin.index') ? 'sidebar-link-active' : '' }}"><x-icon name="home" /> Ringkasan</a>
             <a href="{{ route('admin.users') }}" class="sidebar-link {{ request()->routeIs('admin.users*') ? 'sidebar-link-active' : '' }}"><x-icon name="user" /> Pengguna</a>
-            <a href="{{ route('admin.settings') }}" class="sidebar-link {{ request()->routeIs('admin.settings*') ? 'sidebar-link-active' : '' }}"><x-icon name="settings" /> Pengaturan</a>
+            <a href="{{ route('admin.domains') }}" class="sidebar-link {{ request()->routeIs('admin.domains*') ? 'sidebar-link-active' : '' }}"><x-icon name="globe" /> Domain</a>
             <a href="{{ route('admin.shortlinks') }}" class="sidebar-link {{ request()->routeIs('admin.shortlinks*') ? 'sidebar-link-active' : '' }}"><x-icon name="link" /> Semua Shortlink</a>
             <p class="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wider text-gray-400">Navigasi</p>
             <a href="{{ route('dashboard') }}" class="sidebar-link"><x-icon name="chart" /> Dashboard User</a>

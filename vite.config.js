@@ -8,4 +8,13 @@ export default defineConfig({
             refresh: true,
         }),
     ],
+    server: {
+        allowedHosts: [
+            'dev.bezn.me',
+            'beznlink.xyz',
+            'bezn.me',
+            'localhost',
+            '127.0.0.1',
+        ],
+    },
 });
