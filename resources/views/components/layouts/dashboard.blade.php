@@ -51,12 +51,14 @@
                 </span>
                 <span class="font-medium">Analytics</span>
             </a>
-            <a href="{{ route('domains.index') }}" class="sidebar-morph sidebar-link {{ request()->routeIs('domains.*') ? 'sidebar-link-active' : '' }}">
-                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-gray-700">
-                    <x-icon name="globe" class="h-4 w-4" />
-                </span>
-                <span class="font-medium">Domain</span>
-            </a>
+            @if (auth()->user()->isAdmin())
+                <a href="{{ route('domains.index') }}" class="sidebar-morph sidebar-link {{ request()->routeIs('domains.*') ? 'sidebar-link-active' : '' }}">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-gray-700">
+                        <x-icon name="globe" class="h-4 w-4" />
+                    </span>
+                    <span class="font-medium">Domain</span>
+                </a>
+            @endif
 
             <p class="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wider text-morph-400 dark:text-morph-500">Biolink</p>
             <a href="{{ route('biolink.edit') }}" class="sidebar-morph sidebar-link {{ request()->routeIs('biolink.edit') ? 'sidebar-link-active' : '' }}">

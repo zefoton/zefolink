@@ -27,6 +27,12 @@ class DomainController extends Controller
         return view('dashboard.domains.index', compact('domains', 'allowed', 'isAdmin'));
     }
 
+    protected function ensureAllowed(Request $request): void
+    {
+        $user = $request->user();
+        abort_if(! $user->canUseCustomDomains(), 403, 'Custom domain hanya untuk paket berbayar.');
+    }
+
     public function store(Request $request)
     {
         $user = $request->user();
