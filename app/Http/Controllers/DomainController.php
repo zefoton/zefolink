@@ -77,7 +77,7 @@ class DomainController extends Controller
             Domain::where('is_primary', true)->update(['is_primary' => false]);
         }
 
-        DB::transaction(function () use ($host, $scheme, $ownerId, $isPrimary) {
+        DB::transaction(function () use ($host, $scheme, $ownerId, $isPrimary, $isSystem) {
             Domain::create([
                 'host' => $host,
                 'scheme' => $scheme,
