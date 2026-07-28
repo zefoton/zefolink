@@ -7,6 +7,8 @@ use App\Models\Click;
 use App\Models\Shortlink;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
 {
@@ -42,6 +44,59 @@ class AdminController extends Controller
         $users = $query->latest()->paginate(15)->withQueryString();
 
         return view('admin.users', compact('users'));
+    }
+
+    public function createUser()
+    {
+        return view('admin.users-form', ['user' => null]);
+    }
+
+    public function storeUser(Request $request)
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'username' => ['nullable', 'string', 'max:255'],
+            'password' => ['required', 'string', 'min:8'],
+            'role' => ['required', Rule::in(['user', 'admin'])],
+            'plan' => ['required', Rule::in(['free', 'pro', 'business'])],
+        ]);
+
+        $data['password'] = Hash::make($data['password']);
+        $data['username'] = $data['username'] ?? explode('@', $data['email'])[0];
+
+        User::create($data);
+
+        return redirect()->route('admin.users')->with('status', 'Pengguna baru berhasil ditambahkan.');
+    }
+
+    public function editUser(User $user)
+    {
+        return view('admin.users-form', ['user' => $user]);
+    }
+
+    public function updateUser(Request $request, User $user)
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'username' => ['nullable', 'string', 'max:255'],
+            'password' => ['nullable', 'string', 'min:8'],
+            'role' => ['required', Rule::in(['user', 'admin'])],
+            'plan' => ['required', Rule::in(['free', 'pro', 'business'])],
+        ]);
+
+        if (empty($data['password'])) {
+            unset($data['password']);
+        } else {
+            $data['password'] = Hash::make($data['password']);
+        }
+
+        $data['username'] = $data['username'] ?? explode('@', $data['email'])[0];
+
+        $user->update($data);
+
+        return redirect()->route('admin.users')->with('status', 'Pengguna berhasil diperbarui.');
     }
 
     public function showUser(User $user)
@@ -101,5 +156,27 @@ class AdminController extends Controller
         $shortlink->delete();
 
         return back()->with('status', 'Shortlink dihapus oleh admin.');
+    }
+
+    public function settings()
+    {
+        $baseUrl = \App\Models\Setting::where('key', 'base_url')->value('value')
+            ?? config('shortlink.base_url');
+
+        return view('admin.settings', compact('baseUrl'));
+    }
+
+    public function updateSettings(Request $request)
+    {
+        $data = $request->validate([
+            'base_url' => ['required', 'url', 'max:255'],
+        ]);
+
+        \App\Models\Setting::updateOrCreate(
+            ['key' => 'base_url'],
+            ['value' => rtrim($data['base_url'], '/'), 'type' => 'string']
+        );
+
+        return back()->with('status', 'Pengaturan berhasil disimpan.');
     }
 }

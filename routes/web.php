@@ -106,6 +106,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/shortlinks/{shortlink}/edit', [AdminController::class, 'editShortlink'])->name('shortlinks.edit');
         Route::put('/shortlinks/{shortlink}', [AdminController::class, 'updateShortlink'])->name('shortlinks.update');
         Route::delete('/shortlinks/{shortlink}', [AdminController::class, 'destroyShortlink'])->name('shortlinks.destroy');
+
+        // Settings
+        Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
+        Route::put('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
     });
 });
 

@@ -55,6 +55,8 @@ php artisan test tests/Path/Test.php # single file
   - `/{code}` has regex constraint `[A-Za-z0-9_-]+`
   - `RedirectController::resolve()` scopes lookups to verified custom domains, then falls back to a global match so links never 404 unexpectedly.
 - **Admin panel** at `/admin` is gated by `auth` + `admin` middleware aliased in `bootstrap/app.php`.
+  - Admin can **CRUD users** (create, edit, delete, toggle role).
+  - Admin can manage **base domain** setting at `/admin/settings` (stored in `settings` table, overrides `.env`).
 - **No `app/Http/Kernel.php`** — this is Laravel 13; middleware and route configuration live in `bootstrap/app.php`.
 - **Console commands** are defined in `routes/console.php`, not `app/Console/Kernel.php`.
 
@@ -64,11 +66,11 @@ php artisan test tests/Path/Test.php # single file
 |---|---|
 | `app/Services/` | `ShortcodeGenerator`, `ClickTracker`, `AnalyticsService`, `QRCodeGenerator`, `GeoipService` |
 | `app/Http/Controllers/` | All HTTP controllers |
-| `app/Models/` | `User`, `Shortlink`, `Biolink`, `BiolinkItem`, `Click`, `Domain`, `Report` |
+| `app/Models/` | `User`, `Shortlink`, `Biolink`, `BiolinkItem`, `Click`, `Domain`, `Report`, `Setting` |
 | `routes/web.php` | Main web routes |
 | `routes/auth.php` | Breeze auth routes |
 | `routes/console.php` | Artisan commands |
-| `config/shortlink.php` | Base URL, anonymous TTL, custom domain plans, auto-verify flag |
+| `config/shortlink.php` | Base URL (overridable via admin settings), anonymous TTL, custom domain plans, auto-verify flag |
 | `resources/views/` | `admin/`, `auth/`, `dashboard/`, `public/`, `components/` |
 
 ## UI / Design Conventions
@@ -91,6 +93,8 @@ php artisan test tests/Path/Test.php # single file
 - **Custom domains**: Restricted to plans listed in `config/shortlink.php` `custom_domain_plans` (currently `['business']`).
   - **Coming Soon**: custom domain feature is not yet released. Admin sees management UI; non-admin users see a "Coming Soon" notice.
   - `SHORTLINK_AUTO_VERIFY_DOMAINS=true` in `.env` for local/demo use.
+- **Base domain**: The default shortlink domain can be changed from `.env` (`SHORTLINK_BASE_URL`) or via admin UI at `/admin/settings`. Admin setting overrides `.env` and is stored in the `settings` table.
+- **Profile image**: Admin can upload PNG profile images for biolink. Stored in `storage/app/public/biolink/avatars/`. Validated by extension and magic bytes, not MIME type.
 - **Splash disable**: Coming Soon. Badge shown on splash page.
 - **No CI**: No `.github/workflows/`.
 

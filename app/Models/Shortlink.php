@@ -78,7 +78,8 @@ class Shortlink extends Model
             }
         }
 
-        return config('shortlink.base_url');
+        return \App\Models\Setting::where('key', 'base_url')->value('value')
+            ?? config('shortlink.base_url');
     }
 
     public function shortUrl(): string

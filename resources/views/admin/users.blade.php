@@ -1,9 +1,12 @@
 <x-layouts.admin title="Kelola Pengguna">
     <div class="organic-card">
-        <form method="GET" class="mb-4 flex gap-2">
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, email, username…" class="input flex-1">
-            <button class="btn-morph">Cari</button>
-        </form>
+        <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <form method="GET" class="flex gap-2">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, email, username…" class="input flex-1">
+                <button class="btn-morph">Cari</button>
+            </form>
+            <a href="{{ route('admin.users.create') }}" class="btn-morph"><x-icon name="user-plus" /> Tambah Pengguna</a>
+        </div>
 
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-700">
@@ -31,6 +34,11 @@
                             <td class="px-3 py-3">
                                 <div class="flex items-center justify-end gap-2">
                                     <a href="{{ route('admin.users.show', $u) }}" class="btn-secondary px-2 py-1 text-xs">Detail</a>
+                                    <a href="{{ route('admin.users.edit', $u) }}" class="btn-secondary px-2 py-1 text-xs">Edit</a>
+                                    <form method="POST" action="{{ route('admin.users.destroy', $u) }}" onsubmit="return confirm('Hapus pengguna {{ $u->name }}?')">
+                                        @csrf @method('DELETE')
+                                        <button class="rounded-lg p-1.5 text-gray-400 hover:bg-red-900/20 hover:text-red-400 transition-colors" title="Hapus"><x-icon name="trash" class="h-4 w-4" /></button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>
