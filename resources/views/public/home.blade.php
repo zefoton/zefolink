@@ -8,14 +8,14 @@
     <div class="pointer-events-none absolute -bottom-20 -right-20 h-80 w-80 animate-blob-morph bg-gradient-to-tr from-bio-200/40 to-nature-200/30 blur-3xl" style="animation-delay: -5s;"></div>
 
     <div class="mx-auto max-w-4xl px-4 py-24 text-center">
-        <span class="inline-flex items-center rounded-full bg-nature-100/80 px-4 py-1.5 text-sm font-semibold text-nature-700 backdrop-blur-sm border border-nature-200/50 animate-fade-up">
-            <svg class="mr-1.5 h-4 w-4 text-nature-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <span class="inline-flex items-center rounded-full bg-nature-100/80 px-4 py-1.5 text-sm font-semibold text-nature-800 backdrop-blur-sm border border-nature-200/50 animate-fade-up">
+            <svg class="mr-1.5 h-4 w-4 text-nature-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 3c-1.5 2.5-3 5-3 8 0 2 1 3 2 4.5 1 1.5 2 3 3 3s2-1.5 3-3c1-1.5 2-2.5 2-4.5 0-3-1.5-5.5-3-8z"/>
             </svg>
             Cepat, minimalis, penuh insight
         </span>
-        <h1 class="mt-8 text-4xl font-extrabold tracking-tight sm:text-6xl text-shadow-nature animate-fade-up" style="animation-delay: 0.2s;">
-            Satu link untuk <span class="text-gradient-nature">semua</span> yang kamu bagikan
+        <h1 class="mt-8 text-4xl font-extrabold tracking-tight sm:text-6xl text-shadow-nature animate-fade-up text-nature-900 dark:text-gradient-nature" style="animation-delay: 0.2s;">
+            Satu link untuk <span class="text-nature-700 dark:text-morph-400">semua</span> yang kamu bagikan
         </h1>
 
         {{-- Inline shortener --}}

@@ -38,7 +38,7 @@ class BiolinkController extends Controller
             'background_gradient' => ['nullable', 'string', 'max:255'],
             'button_style' => ['required', Rule::in(['solid', 'outline', 'gradient', 'rounded'])],
             'theme_mode' => ['required', Rule::in(['light', 'dark'])],
-            'profile_image' => ['nullable', 'mimes:png', 'max:1024'],
+            'profile_image' => ['nullable', 'max:1024'],
         ];
 
         // Username can only be set on creation.
