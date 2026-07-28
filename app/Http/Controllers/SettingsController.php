@@ -54,11 +54,13 @@ class SettingsController extends Controller
 
     public function updatePreferences(Request $request)
     {
-        $data = $request->validate([
-            'theme_preference' => ['required', Rule::in(['light', 'dark', 'auto'])],
+        $request->validate([
+            'theme_preference' => ['nullable', Rule::in(['light', 'dark', 'auto'])],
         ]);
 
-        $request->user()->update($data);
+        if ($request->filled('theme_preference')) {
+            $request->user()->update(['theme_preference' => $request->input('theme_preference')]);
+        }
 
         return back()->with('status', 'Preferensi disimpan.');
     }
