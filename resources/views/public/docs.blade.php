@@ -9,7 +9,7 @@
 
         {{-- Sidebar TOC --}}
         <aside class="lg:sticky lg:top-24 lg:self-start">
-            <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">Daftar Isi</p>
+            <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-nature-400">Daftar Isi</p>
             <nav class="space-y-1 text-sm">
                 @foreach ([
                     'apa-itu' => 'Apa itu BeznLink',
@@ -23,52 +23,52 @@
                     'qr' => 'QR code',
                     'faq' => 'FAQ',
                 ] as $id => $label)
-                    <a href="#{{ $id }}" class="block rounded-lg px-3 py-1.5 text-gray-600 hover:bg-brand-50 hover:text-brand-700 dark:text-gray-300 dark:hover:bg-gray-800">{{ $label }}</a>
+                    <a href="#{{ $id }}" class="block rounded-lg px-3 py-1.5 text-nature-600 hover:bg-nature-50 hover:text-nature-800 dark:text-bio-200 dark:hover:bg-gray-800 transition-colors">{{ $label }}</a>
                 @endforeach
             </nav>
         </aside>
 
         {{-- Content --}}
-        <div class="prose-docs space-y-12">
+        <div class="space-y-12">
             <div>
                 <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Dokumentasi</h1>
-                <p class="mt-3 text-lg text-gray-500 dark:text-gray-400">
+                <p class="mt-3 text-lg text-nature-600 dark:text-bio-200">
                     Panduan lengkap memakai BeznLink — memperpendek URL, biolink, analytics, custom domain, dan lainnya.
                 </p>
             </div>
 
             <section id="apa-itu">
                 <h2 class="text-2xl font-bold">Apa itu BeznLink?</h2>
-                <p class="mt-3 text-gray-600 dark:text-gray-300">
+                <p class="mt-3 text-nature-700 dark:text-bio-100">
                     BeznLink adalah platform <strong>shortlink</strong> (memperpendek URL) sekaligus <strong>biolink</strong>
                     (satu halaman berisi semua link kamu) dengan <strong>analytics mendalam</strong>. Kamu bisa mengubah
-                    URL panjang menjadi ringkas seperti <code class="font-mono text-brand-600">{{ $base }}/promo</code>,
+                    URL panjang menjadi ringkas seperti <code class="font-mono text-nature-600">{{ $base }}/promo</code>,
                     lalu memantau setiap klik: perangkat, browser, OS, negara, dan referrer.
                 </p>
             </section>
 
             <section id="tanpa-login">
                 <h2 class="text-2xl font-bold">Pakai tanpa login</h2>
-                <p class="mt-3 text-gray-600 dark:text-gray-300">
+                <p class="mt-3 text-nature-700 dark:text-bio-100">
                     Kamu <strong>tidak wajib mendaftar</strong> untuk memperpendek link. Langsung dari
-                    <a href="{{ route('home') }}" class="text-brand-600 hover:underline">halaman utama</a>:
+                    <a href="{{ route('home') }}" class="text-nature-600 hover:text-nature-800 dark:text-bio-300 dark:hover:text-white font-medium transition-colors">halaman utama</a>:
                 </p>
-                <ol class="mt-3 list-decimal space-y-2 pl-5 text-gray-600 dark:text-gray-300">
+                <ol class="mt-3 list-decimal space-y-2 pl-5 text-nature-700 dark:text-bio-100">
                     <li>Tempel URL panjang di kolom "Tempel URL panjang di sini".</li>
                     <li>(Opsional) klik <em>+ Custom code</em> untuk memilih kode sendiri, mis. <code class="font-mono">{{ $base }}/tokoku</code>.</li>
                     <li>Klik <strong>Perpendek</strong>. Link + QR code langsung siap disalin.</li>
                 </ol>
-                <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-800/50 dark:bg-amber-900/20 dark:text-amber-300">
+                <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-amber-800 dark:border-amber-800/50 dark:bg-amber-900/20 dark:text-amber-300 backdrop-blur-sm">
                     <strong>Batasan tanpa login:</strong> kamu hanya bisa mengatur <em>custom code</em>. Link otomatis
                     <strong>kadaluarsa setelah {{ $anonMonths }} bulan</strong>, dan tidak ada password, pengaturan
                     kadaluarsa manual, maupun analytics. Untuk semua itu, cukup
-                    <a href="{{ route('register') }}" class="font-semibold underline">daftar gratis</a>.
+                    <a href="{{ route('register') }}" class="font-semibold underline underline-offset-4 decoration-amber-300 hover:decoration-amber-500">daftar gratis</a>.
                 </div>
             </section>
 
             <section id="dengan-akun">
                 <h2 class="text-2xl font-bold">Fitur setelah login</h2>
-                <p class="mt-3 text-gray-600 dark:text-gray-300">Dengan akun (gratis), kamu mendapat:</p>
+                <p class="mt-3 text-nature-700 dark:text-bio-100">Dengan akun (gratis), kamu mendapat:</p>
                 <ul class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                     @foreach ([
                         ['♾️', 'Link permanen', 'Tidak kadaluarsa otomatis.'],
@@ -78,9 +78,9 @@
                         ['✏️', 'Kelola & edit', 'Ubah, nonaktifkan, hapus kapan saja.'],
                         ['🌟', 'Biolink', 'Halaman {{ $base }}/@kamu ala Linktree.'],
                     ] as [$emoji, $t, $d])
-                        <li class="flex gap-3 rounded-lg border border-gray-100 p-3 dark:border-gray-800">
+                        <li class="flex gap-3 rounded-lg border border-nature-200/50 bg-white/60 p-3 dark:border-gray-800 dark:bg-gray-800/60 backdrop-blur-sm transition-all duration-300 hover:shadow-nature hover:scale-[1.01]">
                             <span class="text-xl">{{ $emoji }}</span>
-                            <span><strong class="block">{{ $t }}</strong><span class="text-sm text-gray-500 dark:text-gray-400">{{ $d }}</span></span>
+                            <span><strong class="block">{{ $t }}</strong><span class="text-sm text-nature-600 dark:text-bio-300">{{ $d }}</span></span>
                         </li>
                     @endforeach
                 </ul>
@@ -88,41 +88,41 @@
 
             <section id="shortlink">
                 <h2 class="text-2xl font-bold">Membuat shortlink (dashboard)</h2>
-                <ol class="mt-3 list-decimal space-y-2 pl-5 text-gray-600 dark:text-gray-300">
-                    <li>Masuk ke <a href="{{ route('dashboard') }}" class="text-brand-600 hover:underline">Dashboard</a> → <strong>Shortlinks</strong> → <strong>Buat Shortlink</strong>.</li>
-                    <li>Isi <strong>URL Tujuan</strong> (wajib).</li>
-                    <li>(Opsional) isi <strong>Custom Code</strong> — ketersediaan dicek realtime; jika terpakai, sistem menyarankan alternatif.</li>
+                <ol class="mt-3 list-decimal space-y-2 pl-5 text-nature-700 dark:text-bio-100">
+                    <li>Masuk ke <a href="{{ route('dashboard') }}" class="text-nature-600 hover:text-nature-800 dark:text-bio-300 dark:hover:text-white font-medium transition-colors">Dashboard</a> → <strong class="text-nature-800 dark:text-bio-100">Shortlinks</strong> → <strong class="text-nature-800 dark:text-bio-100">Buat Shortlink</strong>.</li>
+                    <li>Isi <strong class="text-nature-800 dark:text-bio-100">URL Tujuan</strong> (wajib).</li>
+                    <li>(Opsional) isi <strong class="text-nature-800 dark:text-bio-100">Custom Code</strong> — ketersediaan dicek realtime; jika terpakai, sistem menyarankan alternatif.</li>
                     <li>(Opsional) atur nama/deskripsi, kadaluarsa, password, dan custom domain.</li>
-                    <li>Klik <strong>Buat Shortlink</strong>. QR code dibuat otomatis.</li>
+                    <li>Klik <strong class="text-nature-800 dark:text-bio-100">Buat Shortlink</strong>. QR code dibuat otomatis.</li>
                 </ol>
             </section>
 
             <section id="password">
                 <h2 class="text-2xl font-bold">Password & kadaluarsa</h2>
-                <p class="mt-3 text-gray-600 dark:text-gray-300">
-                    <strong>Password:</strong> pengunjung harus memasukkan password sebelum diarahkan ke tujuan.
+                <p class="mt-3 text-nature-700 dark:text-bio-100">
+                    <strong class="text-nature-800 dark:text-bio-100">Password:</strong> pengunjung harus memasukkan password sebelum diarahkan ke tujuan.
                     Isi kolom Password saat membuat/mengedit link; hapus proteksi kapan saja lewat halaman edit.
                 </p>
-                <p class="mt-3 text-gray-600 dark:text-gray-300">
-                    <strong>Kadaluarsa:</strong> pilih tanggal & jam. Setelah lewat, link menampilkan halaman
+                <p class="mt-3 text-nature-700 dark:text-bio-100">
+                    <strong class="text-nature-800 dark:text-bio-100">Kadaluarsa:</strong> pilih tanggal & jam. Setelah lewat, link menampilkan halaman
                     "link kadaluarsa" alih-alih redirect. Kosongkan agar permanen (khusus pengguna login).
                 </p>
             </section>
 
             <section id="analytics">
                 <h2 class="text-2xl font-bold">Analytics</h2>
-                <p class="mt-3 text-gray-600 dark:text-gray-300">
+                <p class="mt-3 text-nature-700 dark:text-bio-100">
                     Tiap klik direkam (IP dianonimkan demi privasi). Lihat total & tren harian, breakdown
                     perangkat/browser/OS/negara/referrer, dan distribusi per jam — semuanya dalam grafik interaktif
-                    di menu <strong>Analytics</strong> atau per-link lewat ikon grafik.
+                    di menu <strong class="text-nature-800 dark:text-bio-100">Analytics</strong> atau per-link lewat ikon grafik.
                 </p>
             </section>
 
             <section id="biolink">
                 <h2 class="text-2xl font-bold">Biolink</h2>
-                <p class="mt-3 text-gray-600 dark:text-gray-300">
-                    Halaman <code class="font-mono text-brand-600">{{ $base }}/@username</code> berisi banyak link
-                    sekaligus — cocok untuk bio Instagram/TikTok. Atur di Dashboard → <strong>Biolink</strong>:
+                <p class="mt-3 text-nature-700 dark:text-bio-100">
+                    Halaman <code class="font-mono text-nature-600">{{ $base }}/@username</code> berisi banyak link
+                    sekaligus — cocok untuk bio Instagram/TikTok. Atur di Dashboard → <strong class="text-nature-800 dark:text-bio-100">Biolink</strong>:
                     tambah link, drag & drop untuk mengurutkan, toggle visibility, pilih tema light/dark, gaya tombol,
                     dan warna/gradient background.
                 </p>
@@ -130,24 +130,24 @@
 
             <section id="domain">
                 <h2 class="text-2xl font-bold">Custom domain</h2>
-                <p class="mt-3 text-gray-600 dark:text-gray-300">
-                    Pengguna berbayar (paket <strong>Business</strong>) bisa menyajikan link dari domain sendiri, mis.
-                    <code class="font-mono">links.brand.com/promo</code>. Langkah:
+                <p class="mt-3 text-nature-700 dark:text-bio-100">
+                    Pengguna berbayar (paket <strong class="text-nature-800 dark:text-bio-100">Business</strong>) bisa menyajikan link dari domain sendiri, mis.
+                    <code class="font-mono text-nature-600">links.brand.com/promo</code>. Langkah:
                 </p>
-                <ol class="mt-3 list-decimal space-y-2 pl-5 text-gray-600 dark:text-gray-300">
-                    <li>Dashboard → <strong>Domain</strong> → masukkan host (mis. <code class="font-mono">links.brand.com</code>).</li>
+                <ol class="mt-3 list-decimal space-y-2 pl-5 text-nature-700 dark:text-bio-100">
+                    <li>Dashboard → <strong class="text-nature-800 dark:text-bio-100">Domain</strong> → masukkan host (mis. <code class="font-mono">links.brand.com</code>).</li>
                     <li>Arahkan DNS domain tersebut (A/CNAME) ke server BeznLink.</li>
-                    <li>Tambahkan DNS <strong>TXT</strong> record berisi token verifikasi yang ditampilkan, lalu klik <strong>Verifikasi</strong>.</li>
+                    <li>Tambahkan DNS <strong class="text-nature-800 dark:text-bio-100">TXT</strong> record berisi token verifikasi yang ditampilkan, lalu klik <strong class="text-nature-800 dark:text-bio-100">Verifikasi</strong>.</li>
                     <li>Setelah terverifikasi, pilih domain itu saat membuat/mengedit shortlink.</li>
                 </ol>
-                <p class="mt-3 text-sm text-gray-500 dark:text-gray-400">
+                <p class="mt-3 text-sm text-nature-500 dark:text-bio-400">
                     Domain dasar aplikasi diatur admin lewat variabel <code class="font-mono">SHORTLINK_BASE_URL</code> di <code class="font-mono">.env</code>.
                 </p>
             </section>
 
             <section id="qr">
                 <h2 class="text-2xl font-bold">QR code</h2>
-                <p class="mt-3 text-gray-600 dark:text-gray-300">
+                <p class="mt-3 text-nature-700 dark:text-bio-100">
                     Setiap shortlink otomatis punya QR code (format SVG, tajam di segala ukuran). Salin dari halaman
                     hasil, atau unduh dari halaman edit link.
                 </p>
@@ -163,20 +163,20 @@
                         ['Bagaimana privasi pengunjung?', 'IP dianonimkan (oktet terakhir dinolkan) sebelum disimpan.'],
                         ['Bisa lapor link berbahaya?', 'Bisa, lewat halaman Laporkan Penyalahgunaan di footer.'],
                     ] as [$q, $a])
-                        <details class="rounded-lg border border-gray-100 p-4 dark:border-gray-800">
-                            <summary class="cursor-pointer font-semibold">{{ $q }}</summary>
-                            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">{{ $a }}</p>
+                        <details class="rounded-lg border border-nature-200/60 bg-white/60 p-4 dark:border-gray-800 dark:bg-gray-800/60 backdrop-blur-sm transition-all duration-300 hover:shadow-nature group">
+                            <summary class="cursor-pointer font-semibold text-nature-800 dark:text-bio-100 group-hover:text-nature-900 dark:group-hover:text-white transition-colors">{{ $q }}</summary>
+                            <p class="mt-2 text-sm text-nature-600 dark:text-bio-300">{{ $a }}</p>
                         </details>
                     @endforeach
                 </div>
             </section>
 
-            <div class="rounded-2xl bg-gradient-to-br from-brand-600 to-accent-500 p-8 text-center text-white">
+            <div class="rounded-2xl bg-gradient-to-br from-nature-600 to-bio-700 p-8 text-center text-white shadow-nature-lg">
                 <h2 class="text-xl font-bold">Siap mencoba?</h2>
                 <p class="mt-1 text-white/80">Perpendek link pertamamu sekarang — tanpa login.</p>
                 <div class="mt-4 flex justify-center gap-3">
-                    <a href="{{ route('home') }}" class="rounded-lg bg-white px-5 py-2.5 font-semibold text-brand-600 hover:bg-white/90">Coba Sekarang</a>
-                    <a href="{{ route('register') }}" class="rounded-lg border border-white/40 px-5 py-2.5 font-semibold hover:bg-white/10">Daftar Gratis</a>
+                    <a href="{{ route('home') }}" class="rounded-xl bg-white px-5 py-2.5 font-semibold text-nature-700 hover:bg-white/90 transition-colors">Coba Sekarang</a>
+                    <a href="{{ route('register') }}" class="rounded-xl border border-white/40 px-5 py-2.5 font-semibold hover:bg-white/10 transition-colors">Daftar Gratis</a>
                 </div>
             </div>
         </div>

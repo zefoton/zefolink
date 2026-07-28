@@ -5,35 +5,319 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================
+   BeznLink — Base + Component Styles
+   ============================================================ */
+
+@layer base {
+    :root {
+        --color-bio-50: #f5f7f5;
+        --color-bio-100: #e3e8e1;
+        --color-nature-400: #95a35a;
+        --color-nature-500: #78894a;
+        --color-nature-600: #5e6c3a;
+    }
+    body {
+        @apply font-sans antialiased;
+    }
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
 @layer components {
     .btn {
-        @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50;
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 backdrop-blur-sm;
     }
     .btn-primary {
-        @apply btn bg-brand-600 text-white hover:bg-brand-700 focus:ring-brand-500;
+        @apply btn bg-brand-600 text-white hover:bg-brand-700 hover:shadow-lg hover:shadow-brand-500/25 focus:ring-brand-500 active:scale-[0.98];
     }
     .btn-secondary {
-        @apply btn bg-white text-gray-700 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:ring-gray-600 dark:hover:bg-gray-700;
+        @apply btn bg-white/70 text-gray-700 ring-1 ring-inset ring-gray-200 hover:bg-white hover:shadow-md dark:bg-gray-800/70 dark:text-gray-200 dark:ring-gray-600 dark:hover:bg-gray-800/90;
     }
     .btn-danger {
-        @apply btn bg-red-600 text-white hover:bg-red-700 focus:ring-red-500;
+        @apply btn bg-red-600 text-white hover:bg-red-700 hover:shadow-lg hover:shadow-red-500/25 focus:ring-red-500 active:scale-[0.98];
+    }
+    .btn-nature {
+        @apply btn bg-nature-500 text-white hover:bg-nature-600 hover:shadow-lg hover:shadow-nature-500/25 focus:ring-nature-400 active:scale-[0.98];
+    }
+    .btn-morph {
+        @apply btn bg-gradient-to-r from-morph-500 to-brand-500 text-white hover:from-morph-600 hover:to-brand-600 hover:shadow-lg hover:shadow-morph-500/25 focus:ring-morph-400 active:scale-[0.98];
+    }
+    .btn-bio {
+        @apply btn bg-bio-500 text-white hover:bg-bio-600 hover:shadow-lg hover:shadow-bio-500/25 focus:ring-bio-400 active:scale-[0.98];
     }
     .card {
-        @apply rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-100 dark:bg-gray-800 dark:ring-gray-700;
+        @apply rounded-2xl bg-white/80 p-6 shadow-sm ring-1 ring-gray-100 backdrop-blur-sm transition-all duration-500 hover:shadow-lg hover:shadow-brand-500/10 dark:bg-gray-800/80 dark:ring-gray-700;
+    }
+    .card-nature {
+        @apply rounded-3xl bg-bio-50/90 p-6 shadow-nature border border-bio-200/60 backdrop-blur-sm transition-all duration-500 hover:shadow-nature-lg hover:scale-[1.01];
+    }
+    .card-morph {
+        @apply rounded-3xl bg-gradient-to-br from-white/90 to-white/60 p-6 shadow-morph border border-morph-200/40 backdrop-blur-md transition-all duration-700 hover:shadow-morph-lg hover:scale-[1.02];
     }
     .input {
-        @apply block w-full rounded-lg border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 sm:text-sm;
+        @apply block w-full rounded-xl border-gray-200 shadow-sm transition-all duration-300 focus:border-nature-400 focus:ring-nature-400 focus:shadow-nature dark:border-gray-600 dark:bg-gray-900/70 dark:text-gray-100 dark:focus:border-bio-400 sm:text-sm;
+    }
+    .input-morph {
+        @apply block w-full rounded-2xl border-morph-200 bg-white/70 shadow-sm transition-all duration-500 focus:border-morph-400 focus:ring-morph-400 focus:shadow-morph dark:border-gray-600 dark:bg-gray-900/70 dark:text-gray-100 sm:text-sm;
     }
     .label {
-        @apply mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300;
+        @apply mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-300;
     }
     .sidebar-link {
-        @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-brand-50 hover:text-brand-700 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white;
+        @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-600 transition-all duration-300 hover:bg-nature-50 hover:text-nature-700 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white;
     }
     .sidebar-link-active {
-        @apply bg-brand-50 text-brand-700 dark:bg-gray-700 dark:text-white;
+        @apply bg-gradient-to-r from-nature-100 to-bio-50 text-nature-700 dark:from-gray-700 dark:to-gray-700 dark:text-white shadow-sm;
     }
     .badge {
         @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+    }
+    .glass {
+        @apply bg-white/10 backdrop-blur-md border border-white/20;
+    }
+    .glass-nature {
+        @apply bg-bio-50/60 backdrop-blur-md border border-bio-200/40;
+    }
+    .glass-morph {
+        @apply bg-white/70 backdrop-blur-lg border border-white/30 shadow-morph;
+    }
+    .text-gradient {
+        @apply bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-accent-500;
+    }
+    .text-gradient-nature {
+        @apply bg-clip-text text-transparent bg-gradient-to-r from-nature-500 to-bio-500;
+    }
+    .text-gradient-morph {
+        @apply bg-clip-text text-transparent bg-gradient-to-r from-morph-500 to-brand-500;
+    }
+    .organic-card {
+        @apply relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-bio-100/80 via-white/60 to-nature-100/80 p-8 shadow-nature border border-bio-200/30 backdrop-blur-sm transition-all duration-700 hover:shadow-nature-lg hover:scale-[1.01];
+    }
+    .organic-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle, rgba(149,163,90,0.15) 0%, transparent 70%);
+        animation: pulseSoft 4s ease-in-out infinite;
+    }
+    .morphic-card {
+        @apply relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-white/80 via-white/60 to-morph-50/80 p-8 shadow-morph border border-morph-200/30 backdrop-blur-md transition-all duration-700 hover:shadow-morph-lg hover:scale-[1.02];
+    }
+    .morphic-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: conic-gradient(from 0deg, transparent, rgba(139,92,246,0.1), transparent, rgba(99,102,241,0.1), transparent);
+        animation: morphGrow 15s linear infinite;
+    }
+}
+
+/* ============================================================
+   Nature / Biophilic Animations
+   ============================================================ */
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+}
+@keyframes sway {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+}
+@keyframes drift {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(10px, -15px) rotate(5deg); }
+    50% { transform: translate(0px, -30px) rotate(0deg); }
+    75% { transform: translate(-10px, -15px) rotate(-5deg); }
+    100% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes pulseSoft {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50% { opacity: 0.8; transform: scale(1.05); }
+}
+@keyframes morph {
+    0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+    25% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+    50% { border-radius: 50% 60% 30% 60% / 30% 60% 70% 40%; }
+    75% { border-radius: 60% 40% 60% 30% / 60% 40% 30% 70%; }
+}
+@keyframes morphGrow {
+    0%, 100% { transform: scale(1) rotate(0deg); border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+    33% { transform: scale(1.1) rotate(120deg); border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+    66% { transform: scale(0.95) rotate(240deg); border-radius: 50% 60% 30% 60% / 30% 60% 70% 40%; }
+}
+@keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+@keyframes leafFall {
+    0% { transform: translateY(-10%) translateX(0) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.7; }
+    100% { transform: translateY(100vh) translateX(50px) rotate(720deg); opacity: 0; }
+}
+@keyframes ripple {
+    0% { transform: scale(0.8); opacity: 0.7; }
+    100% { transform: scale(2.5); opacity: 0; }
+}
+@keyframes grow {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+@keyframes fadeUp {
+    0% { transform: translateY(20px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes scaleIn {
+    0% { transform: scale(0.9); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+@keyframes blobMorph {
+    0%, 100% { border-radius: 63% 37% 54% 46% / 55% 48% 52% 45%; }
+    20% { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; }
+    40% { border-radius: 50% 50% 30% 70% / 60% 40% 60% 40%; }
+    60% { border-radius: 60% 40% 60% 40% / 70% 30% 70% 30%; }
+    80% { border-radius: 30% 70% 40% 60% / 50% 60% 40% 50%; }
+}
+@keyframes grain {
+    0%, 100% { transform: translate(0, 0); }
+    10% { transform: translate(-5%, -10%); }
+    20% { transform: translate(-15%, 5%); }
+    30% { transform: translate(7%, -25%); }
+    40% { transform: translate(-5%, 25%); }
+    50% { transform: translate(-15%, 10%); }
+    60% { transform: translate(15%, 0%); }
+    70% { transform: translate(0%, 15%); }
+    80% { transform: translate(3%, 35%); }
+    90% { transform: transform(-10%, 10%); }
+}
+@keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+@keyframes breathe {
+    0%, 100% { transform: scale(1); opacity: 0.6; }
+    50% { transform: scale(1.05); opacity: 0.8; }
+}
+
+/* ============================================================
+   Utility Classes
+   ============================================================ */
+.animate-float { animation: float 6s ease-in-out infinite; }
+.animate-float-delayed { animation: float 6s ease-in-out 3s infinite; }
+.animate-sway { animation: sway 4s ease-in-out infinite; }
+.animate-sway-slow { animation: sway 8s ease-in-out infinite; }
+.animate-drift { animation: drift 20s linear infinite; }
+.animate-pulse-soft { animation: pulseSoft 3s ease-in-out infinite; }
+.animate-morph { animation: morph 8s ease-in-out infinite; }
+.animate-morph-grow { animation: morphGrow 12s ease-in-out infinite; }
+.animate-gradient-shift { animation: gradientShift 8s ease infinite; background-size: 200% 200%; }
+.animate-leaf-fall { animation: leafFall 12s linear infinite; }
+.animate-ripple { animation: ripple 2s ease-out infinite; }
+.animate-grow { animation: grow 1.5s ease-out forwards; }
+.animate-fade-up { animation: fadeUp 0.8s ease-out forwards; }
+.animate-scale-in { animation: scaleIn 0.6s ease-out forwards; }
+.animate-blob-morph { animation: blobMorph 15s ease-in-out infinite; }
+
+.grain-overlay {
+    position: relative;
+    overflow: hidden;
+}
+.grain-overlay::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    right: -50%;
+    bottom: -50%;
+    width: 200%;
+    height: 200%;
+    background: transparent url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E") repeat;
+    opacity: 0.02;
+    pointer-events: none;
+    animation: grain 8s steps(10) infinite;
+}
+
+.text-shadow-soft {
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+.text-shadow-nature {
+    text-shadow: 0 2px 15px rgba(94, 112, 89, 0.15);
+}
+
+.sidebar-morph {
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.sidebar-morph:hover {
+    background: linear-gradient(135deg, rgba(149,163,90,0.1), rgba(163,177,94,0.05));
+    transform: translateX(4px);
+}
+
+.dashboard-stat {
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.dashboard-stat:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 20px 40px -10px rgba(149,163,90,0.2);
+}
+
+/* Countdown ring animation */
+.countdown-ring {
+    transition: stroke-dashoffset 1s linear;
+}
+
+/* Smooth morph transitions */
+.morph-transition {
+    transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Adaptive card expansion */
+.card-adaptive {
+    transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.card-adaptive:hover {
+    transform: translateY(-6px) scale(1.01);
+}
+
+/* Proximity-aware element */
+.proximity-element {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Morphing button */
+.morph-button {
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.morph-button:hover {
+    border-radius: 2rem;
+    padding-left: 1.75rem;
+    padding-right: 1.75rem;
+}
+
+/* Scroll-driven reveal */
+.reveal-on-scroll {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.reveal-on-scroll.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ============================================================
+   Reduced Motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
     }
 }

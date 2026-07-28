@@ -18,7 +18,7 @@
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
-/storage/*.key
+/storage/beznlink.pid
 /storage/pail
 /vendor
 _ide_helper.php

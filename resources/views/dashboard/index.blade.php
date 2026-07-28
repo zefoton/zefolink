@@ -7,36 +7,36 @@
     </div>
 
     <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div class="card lg:col-span-2">
+        <div class="organic-card lg:col-span-2">
             <div class="mb-4 flex items-center justify-between">
-                <h2 class="font-semibold">Tren Klik (14 hari)</h2>
-                <a href="{{ route('analytics.index') }}" class="text-sm font-medium text-brand-600 hover:underline">Lihat detail</a>
+                <h2 class="font-semibold text-nature-800 dark:text-bio-100">Tren Klik (14 hari)</h2>
+                <a href="{{ route('analytics.index') }}" class="text-sm font-medium text-nature-600 hover:text-nature-800 dark:text-bio-300 dark:hover:text-bio-100 transition-colors">Lihat detail</a>
             </div>
             <canvas id="trendChart" height="110"></canvas>
         </div>
 
-        <div class="card">
-            <h2 class="mb-4 font-semibold">Top Links</h2>
+        <div class="organic-card">
+            <h2 class="mb-4 font-semibold text-nature-800 dark:text-bio-100">Top Links</h2>
             <div class="space-y-3">
                 @forelse ($topLinks as $link)
-                    <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center justify-between gap-2 rounded-xl bg-white/60 p-3 backdrop-blur-sm dark:bg-gray-800/60 transition-all duration-300 hover:shadow-nature hover:scale-[1.01]">
                         <div class="min-w-0">
-                            <p class="truncate font-mono text-sm text-brand-600">/{{ $link->short_code }}</p>
-                            <p class="truncate text-xs text-gray-400">{{ $link->original_url }}</p>
+                            <p class="truncate font-mono text-sm text-nature-600 dark:text-bio-300">{{ $link->shortUrl() }}</p>
+                            <p class="truncate text-xs text-nature-500/70 dark:text-bio-400/70">{{ $link->original_url }}</p>
                         </div>
-                        <span class="badge bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300">{{ $link->click_count }}</span>
+                        <span class="badge bg-nature-100 text-nature-700 dark:bg-nature-900/40 dark:text-nature-300">{{ number_format($link->click_count) }}</span>
                     </div>
                 @empty
-                    <p class="text-sm text-gray-400">Belum ada data.</p>
+                    <p class="text-sm text-nature-500/70 dark:text-bio-400/70">Belum ada data.</p>
                 @endforelse
             </div>
         </div>
     </div>
 
-    <div class="mt-6 card">
+    <div class="mt-6 organic-card">
         <div class="mb-4 flex items-center justify-between">
-            <h2 class="font-semibold">Link Terbaru</h2>
-            <a href="{{ route('shortlinks.create') }}" class="btn-primary"><x-icon name="plus" /> Buat</a>
+            <h2 class="font-semibold text-nature-800 dark:text-bio-100">Link Terbaru</h2>
+            <a href="{{ route('shortlinks.create') }}" class="btn-nature"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg> Buat</a>
         </div>
         @include('dashboard.shortlinks._table', ['shortlinks' => $recentLinks, 'paginate' => false])
     </div>
@@ -53,8 +53,8 @@
                     datasets: [{
                         label: 'Clicks',
                         data: @json($trend['data']),
-                        borderColor: '#6366f1',
-                        backgroundColor: 'rgba(99,102,241,0.12)',
+                        borderColor: '#78894a',
+                        backgroundColor: 'rgba(149,163,90,0.12)',
                         fill: true,
                         tension: 0.35,
                         pointRadius: 2,

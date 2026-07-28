@@ -3,72 +3,91 @@
 namespace App\Http\Controllers;
 
 use App\Models\Domain;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class DomainController extends Controller
 {
-    /**
-     * Guard every action behind the "can use custom domains" plan check.
-     */
-    protected function ensureAllowed(Request $request): void
-    {
-        abort_unless($request->user()->canUseCustomDomains(), 403,
-            'Custom domain hanya tersedia untuk paket berbayar (Business).');
-    }
-
     public function index(Request $request)
     {
-        $allowed = $request->user()->canUseCustomDomains();
-        $domains = $allowed
-            ? $request->user()->domains()->latest()->get()
-            : collect();
+        $user = $request->user();
+        $isAdmin = $user->isAdmin();
+        $allowed = $isAdmin || $user->canUseCustomDomains();
 
-        return view('dashboard.domains.index', compact('domains', 'allowed'));
+        if ($isAdmin) {
+            $domains = Domain::with('user')->latest()->get();
+        } else {
+            $domains = $user->domains()->latest()->get();
+        }
+
+        return view('dashboard.domains.index', compact('domains', 'allowed', 'isAdmin'));
     }
 
     public function store(Request $request)
     {
-        $this->ensureAllowed($request);
+        $user = $request->user();
+        $isAdmin = $user->isAdmin();
+
+        if (! $isAdmin) {
+            $this->ensureAllowed($request);
+        }
 
         $data = $request->validate([
             'host' => [
                 'required', 'string', 'max:255',
-                // Basic hostname shape: labels separated by dots, no scheme/path.
                 'regex:/^(?!-)[A-Za-z0-9-]{1,63}(?<!-)(\.[A-Za-z0-9-]{1,63})+$/',
                 Rule::unique('domains', 'host'),
             ],
             'scheme' => ['nullable', Rule::in(['http', 'https'])],
+            'user_id' => ['nullable', 'exists:users,id'],
         ], [
             'host.regex' => 'Masukkan domain valid tanpa http:// atau path, mis. links.brand.com.',
             'host.unique' => 'Domain ini sudah terdaftar.',
         ]);
 
+
+        $ownerId = $data['user_id'] ?? $user->id;
+        if ($isAdmin && $data['user_id'] ?? false) {
+            $targetUser = User::findOrFail($data['user_id']);
+            abort_unless($targetUser->canUseCustomDomains() || $targetUser->isAdmin(), 403,
+                'Pengguna tersebut tidak memiliki paket yang mendukung custom domain.');
+            $ownerId = $targetUser->id;
+        } elseif (! $isAdmin) {
+            $ownerId = $user->id;
+        }
+
         $host = Str::lower($data['host']);
+        $scheme = $data['scheme'] ?? 'https';
 
-        $domain = $request->user()->domains()->create([
-            'host' => $host,
-            'scheme' => $data['scheme'] ?? 'https',
-            'is_verified' => config('shortlink.auto_verify_domains', false),
-            'verified_at' => config('shortlink.auto_verify_domains', false) ? now() : null,
-        ]);
+        DB::transaction(function () use ($host, $scheme, $ownerId) {
+            Domain::create([
+                'host' => $host,
+                'scheme' => $scheme,
+                'user_id' => $ownerId,
+                'is_verified' => false,
+                'verified_at' => null,
+            ]);
+        });
 
-        $message = $domain->is_verified
-            ? "Domain {$host} ditambahkan & otomatis terverifikasi."
-            : "Domain {$host} ditambahkan. Tambahkan DNS TXT lalu klik Verifikasi.";
+        $owner = User::findOrFail($ownerId);
+        $message = "Domain {$host} ditambahkan untuk akun {$owner->name}.";
 
         return redirect()->route('domains.index')->with('status', $message);
     }
 
-    /**
-     * Verify domain ownership via a DNS TXT record lookup.
-     */
     public function verify(Request $request, Domain $domain)
     {
-        $this->ensureAllowed($request);
-        abort_unless($domain->user_id === $request->user()->id, 403);
+        $user = $request->user();
+        $isAdmin = $user->isAdmin();
+
+        if (! $isAdmin) {
+            $this->ensureAllowed($request);
+            abort_unless($domain->user_id === $user->id, 403);
+        }
 
         if (config('shortlink.auto_verify_domains', false)) {
             $domain->update(['is_verified' => true, 'verified_at' => now()]);
@@ -92,7 +111,10 @@ class DomainController extends Controller
 
     public function destroy(Request $request, Domain $domain)
     {
-        abort_unless($domain->user_id === $request->user()->id, 403);
+        $user = $request->user();
+        if (! $user->isAdmin()) {
+            abort_unless($domain->user_id === $user->id, 403);
+        }
 
         $domain->delete(); // Attached shortlinks fall back to the base domain.
 
