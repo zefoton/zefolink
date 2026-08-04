@@ -129,9 +129,16 @@ php artisan test tests/Feature/...php  # single file
 - **Report/abuse**: `/report` (`ReportController`) is reachable from the public navbar, public footer, dashboard sidebar + dashboard footer, and the splash page (all link to `route('report')`, flag icon `x-icon name="flag"`).
 - **Pricing** (`/pricing`, `public.pricing`) offers exactly 2 tiers: **Gratis Rp 0** (current features) and **Self-Hosting & Source Code** (contact `support@beznproject.com` / `nafiurohman@beznproject.com`). Linked from public navbar + footer.
 - **Auth pages**: login has no "Remember me" checkbox; login shows a "Daftar Gratis" button, register shows a "Masuk" button (cross-links).
+- **Turnstile**: protected by env `TURNSTILE_ENABLED` (default `true`; `false` in `phpunit.xml`). `TURNSTILE_SITE_KEY` is public in `.env.example`; `TURNSTILE_SECRET` must come from env only, never committed. Rule registered via `Validator::extendImplicit('turnstile')` in `AppServiceProvider` so missing tokens are rejected too. Widget = `components/turnstile.blade.php`; siteverify canonical `https://challenges.cloudflare.com/turnstile/v0/siteverify`.
+- **Rate limits**: `POST /shorten` `throttle:10,1`, `POST /report` `throttle:5,1` (web.php); `POST /register` `throttle:5,1`, `POST /login` `throttle:10,1` (auth.php) + per-email `RateLimiter` in `LoginRequest`.
+- **Admin bootstrapping**: `database/seeders/AdminSeeder.php` upserts the admin from `ADMIN_NAME/ADMIN_EMAIL/ADMIN_PASSWORD` env (skips when password empty); auto-run by `start.sh` and `docker/php/entrypoint.sh` after `SettingSeeder`.
+- **Backup**: `./backup.sh` → `backups/beznlink-<stamp>.sqlite.gz` (sqlite3 `.backup`, retain `BACKUP_KEEP` default 14). Cron: `0 2 * * * cd /var/www/beznlink && ./backup.sh`.
+- **Dev docs**: `docs-dev/` is the live developer manual (setup, env, rate limits, Turnstile, AdminSeeder, SMTP, deploy, troubleshooting). `docs/README.md` is stale Indonesian docs.
 - **No CI**: no `.github/` or `.gitlab-ci.yml`.
+- **Push notification**: none. No web push / transactional email; `Notifiable` trait only.
 
 ## Git
 
-- The workspace currently has **no `.git`** — git operations will fail here.
-- Intended remote: `git@gitlab.com:bezn.project/beznlink.git`; developer identity `nafiurohman` / `nafiurohman25@gmail.com`.
+- Repo is **initialized** (branch `main`), one commit (production-readiness), remote `origin = git@gitlab.com:bezn.project/beznlink.git`.
+- Developer identity: `nafiurohman` / `nafiurohman25@gmail.com`.
+- Push currently **blocked**: `/root/.ssh/id_ed25519.pub` is not registered in the GitLab account yet (`ssh -T git@gitlab.com` → Permission denied (publickey)). Add the pubkey to GitLab, then `git push -u origin main`.
