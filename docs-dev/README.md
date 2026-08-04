@@ -163,6 +163,25 @@ ADMIN_PASSWORD="password-kuat-..."
 - Dipanggil otomatis oleh `start.sh` dan `docker/php/entrypoint.sh` setelah
   migrasi + SettingSeeder.
 
+### Fallback (lupa isi ADMIN_* di env)
+
+Bila akun admin belum dibuat (env kosong), pakai command manual tanpa env:
+
+```bash
+# Angkat user yang sudah ada menjadi admin:
+php artisan beznlink:make-admin user@example.com
+
+# Atau buat akun admin baru (password wajib, diminta interaktif bila
+# tidak lewat --password):
+php artisan beznlink:make-admin admin@beznproject.com --name="Admin" --password="rahasia-kuat"
+```
+
+Command ini (di `routes/console.php`) menangani dua kasus: mempromosikan user
+yang ada (password lama dipertahankan bila `--password` tidak diberikan) atau
+membuat akun baru lengkap dengan biolink. Semua pendaftaran publik tetap
+ber-role `user`; hanya promosi oleh admin (panel `/admin`) atau command di
+atas yang menghasilkan role `admin`.
+
 ## SMTP / Email
 
 Default `MAIL_MAILER=log` (email ditulis ke `storage/logs/laravel.log`).
