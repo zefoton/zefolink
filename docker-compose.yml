@@ -1,0 +1,86 @@
+name: beznlink
+
+services:
+  # PHP-FPM application container — the only one that runs DB setup.
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: beznlink:latest
+    restart: unless-stopped
+    env_file: .env.docker
+    environment:
+      RUN_SETUP: "true"
+    volumes:
+      - beznlink_storage:/var/www/html/storage
+    healthcheck:
+      # php-fpm only starts after the entrypoint finished migrate/seeder/cache,
+      # so this doubles as a readiness signal for the dependent services.
+      test: ["CMD", "php", "-r", "exit(@stream_socket_client('tcp://127.0.0.1:9000') ? 0 : 1);"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - beznlink
+
+  # Nginx reverse proxy — host port maps to 9090 by default (override via PORT).
+  nginx:
+    build:
+      context: .
+      dockerfile: docker/nginx/Dockerfile
+    image: beznlink-nginx:latest
+    restart: unless-stopped
+    ports:
+      - "${PORT:-9090}:80"
+    volumes:
+      - beznlink_storage:/var/www/html/storage:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "-", "http://127.0.0.1/up"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - beznlink
+
+  # Queue worker — consumes the database queue (jobs table seeded by migrations).
+  worker:
+    image: beznlink:latest
+    restart: unless-stopped
+    env_file: .env.docker
+    environment:
+      RUN_SETUP: "false"
+    command: ["php", "artisan", "queue:listen", "--tries=3", "--timeout=90"]
+    volumes:
+      - beznlink_storage:/var/www/html/storage
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - beznlink
+
+  # Scheduler — runs scheduled tasks (schedule:work keeps one foreground loop).
+  scheduler:
+    image: beznlink:latest
+    restart: unless-stopped
+    env_file: .env.docker
+    environment:
+      RUN_SETUP: "false"
+    command: ["php", "artisan", "schedule:work"]
+    volumes:
+      - beznlink_storage:/var/www/html/storage
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - beznlink
+
+volumes:
+  beznlink_storage:
+
+networks:
+  beznlink:
