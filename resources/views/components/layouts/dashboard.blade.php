@@ -87,6 +87,12 @@
                 </span>
                 <span class="font-medium">Profil</span>
             </a>
+            <a href="{{ route('reports.index') }}" class="sidebar-morph sidebar-link {{ request()->routeIs('reports.*') ? 'sidebar-link-active' : '' }}">
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-gray-700">
+                    <x-icon name="flag" class="h-4 w-4" />
+                </span>
+                <span class="font-medium">Laporan</span>
+            </a>
             <a href="{{ route('report') }}" class="sidebar-morph sidebar-link text-red-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20">
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-red-100 dark:bg-red-900/30">
                     <x-icon name="flag" class="h-4 w-4 text-red-500" />

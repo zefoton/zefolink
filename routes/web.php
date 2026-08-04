@@ -45,6 +45,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/analytics', [DashboardController::class, 'analytics'])->name('analytics.index');
 
+    // Reports (user's own reports + progress tracking)
+    Route::get('/dashboard/reports', [DashboardController::class, 'reports'])->name('reports.index');
+    Route::post('/dashboard/reports', [DashboardController::class, 'storeReport'])->name('reports.store');
+
     // Shortlinks
     Route::get('/dashboard/shortlinks', [ShortlinkController::class, 'index'])->name('shortlinks.index');
     Route::get('/dashboard/shortlinks/create', [ShortlinkController::class, 'create'])->name('shortlinks.create');

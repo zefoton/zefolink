@@ -50,6 +50,11 @@ class User extends Authenticatable
         return $this->hasOne(Biolink::class);
     }
 
+    public function reports(): HasMany
+    {
+        return $this->hasMany(Report::class);
+    }
+
     public function domains(): HasMany
     {
         return $this->hasMany(Domain::class);

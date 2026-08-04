@@ -2,11 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Report;
 use App\Services\AnalyticsService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 
 class DashboardController extends Controller
 {
+    public const SUPPORT_EMAIL = 'support@beznproject.com';
+
     public function __construct(protected AnalyticsService $analytics)
     {
     }
@@ -55,5 +61,54 @@ class DashboardController extends Controller
         $topLinks = $user->shortlinks()->orderByDesc('click_count')->limit(10)->get();
 
         return view('dashboard.analytics', compact('data', 'topLinks'));
+    }
+
+    public function reports(Request $request)
+    {
+        $user = $request->user();
+        $reports = $user->reports()->latest()->paginate(10);
+
+        $counts = [
+            'open' => $user->reports()->where('status', 'open')->count(),
+            'reviewing' => $user->reports()->where('status', 'reviewing')->count(),
+            'resolved' => $user->reports()->where('status', 'resolved')->count(),
+        ];
+
+        return view('dashboard.reports', compact('reports', 'counts'));
+    }
+
+    public function storeReport(Request $request)
+    {
+        $data = $request->validate([
+            'reported_url' => ['required', 'string', 'max:2048'],
+            'category' => ['required', Rule::in(['spam', 'phishing', 'malware', 'abuse', 'copyright', 'other'])],
+            'message' => ['required', 'string', 'min:10', 'max:2000'],
+        ]);
+
+        $report = $request->user()->reports()->create([
+            'reporter_email' => $request->user()->email,
+            'reported_url' => $data['reported_url'],
+            'category' => $data['category'],
+            'message' => $data['message'],
+        ]);
+
+        try {
+            Mail::raw(
+                "Laporan baru #{$report->id} (dari dashboard user)\n".
+                "Kategori: {$report->category}\n".
+                "URL: {$report->reported_url}\n".
+                "Pelapor: {$report->reporter_email}\n\n".
+                "Pesan:\n{$report->message}",
+                function ($m) use ($report) {
+                    $m->to(self::SUPPORT_EMAIL)
+                        ->subject("[BeznLink] Laporan #{$report->id} - {$report->category}");
+                }
+            );
+        } catch (\Throwable $e) {
+            Log::warning('Gagal mengirim email laporan: '.$e->getMessage());
+        }
+
+        return redirect()->route('reports.index')
+            ->with('status', "Laporan #{$report->id} berhasil dikirim. Progresnya bisa kamu pantau di halaman ini.");
     }
 }
