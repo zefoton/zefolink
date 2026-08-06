@@ -12,7 +12,7 @@ use Tests\TestCase;
 
 /**
  * Guards the driver-specific SQL in AnalyticsService (date/hour extraction).
- * Run against PostgreSQL as well as SQLite before shipping schema changes.
+ * Runs against PostgreSQL (the only supported database).
  */
 class AnalyticsServiceTest extends TestCase
 {
@@ -80,7 +80,7 @@ class AnalyticsServiceTest extends TestCase
 
     public function test_hourly_extracts_hour_of_day(): void
     {
-        // strftime (sqlite) vs EXTRACT (pgsql) vs HOUR (mysql).
+        // EXTRACT (pgsql) vs HOUR (mysql) — PostgreSQL is the only supported driver.
         $this->click(Carbon::today()->addHours(13));
         $this->click(Carbon::today()->addHours(13)->addMinutes(30));
         $this->click(Carbon::today()->addHours(7));

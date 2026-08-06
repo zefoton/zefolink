@@ -14,7 +14,7 @@ governs *how* we work and this file governs *what/where* the code lives.
 
 - **Backend**: Laravel 13 (PHP 8.3+), Breeze for auth
 - **Frontend**: Vite, Tailwind CSS (dark mode forced via `class="dark"` on `<html>`), Alpine.js, Chart.js, SortableJS
-- **Database**: PostgreSQL 17 (Docker volume `beznlink_pgdata`), SQLite `:memory:` (tests)
+- **Database**: PostgreSQL 17 (Docker volume `beznlink_pgdata`) — **satu-satunya database**. SQLite sudah dihapus total (kode, config, test, docs).
 - **Testing**: PHPUnit (Pest plugin listed in composer.json `allow-plugins` but not installed — use `php artisan test`)
 
 ## Setup (one-time)
@@ -31,7 +31,7 @@ npm run build
 
 `composer setup` runs the same pipeline (install → .env → key → migrate → build). `ext-fileinfo` is never used; composer platform override pins it.
 
-> Local dev runs on SQLite (`database/database.sqlite`, created by `touch`). **Production runs PostgreSQL 17 inside Docker** — see "Production (Docker)". The `DatabaseSeeder` is enough for local; system domains/base_url come from `SettingSeeder` (run manually locally, auto in Docker).
+> **PostgreSQL adalah satu-satunya database** (SQLite sudah dihapus). Local dev dan production sama-sama pakai PostgreSQL — local: koneksi `pgsql` ke instance Postgres yang bisa dijangkau (mis. container `bezn-pgtest` port 55432, lihat `phpunit.xml`); production: Postgres 17 di Docker (`beznlink_pgdata`). `DatabaseSeeder` cukup untuk isi dasar; system domains/base_url dari `SettingSeeder` (manual lokal, otomatis di Docker).
 
 ## Running
 
@@ -51,13 +51,12 @@ composer dev                           # local dev loop (artisan serve + queue +
 
 ```bash
 composer test                          # config:clear + php artisan test
-php artisan test                       # full suite (SQLite :memory:) — 39 tests, all passing
+php artisan test                       # full suite (PostgreSQL — needs a reachable PG, lihat phpunit.xml) — 51 tests, all passing
 php artisan test --filter=Name         # single test class
-php artisan test -c phpunit-pgsql.xml  # full suite against REAL PostgreSQL (needs a reachable PG)
 ```
 
-- 39 tests total, all passing on both SQLite (`phpunit.xml`) and PostgreSQL (`phpunit-pgsql.xml`).
-- `phpunit-pgsql.xml` exists because production uses Postgres while `phpunit.xml` defaults to SQLite — the AnalyticsService has driver-specific SQL that must be verified against real Postgres.
+- 51 tests total, all passing on PostgreSQL (satu-satunya DB; SQLite sudah dihapus dari `phpunit.xml` dan repo).
+- PHPUnit menargetkan PostgreSQL langsung (`phpunit.xml`): butuh Postgres yang bisa dijangkau dengan DB `beznlink_test` (mis. `docker run -d -p 55432:5432 -e POSTGRES_USER=beznlink -e POSTGRES_PASSWORD=testpass -e POSTGRES_DB=beznlink_test -e POSTGRES_INITDB_ARGS='encoding=UTF8 locale=C' postgres:17-alpine`; host perlu `ext-pgsql`).
 - **Auth note**: forget-password is removed. Login page points to `/contact` instead (`support@beznproject.com`). `routes/auth.php` no longer registers the reset routes.
 
 ## Forget Password
@@ -73,9 +72,10 @@ php artisan test -c phpunit-pgsql.xml  # full suite against REAL PostgreSQL (nee
   - `/{code}` has regex constraint `[A-Za-z0-9_-]+`.
   - `RedirectController::resolve()` scopes to verified custom domains when the request host matches, else `domain_id IS NULL`, then falls back to a global match so links never 404 unexpectedly. Codes can be reused per-domain.
 - **Admin panel** at `/admin` gated by `auth` + `admin` middleware aliased in `bootstrap/app.php` (`EnsureUserIsAdmin`).
-  - Admin can **CRUD users** (create, edit, delete, toggle role — the `plan` field is no longer editable/admin-settable, it stays `free` by default), moderate all shortlinks, **manage system domains** (`/admin/domains`), **moderate user reports** (`/admin/reports`), and edit **app-wide settings** (`/admin/settings`: app name, tagline, base URL, anonymous TTL).
+  - Admin can **CRUD users** (create, edit, delete, toggle role — the `plan` field is no longer editable/admin-settable, it stays `free` by default), moderate all shortlinks, **manage system domains** (`/admin/domains`), **moderate user reports** (`/admin/reports`), edit **app-wide settings** (`/admin/settings`: app name, tagline, base URL, anonymous TTL), and **download a database backup** (`/admin/backup`).
+  - **Admins never use the user dashboard**: login redirects admins to `/admin`, `EnsureUserDashboard` redirects them away from any `/dashboard/*`, and `redirectUsersTo` (bootstrap/app.php) sends an already-authenticated admin on `/login` straight to `/admin`. The user dashboard is for regular users only.
 - **No `app/Http/Kernel.php`** — Laravel 13; middleware aliases live in `bootstrap/app.php`.
-- **Console commands** are defined in `routes/console.php` (only the default `inspire`).
+- **Console commands** are defined in `routes/console.php` (default `inspire` + `beznlink:make-admin`). No `app/Console/Commands/` directory.
 
 ## Production (Docker)
 
@@ -108,7 +108,6 @@ php artisan test -c phpunit-pgsql.xml  # full suite against REAL PostgreSQL (nee
 | `app/Services/` | `ShortcodeGenerator`, `ClickTracker`, `AnalyticsService`, `QRCodeGenerator`, `GeoipService` |
 | `app/Support/` | `SiteSettings` — admin-managed config (base URL, app name, tagline, anonymous TTL), cached |
 | `app/Http/Controllers/` | All HTTP controllers |
-| `app/Console/Commands/` | `MigrateSqliteToPgsql` — legacy SQLite → Postgres migration |
 | `app/Models/` | `User`, `Shortlink`, `Biolink`, `BiolinkItem`, `Click`, `Domain`, `Report`, `Setting` |
 | `routes/web.php` | Main web routes (all app routes) |
 | `routes/auth.php` | Breeze auth routes |
@@ -143,8 +142,7 @@ php artisan test -c phpunit-pgsql.xml  # full suite against REAL PostgreSQL (nee
 - **Turnstile**: protected by env `TURNSTILE_ENABLED` (default `true`; `false` in `phpunit.xml`). `TURNSTILE_SITE_KEY` is public in `.env.example`; `TURNSTILE_SECRET` must come from env only, never committed. Rule registered via `Validator::extendImplicit('turnstile')` in `AppServiceProvider` so missing tokens are rejected too. Widget = `components/turnstile.blade.php`; siteverify canonical `https://challenges.cloudflare.com/turnstile/v0/siteverify`.
 - **Rate limits**: `POST /shorten` `throttle:10,1`, `POST /report` `throttle:5,1` (web.php); `POST /register` `throttle:5,1`, `POST /login` `throttle:10,1` (auth.php) + per-email `RateLimiter` in `LoginRequest`.
 - **Admin bootstrapping**: `database/seeders/AdminSeeder.php` upserts the admin from `ADMIN_NAME/ADMIN_EMAIL/ADMIN_PASSWORD` env (skips when password empty); auto-run by `start.sh` and `docker/php/entrypoint.sh` after `SettingSeeder`. Fallback without env: `php artisan beznlink:make-admin <email>` (promotes existing user, keeps password unless `--password`; creates new admin + biolink if email unknown) — closure command in `routes/console.php`.
-- **Backup**: `./backup.sh` → `backups/beznlink-<stamp>.dump.gz` (`pg_dump -Fc` via the `db` container, retain `BACKUP_KEEP` default 14). Restore: `./restore.sh <file>`. Automatic daily backups run in the `backup` container (`docker/php/backup-loop.sh`, `BACKUP_AT` default `02:00`).
-- **Legacy SQLite → Postgres**: `php artisan beznlink:migrate-sqlite-to-pgsql <file.sqlite> [--overwrite] [--dry-run]` (app/Console/Commands/MigrateSqliteToPgsql.php) copies a legacy SQLite database into the configured Postgres connection with FK-safe ordering, sequence reset, and id-conflict reporting.
+- **Backup**: `./backup.sh` → `backups/beznlink-<stamp>.dump.gz` (`pg_dump -Fc` via the `db` container, retain `BACKUP_KEEP` default 14). Restore: `./restore.sh <file>`. Automatic daily backups run in the `backup` container (`docker/php/backup-loop.sh`, `BACKUP_AT` default `02:00`). Admin bisa unduh backup langsung dari panel admin (`/admin/backup`) — streaming `pg_dump` dari container app (`AdminController::downloadBackup`).
 - **Dev docs**: `docs-dev/` is the live developer manual (setup, env, rate limits, Turnstile, AdminSeeder, SMTP, deploy, troubleshooting). `docs/README.md` is stale Indonesian docs.
 - **No CI**: no `.github/` or `.gitlab-ci.yml`.
 - **Push notification**: none. No web push / transactional email; `Notifiable` trait only.

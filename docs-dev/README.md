@@ -29,7 +29,9 @@ selalu diperbarui bersama kode. Untuk panduan ringkas agen AI, lihat `AGENTS.md`
 
 - **Laravel 13** (PHP 8.4+), Breeze untuk auth.
 - **Frontend**: Blade + Tailwind CSS (dark mode paksa), Alpine.js, Chart.js, SortableJS.
-- **Database**: PostgreSQL 17 (Docker, volume `beznlink_pgdata`); SQLite `:memory:` untuk test.
+- **Database**: PostgreSQL 17 (Docker, volume `beznlink_pgdata`) — **satu-satunya
+  DB**. SQLite sudah dihapus total (kode, config, test, docs). Dev lokal dan
+  produksi sama-sama PostgreSQL.
 - **Routing**: semua route aplikasi di `routes/web.php`, route auth Breeze di
   `routes/auth.php` (di-`require` di akhir `web.php`). Route publik resolusi
   (`/{code}`, `/@{username}`) diletakkan **paling akhir** agar tidak menimpa
@@ -74,12 +76,14 @@ composer install --ignore-platform-req=ext-fileinfo
 npm install
 cp .env.example .env        # bila .env.example tidak ada, buat .env manual
 php artisan key:generate
-touch database/database.sqlite
 php artisan migrate --seed   # DatabaseSeeder (SettingSeeder/AdminSeeder dijalankan manual)
 php artisan storage:link
 npm run build
 php artisan serve
 ```
+
+> Setup membutuhkan instance PostgreSQL yang bisa dijangkau (mis. container
+> `bezn-pgtest` port `55432` untuk tes, lihat `phpunit.xml`). Tidak ada SQLite.
 
 Setting sistem domain + `base_url` tersedia via:
 
@@ -96,7 +100,7 @@ Daftar lengkap ada di `.env.example`. Variabel penting:
 |---|---|---|
 | `APP_URL` | `http://localhost:8000` | Hanya fallback terakhir; base URL sebenarnya dari panel admin (`SiteSettings`) |
 | `SHORTLINK_BASE_URL` | — | Fallback `config('shortlink.base_url')` |
-| `DB_CONNECTION` | `pgsql` | `pgsql` di Docker (`.env.docker`); `sqlite` untuk dev/test |
+| `DB_CONNECTION` | `pgsql` | `pgsql` di Docker (`.env.docker`) dan dev/test — satu-satunya driver |
 | `DB_HOST` | `db` | Nama service Postgres di compose (`db`), port `5432` |
 | `DB_PASSWORD` | (rahasia) | **Wajib diisi** di `.env.docker` — compose menolak start bila kosong (auto-generate via `start.sh`) |
 | `TURNSTILE_ENABLED` | `true` | Aktifkan Turnstile (`false` di `phpunit.xml`) |
@@ -248,8 +252,8 @@ belum dirilis; `/dashboard/domains` admin-only.
 
 ## Database & Backup
 
-Produksi: PostgreSQL 17 di Docker (volume `beznlink_pgdata`). Dev/test: SQLite
-(`database/database.sqlite`, `:memory:` untuk test).
+Produksi: PostgreSQL 17 di Docker (volume `beznlink_pgdata`). Dev/test juga
+PostgreSQL (satu-satunya DB; SQLite sudah dihapus).
 
 `./backup.sh` (manual/on-demand):
 
@@ -267,16 +271,6 @@ Autobackup harian (service `backup` di compose):
 
 Restore: `./restore.sh <file.dump.gz>` (bikin backup pengaman dulu, stop
 app/worker/scheduler, `pg_restore --clean --if-exists`, lalu start lagi).
-
-Migrasi data lama (SQLite → Postgres):
-
-```bash
-php artisan beznlink:migrate-sqlite-to-pgsql database/database.sqlite --dry-run
-php artisan beznlink:migrate-sqlite-to-pgsql database/database.sqlite --overwrite
-```
-
-- Urutan tabel aman-FK, reset sequence, laporan id bentrok. `--overwrite`
-  memaksa baris sumber menang atas id yang sudah ada (mis. is_primary domain).
 
 Catatan: IP dianonimkan sebelum disimpan (`ClickTracker::anonymizeIp()`);
 GeoIP hanya memetakan localhost/private → "ID / Localhost" (privacy-first).
@@ -428,18 +422,16 @@ Catatan migrasi:
 
 ```bash
 composer test                        # config:clear + php artisan test
-php artisan test                     # suite penuh (SQLite :memory:) — 39 test hijau
+php artisan test                     # suite penuh (PostgreSQL) — 51 test hijau
 php artisan test --filter=Name       # satu class
-php artisan test -c phpunit-pgsql.xml  # suite terhadap PostgreSQL sungguhan
 ```
 
-- 39 test, semuanya hijau di SQLite (`phpunit.xml`) dan PostgreSQL
-  (`phpunit-pgsql.xml`).
-- `phpunit-pgsql.xml` perlu Postgres yang dijangkau (mis.
-  `docker run -d -p 55432:5432 -e POSTGRES_USER=beznlink -e POSTGRES_PASSWORD=testpass -e POSTGRES_DB=beznlink_test postgres:17-alpine`) dan ekstensi
-  `pdo_pgsql` di host.
+- 51 test, semuanya hijau di PostgreSQL (`phpunit.xml`) — SQLite sudah dihapus
+  (kode, config, test, docs).
+- `phpunit.xml` butuh Postgres yang bisa dijangkau dengan DB `beznlink_test`
+  (mis. `docker run -d -p 55432:5432 -e POSTGRES_USER=beznlink -e POSTGRES_PASSWORD=testpass -e POSTGRES_DB=beznlink_test -e POSTGRES_INITDB_ARGS='encoding=UTF8 locale=C' postgres:17-alpine`) dan ekstensi `pdo_pgsql` di host.
 - `phpunit.xml` menonaktifkan Turnstile (`TURNSTILE_ENABLED=false`) dan menetapkan
-  DB ke SQLite in-memory. Jangan ubah tanpa alasan.
+  DB ke PostgreSQL. Jangan ubah tanpa alasan.
 - Tidak ada Pest (meski terdaftar di `allow-plugins`); gunakan PHPUnit style.
 
 ## Troubleshooting

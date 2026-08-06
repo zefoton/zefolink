@@ -118,7 +118,6 @@ class AnalyticsService
     {
         $driver = DB::connection()->getDriverName();
         $expr = match ($driver) {
-            'sqlite' => "CAST(strftime('%H', created_at) AS INTEGER)",
             'pgsql' => 'CAST(EXTRACT(HOUR FROM created_at) AS INTEGER)',
             default => 'HOUR(created_at)',
         };

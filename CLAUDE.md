@@ -57,12 +57,10 @@ this one governs *how*, `AGENTS.md` governs *what/where*.
 - Dark mode only (`class="dark"` on `<html>`). Use the safelisted palette classes.
 
 ### 3.3 Testing (`rules/testing.md`)
-- Run the suite: `composer test` (or `php artisan test`). 39 tests, all passing.
-- The full suite also runs against real PostgreSQL via `phpunit-pgsql.xml`
-  (`php artisan test -c phpunit-pgsql.xml`) — production uses Postgres while
-  `phpunit.xml` uses SQLite, and AnalyticsService has driver-specific SQL that
-  must be verified on both.
-- Write tests for new behavior (Feature tests are the norm here). SQLite `:memory:`.
+- Run the suite: `composer test` (or `php artisan test`). 51 tests, all passing.
+- The suite runs against real PostgreSQL (`phpunit.xml` targets `pgsql`) — SQLite
+  was removed entirely; production and tests use the same database engine.
+- Write tests for new behavior (Feature tests are the norm here).
 - TDD where practical: write the failing test first, then implement.
 
 ### 3.4 Git Workflow (`rules/git-workflow.md`)
@@ -75,8 +73,7 @@ this one governs *how*, `AGENTS.md` governs *what/where*.
 ### 3.5 Performance & Context (`rules/performance.md`)
 - Keep DB queries in loops out; eager-load relationships (`with()`).
 - Cache admin-settable values (`SiteSettings`) instead of querying per view.
-- SQLite + `:memory:` in tests; in Docker the DB is PostgreSQL 17 in volume
-  `beznlink_pgdata`.
+- PostgreSQL 17 in Docker volume `beznlink_pgdata` — the only database; SQLite was removed.
 
 ---
 
@@ -123,8 +120,7 @@ Rule: when you delegate exploration, don't re-do it yourself. Use the returned m
 ## 6. Command Cheatsheet
 
 ```bash
-composer test                    # config:clear + php artisan test (full suite, SQLite)
-php artisan test -c phpunit-pgsql.xml  # full suite against real PostgreSQL
+composer test                    # config:clear + php artisan test (full suite, PostgreSQL)
 php artisan test --filter=X      # single test
 npm run build                    # production assets (Vite)
 ./start.sh [PORT]                # Docker+Postgres bootstrap on 0.0.0.0:9090 (default)
@@ -139,7 +135,7 @@ npm run build                    # production assets (Vite)
 ## 7. Project Memory (TL;DR)
 
 - **Stack**: Laravel 13, Blade, Tailwind (dark-only), Alpine, Chart.js, SortableJS.
-  DB: PostgreSQL 17 (Docker) / SQLite `:memory:` (tests).
+  DB: PostgreSQL 17 (Docker) — satu-satunya DB (SQLite sudah dihapus).
 - **Public routes last** in `routes/web.php` (`/{code}`, `/@{username}`).
 - **Admin panel**: `/admin` — users, shortlinks, **domains**, **reports**, **settings**.
 - **Admin gate**: while `ADMIN_EMAIL`/`ADMIN_PASSWORD` are empty, `/login` &
@@ -157,4 +153,6 @@ npm run build                    # production assets (Vite)
 - **Live production**: `https://bezn.me` (Cloudflare Flexible SSL). Portability:
   no native stack needed — `PORT=80 ./start.sh` on a fresh server exposes the
   site directly; move-server tutorial in `docs-dev/README.md`.
-- **Legacy migration**: `php artisan beznlink:migrate-sqlite-to-pgsql <file> [--overwrite]`.
+- **Admin panel**: `/admin` — users, shortlinks, domains, reports, settings,
+  **backup download** (`/admin/backup`). Admins are redirected away from the
+  user dashboard (`EnsureUserDashboard`).

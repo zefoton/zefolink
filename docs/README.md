@@ -29,7 +29,7 @@ BeznLink adalah sistem URL shortener dan biolink profile yang dibangun dengan:
 
 - **Backend**: Laravel 13 (PHP 8.3+)
 - **Frontend**: Blade + Tailwind CSS + Alpine.js + Chart.js + SortableJS
-- **Database**: SQLite (default) / MySQL / PostgreSQL
+- **Database**: PostgreSQL (satu-satunya DB; SQLite sudah dihapus)
 - **Auth**: Laravel Breeze
 - **Storage**: Local filesystem (public disk)
 
@@ -88,10 +88,9 @@ beznlink/
 │   │   ├── 000002_create_biolinks_table.php
 │   │   ├── 000003_create_settings_table.php   # Tabel settings (base_url, dst)
 │   │   └── ...
-│   ├── seeders/
+│   └── seeders/
 │   │   ├── DatabaseSeeder.php
 │   │   └── SettingSeeder.php             # Seed base_url dari .env
-│   └── database.sqlite                   # SQLite dev database
 ├── docs/                                 # 📁 DOKUMENTASI INI
 │   └── README.md
 ├── public/
@@ -243,7 +242,7 @@ beznlink/
 ### Prerequisites
 
 - PHP 8.3+ dengan ekstensi:
-  - `pdo`, `pdo_sqlite` (atau mysql/pgsql)
+  - `pdo_pgsql` (PostgreSQL)
   - `mbstring`
   - `openssl`
   - `tokenizer`
@@ -273,8 +272,8 @@ cp .env.example .env
 # 4. Generate app key
 php artisan key:generate
 
-# 5. Setup database (SQLite default)
-touch database/database.sqlite
+# 5. Setup database (PostgreSQL — satu-satunya DB; SQLite sudah dihapus)
+#    Siapkan instance Postgres yang bisa dijangkau lalu isi kredensial di .env
 
 # 6. Run migrations + seeders
 php artisan migrate:fresh --seed
@@ -308,14 +307,13 @@ SHORTLINK_ANON_TTL_DAYS=90
 # Auto-verify custom domain (untuk demo/local)
 SHORTLINK_AUTO_VERIFY_DOMAINS=true
 
-# Database
-DB_CONNECTION=sqlite
-# DB_CONNECTION=mysql
-# DB_HOST=127.0.0.1
-# DB_PORT=3306
-# DB_DATABASE=beznlink
-# DB_USERNAME=root
-# DB_PASSWORD=
+# Database (PostgreSQL — satu-satunya DB)
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=beznlink
+DB_USERNAME=postgres
+DB_PASSWORD=
 
 # Mail
 MAIL_MAILER=log
@@ -361,7 +359,7 @@ composer dev
 ### Menguji
 
 ```bash
-# Full test suite (SQLite :memory:)
+# Full test suite (PostgreSQL)
 php artisan test
 
 # Single test class
@@ -599,9 +597,8 @@ php artisan test --parallel
 
 ### Test Coverage
 
-- 39 tests total, all passing (SQLite via `phpunit.xml`, PostgreSQL via `phpunit-pgsql.xml`)
-- `AnalyticsService` punya SQL spesifik driver — jalankan `php artisan test -c phpunit-pgsql.xml`
-  untuk verifikasi terhadap PostgreSQL sungguhan
+- 51 tests total, all passing on PostgreSQL (`phpunit.xml` targets `pgsql`)
+- SQLite sudah dihapus total — production, dev, dan test memakai PostgreSQL yang sama
 
 ---
 
@@ -627,7 +624,7 @@ php artisan test --parallel
 - PHP 8.3+
 - Nginx/Apache
 - SSL Certificate (HTTPS)
-- Database (SQLite/MySQL/PostgreSQL)
+- Database (PostgreSQL — satu-satunya)
 - Supervisor (untuk queue worker)
 
 ### Example Nginx Config
@@ -779,11 +776,9 @@ php artisan storage:link
 
 ### Database lock (SQLite)
 
-Jika get `database is locked`:
-```bash
-# Pastikan tidak ada proses lain yang akses database
-# Atau switch ke MySQL untuk production
-```
+SQLite sudah dihapus total — database adalah PostgreSQL. Untuk "database is
+locked" pada SQLite tidak berlaku lagi; isu koneksi Postgres biasanya karena
+kredensial/host salah di `.env`.
 
 ---
 

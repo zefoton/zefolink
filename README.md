@@ -18,12 +18,15 @@ Platform **shortlink** + **biolink** minimalis dengan analytics mendalam. Dibang
 ```bash
 composer install --ignore-platform-req=ext-fileinfo
 npm install
-cp .env.example .env   # sudah dikonfigurasi ke SQLite (dev lokal)
+cp .env.example .env   # sudah dikonfigurasi ke PostgreSQL
 php artisan key:generate
-touch database/database.sqlite
 php artisan migrate:fresh --seed
 npm run build          # atau: npm run dev
 ```
+
+> Database wajib PostgreSQL (satu-satunya DB; SQLite sudah dihapus). Untuk dev
+> lokal, sediakan instance Postgres yang bisa dijangkau (lihat `phpunit.xml`
+> untuk koneksi tes).
 
 ## Menjalankan (start/stop)
 
