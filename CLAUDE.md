@@ -27,9 +27,10 @@ this one governs *how*, `AGENTS.md` governs *what/where*.
    introduce new libs or paradigms without an explicit reason.
 5. **Security is non-negotiable.** See rules/security below. Never log secrets, never commit
    `.env`, never weaken validation.
-6. **Production-first.** The app is deployed with Docker on port `9090` over
-   PostgreSQL 17. Local tweaks must not break the Docker build or the
-   admin-managed configuration.
+6. **Production-first.** The app is deployed with Docker on port `9090` (override
+   via `PORT`, e.g. `PORT=80 ./start.sh` for direct public exposure) over
+   PostgreSQL 17. Live production is `https://bezn.me` behind Cloudflare. Local
+   tweaks must not break the Docker build or the admin-managed configuration.
 7. **Admin-managed configuration.** Domain/base URL, app name, anonymous TTL, etc. are edited
    from the **admin panel**, not by hardcoding. Do not re-hardcode values the admin can change.
 
@@ -127,6 +128,7 @@ php artisan test -c phpunit-pgsql.xml  # full suite against real PostgreSQL
 php artisan test --filter=X      # single test
 npm run build                    # production assets (Vite)
 ./start.sh [PORT]                # Docker+Postgres bootstrap on 0.0.0.0:9090 (default)
+                                 # PORT=80 ./start.sh = langsung publik (tanpa reverse proxy)
 ./stop.sh                        # docker compose down (volumes preserved)
 ./backup.sh                      # manual pg_dump on-demand
 ./restore.sh <file>              # restore from a .dump.gz backup
@@ -152,4 +154,7 @@ npm run build                    # production assets (Vite)
   `worker`, `scheduler`, `backup` (daily pg_dump). Volumes: `beznlink_pgdata`,
   `beznlink_storage`, `beznlink_backups`. `APP_KEY` in `storage/.app_key`;
   migrations+seed only on `app` (`RUN_SETUP=true`).
+- **Live production**: `https://bezn.me` (Cloudflare Flexible SSL). Portability:
+  no native stack needed — `PORT=80 ./start.sh` on a fresh server exposes the
+  site directly; move-server tutorial in `docs-dev/README.md`.
 - **Legacy migration**: `php artisan beznlink:migrate-sqlite-to-pgsql <file> [--overwrite]`.

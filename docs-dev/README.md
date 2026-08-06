@@ -18,8 +18,10 @@ selalu diperbarui bersama kode. Untuk panduan ringkas agen AI, lihat `AGENTS.md`
 11. [Database & Backup](#database--backup)
 12. [Deploy dengan start.sh](#deploy-dengan-startsh)
 13. [Deploy dengan Docker (produksi)](#deploy-dengan-docker-produksi)
-14. [Testing](#testing)
-15. [Troubleshooting](#troubleshooting)
+14. [Mode Publik: PORT=80, Cloudflare, reverse proxy](#mode-publik-port80-cloudflare-reverse-proxy)
+15. [Pindah Server (migrasi dengan Docker)](#pindah-server-migrasi-dengan-docker)
+16. [Testing](#testing)
+17. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -299,6 +301,8 @@ container `app`) → serve nginx di `0.0.0.0:<PORT>` (default 9090).
 - `--build`: paksa rebuild image.
 - `--fresh`: reset total — hapus volume (termasuk DATABASE), dengan konfirmasi
   `ya` + backup pengaman otomatis.
+- Publik tanpa reverse proxy: `PORT=80 ./start.sh` (lihat bagian *Mode Publik*).
+- Panduan pindah server lengkap: *Pindah Server (migrasi dengan Docker)*.
 
 ## Deploy dengan Docker (produksi)
 
@@ -319,6 +323,106 @@ docker compose up -d --build         # atau: ./start.sh
 - Ganti port host via `PORT` di `.env.docker`.
 - nginx memakai `resolver 127.0.0.11` + `set $upstream_app` agar selalu
   menunjuk container `app` yang hidup (tahan rebuild/restart app).
+
+## Mode Publik: PORT=80, Cloudflare, reverse proxy
+
+Semua logika aplikasi ada di Docker (port nginx **host** = `PORT` di
+`.env.docker`, default `9090`). Cara menjadikannya publik:
+
+**A. Langsung `PORT=80` (paling portabel — tidak butuh server web lain):**
+
+```bash
+PORT=80 ./start.sh        # nginx Docker menempel 0.0.0.0:80
+```
+
+Cocok bila host tidak memakai port 80 untuk hal lain (server baru tanpa
+panel/nginx). Setelah itu tinggal arahkan DNS: `bezn.me A → IP-SERVER`.
+
+**B. Di belakang reverse proxy (mis. nginx panel seperti aaPanel):**
+
+Vhost host mem-proxy `* → http://127.0.0.1:9090`. Contoh blok lokasi:
+
+```nginx
+location ^~ / {
+    proxy_pass http://127.0.0.1:9090;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;   # opsional; Cloudflare sudah mengirimnya
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+}
+```
+
+Jangan menimpa `X-Forwarded-Proto` bila Cloudflare sudah ada di depan —
+Cloudflare mengirim header yang sesuai skema klien (https), dan Laravel
+memakai `trustProxies(at: '*')` + `fastcgi_param HTTPS $http_x_forwarded_proto`
+di `docker/nginx/default.conf` untuk mendeteksi HTTPS.
+
+**Cloudflare (Flexible SSL):** `bezn.me` di-proxy Cloudflare dengan SSL mode
+**Flexible** — TLS berakhir di Cloudflare, origin cukup HTTP port 80 (mode A di
+atas, atau vhost panel yang listen 80). Aktifkan **Always Use HTTPS** di
+dashboard Cloudflare agar `http://bezn.me` diarahkan ke `https://bezn.me`.
+Status origin bisa dicek via `https://bezn.me/up`.
+
+## Pindah Server (migrasi dengan Docker)
+
+> Seluruh stack hidup di Docker + volume `beznlink_*`. Karena tidak ada
+> instalasi native (PHP/Postgres/nginx) yang wajib, migrasi antar-server cukup:
+> **clone → `./start.sh` → restore backup**. Data aman karena `docker compose
+> down` tidak menghapus volume, dan `./backup.sh` mengekspor database.
+
+1. **Di server lama — backup:** `./backup.sh` → hasil di `backups/beznlink-<stamp>.dump.gz`.
+
+2. **Salin ke server baru** (lewat SCP/rsync, termasuk repo bila perlu):
+
+   ```bash
+   scp backups/beznlink-<stamp>.dump.gz user@IP-BARU:/srv/beznlink/backups/
+   ```
+
+3. **Di server baru — clone + env:**
+
+   ```bash
+   git clone git@gitlab.com:bezn.project/beznlink.git
+   cd beznlink
+   cp .env.docker.example .env.docker
+   # isi minimal: ADMIN_EMAIL, ADMIN_PASSWORD, TURNSTILE_SECRET, APP_URL
+   # opsional: PORT=80 agar langsung publik tanpa reverse proxy
+   ```
+
+4. **Start:** `./start.sh` — menginstal Docker bila belum ada (sekali, sudo),
+   membuat DB PostgreSQL baru, migrasi + SettingSeeder + AdminSeeder, lalu up
+   semua service. `./start.sh` harus jalan penuh sekali **sebelum** restore
+   supaya skema DB sudah dibuat.
+
+5. **Restore data:**
+
+   ```bash
+   ./restore.sh backups/beznlink-<stamp>.dump.gz
+   ```
+
+   Skrip ini membuat backup pengaman dulu, menghentikan app/worker/scheduler,
+   menjalankan `pg_restore --clean --if-exists`, lalu menyalakan ulang.
+
+6. **DNS/Cloudflare:** pindahkan record `bezn.me A` ke IP server baru
+   (atau ubah origin di Cloudflare). Setelah TTL lewat, verifikasi:
+
+   ```bash
+   curl -sI https://bezn.me/up          # → 200
+   curl -sI https://bezn.me/login       # → 200
+   ```
+
+Catatan migrasi:
+
+- `APP_KEY` dibuat otomatis di `storage/.app_key` pada boot pertama server baru
+  (tidak perlu disalin; session yang lama akan invalid — hal yang wajar).
+- `base_url`, nama app, tagline, TTL anonim ikut terbawa karena tersimpan di
+  tabel `settings` (bukan `.env`).
+- `DB_PASSWORD` baru di `.env.docker` server baru tidak masalah — datanya
+  direstore dari dump, bukan dari env.
+- Kredensial Turnstile/Admin tidak ikut terbawa git; isi ulang di `.env.docker`
+  server baru.
 
 ## Testing
 
@@ -352,3 +456,6 @@ php artisan test -c phpunit-pgsql.xml  # suite terhadap PostgreSQL sungguhan
 | Backup tidak jalan | Cek service `db` berjalan (`./start.sh`) dan `.env.docker` punya `DB_PASSWORD`. |
 | Postgres tidak bisa start | `DB_PASSWORD` kosong — `docker compose` menolak (interpolasi error). Buat random atau isi manual. |
 | Port 9090 bentrok | Ubah `PORT` di `.env.docker` lalu `./stop.sh && ./start.sh`. |
+| `https://bezn.me` → 521 dari Cloudflare | Origin tidak terjangkau. Pastikan Docker jalan (`docker compose ps`), nginx listen 80/443 (mode A: `PORT=80 ./start.sh`; mode B: vhost panel proxy → 9090), dan firewall/security group mengizinkan port tsb. |
+| Form ter-submit ke `http://…` padahal di `https://` | `X-Forwarded-Proto` hilang di chain proxy. Aktifkan *Always Use HTTPS* di Cloudflare; jangan timpa `X-Forwarded-Proto` Cloudflare di vhost. |
+| Setelah pindah server semua session user ter-logout | Wajar: `APP_KEY` baru dibuat di `storage/.app_key` server baru. |

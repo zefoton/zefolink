@@ -6,12 +6,12 @@ Platform **shortlink** + **biolink** minimalis dengan analytics mendalam. Dibang
 
 - **Shortlink** — URL panjang → `bezn.me/xxxx`, custom code (`bezn.me/datajanuari`), cek ketersediaan realtime, QR code otomatis, redirect 301, kadaluarsa, proteksi password.
 - **Buat tanpa login** — pengunjung bisa memperpendek link langsung dari beranda. Anonim hanya boleh set custom code; link otomatis kadaluarsa setelah 3 bulan. Login untuk link permanen + password + kadaluarsa manual + analytics.
-- **Custom domain** — pengguna berbayar (paket Business) menambah domain sendiri di dashboard (verifikasi via DNS TXT), lalu memilihnya per-shortlink.
+- **Custom domain** — (belum dirilis; kelola domain sistem lewat `/admin/domains`, lihat catatan di bawah).
 - **Dokumentasi publik** — `/docs`, bisa dibuka tanpa login.
 - **Biolink** — halaman `bezn.me/@username` bergaya Linktree: multi-link, drag & drop reorder, toggle visibility, tema light/dark, style tombol, background warna/gradient.
 - **Analytics** — total/harian/mingguan/bulanan, tren klik, breakdown perangkat/browser/OS/negara/referrer, distribusi per jam, grafik interaktif.
-- **Auth** — register, login, logout, reset password (Laravel Breeze).
-- **Dark/Light mode** — toggle di navbar, mengikuti preferensi sistem.
+- **Auth** — register, login, logout (Laravel Breeze; *reset password dihapus* — hubungi `/contact`).
+- **Tampilan** — dark mode hanya di aplikasi; halaman biolink punya tema light/dark sendiri.
 
 ## Setup
 
@@ -30,22 +30,29 @@ npm run build          # atau: npm run dev
 ```bash
 ./start.sh          # bootstrap Docker + PostgreSQL di 0.0.0.0:9090
 ./start.sh 8080     # port custom
+PORT=80 ./start.sh  # langsung publik (port 80, tanpa reverse proxy)
 ./stop.sh           # hentikan (volume database & backup tetap aman)
 ./backup.sh         # backup manual pg_dump → backups/
 ./restore.sh <file> # restore dari backup .dump.gz
 ```
 
-Produksi memakai **Docker + PostgreSQL 17** di port 9090 — lihat
-`AGENTS.md` (Production) atau `docs-dev/README.md` untuk detail volume,
-autobackup, dan migrasi data lama.
+Pindah server? Backup → `scp` dump → `./start.sh` di server baru → `./restore.sh`.
+Tutorial lengkap: `docs-dev/README.md` → *Pindah Server (migrasi dengan Docker)*.
+
+Produksi memakai **Docker + PostgreSQL 17** — lihat `AGENTS.md` (Production)
+atau `docs-dev/README.md` untuk detail volume, autobackup, dan migrasi data lama.
 
 ## Production (Docker)
 
 ```bash
 cp .env.docker.example .env.docker   # lalu isi ADMIN_EMAIL, ADMIN_PASSWORD, TURNSTILE_SECRET
 ./start.sh 9090                      # atau: docker compose up -d --build
+PORT=80 ./start.sh                   # langsung publik di port 80 (tanpa reverse proxy)
 ```
 
+- **Live: `https://bezn.me`** (Cloudflare di depan, Flexible SSL). Di server ini
+  nginx aaPanel mem-proxy `bezn.me` → `127.0.0.1:9090`. Di server baru tanpa
+  panel cukup `PORT=80 ./start.sh` lalu arahkan DNS `bezn.me → IP-SERVER`.
 - Service: `db` (PostgreSQL 17), `app` (php-fpm + migrasi + seeder), `nginx` (port host **9090** → 80), `worker` (queue:work), `scheduler` (schedule:work), `backup` (autobackup harian).
 - Data di volume: `beznlink_pgdata` (DB), `beznlink_storage` (upload/log/`APP_KEY`/aset build), `beznlink_backups` (dump). `docker compose down` aman; `./start.sh --fresh` reset total.
 - Migrasi + `SettingSeeder` + `AdminSeeder` hanya dijalankan container `app` (`RUN_SETUP=true`).
@@ -93,6 +100,9 @@ Pengguna paket **Business** dapat menambah domain sendiri di **Dashboard → Dom
 arahkan DNS (A/CNAME) ke server, tambahkan TXT record verifikasi, klik Verifikasi,
 lalu pilih domain saat membuat shortlink. Plan yang boleh custom domain diatur di
 `config/shortlink.php` (`custom_domain_plans`).
+
+> **Status (2026-08):** fitur custom domain **belum dirilis** ke pengguna —
+> `/dashboard/domains` admin-only. Admin mengelola domain sistem via `/admin/domains`.
 
 ## Ganti ke MySQL
 

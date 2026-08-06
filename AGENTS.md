@@ -87,6 +87,8 @@ php artisan test -c phpunit-pgsql.xml  # full suite against REAL PostgreSQL (nee
 - Override the host port via `PORT` (`.env.docker`): `docker compose up` uses `PORT=9090` by default.
 - **Admin bootstrap gate**: while either `ADMIN_EMAIL` or `ADMIN_PASSWORD` is empty in `.env.docker`, `/login` and `/register` (GET & POST) answer HTTP 503 with `errors.admin-not-configured`. Landing page, anonymous shortener, shortlink redirects and biolink pages keep working. Set both values, then `./stop.sh && ./start.sh` (or `docker compose up -d app`).
 - **nginx resolver**: `docker/nginx/default.conf` uses a `resolver 127.0.0.11` + `set $upstream_app app:9000` so nginx re-resolves the app container on each request instead of caching a dead IP after an `app` restart/rebuild.
+- **Live production = `https://bezn.me`** (Cloudflare in front, Flexible SSL). On this server the aaPanel host nginx (`/www/server/panel/vhost/nginx/bezn.me.conf`) proxies `bezn.me` → `127.0.0.1:9090`; Docker stays on `9090`. Cloudflare sends `X-Forwarded-Proto`, so Laravel (`trustProxies at: '*'` + `fastcgi_param HTTPS $http_x_forwarded_proto`) detects HTTPS correctly — do not override `X-Forwarded-Proto` in a proxy in front of Cloudflare.
+- **Portability**: no native PHP/Postgres/nginx install is required — the whole stack is Docker. On a fresh server with nothing on port 80, `PORT=80 ./start.sh` serves the site directly (no reverse proxy needed); then point `bezn.me` (Cloudflare, Flexible) at the new IP. Full move-server tutorial: `docs-dev/README.md` → *Pindah Server (migrasi dengan Docker)*.
 
 ## Base Domain & Custom Domains
 
@@ -96,7 +98,7 @@ php artisan test -c phpunit-pgsql.xml  # full suite against REAL PostgreSQL (nee
   3. `settings` table key `base_url`
   4. `config('shortlink.base_url')` → `SHORTLINK_BASE_URL` env → `APP_URL`
 - Admin manages **system domains** at `/admin/domains` (add with empty "Pemilik" → system domain; "Utama" checkbox → primary; verify or manually toggle). The **`base_url`, app name, tagline, and anonymous TTL** are edited at `/admin/settings`. `config('shortlink.base_url')`/`SHORTLINK_BASE_URL` is only the final fallback — the admin panel is the source of truth in production.
-- `migrate:fresh --seed` runs only `DatabaseSeeder`. The `beznlink.xyz`/`bezn.me` system domains + `base_url` setting come from **`SettingSeeder`**, which is not auto-run locally — invoke `php artisan db:seed --class=SettingSeeder` to get them (Docker runs it automatically).
+- `migrate:fresh --seed` runs only `DatabaseSeeder`. The **`bezn.me`** (primary) / `beznlink.xyz` system domains + `base_url` setting come from **`SettingSeeder`**, which is not auto-run locally — invoke `php artisan db:seed --class=SettingSeeder` to get them (Docker runs it automatically). `SettingSeeder` syncs `base_url` to the primary domain's URL (`https://bezn.me`).
 - **Custom domains are not yet released.** `/dashboard/domains` is **admin-only** (non-admin gets 403 — the old "Coming Soon" notice page was removed). Admin manages system domains via `/admin/domains`. `SHORTLINK_AUTO_VERIFY_DOMAINS=true` auto-verifies without a DNS TXT check.
 
 ## Key Directories
@@ -149,6 +151,7 @@ php artisan test -c phpunit-pgsql.xml  # full suite against REAL PostgreSQL (nee
 
 ## Git
 
-- Repo is **initialized** (branch `main`), one commit (production-readiness), remote `origin = git@gitlab.com:bezn.project/beznlink.git`.
+- Repo is **initialized** (branch `main`), remote `origin = git@gitlab.com:bezn.project/beznlink.git`.
 - Developer identity: `nafiurohman` / `nafiurohman25@gmail.com`.
-- Push currently **blocked**: `/root/.ssh/id_ed25519.pub` is not registered in the GitLab account yet (`ssh -T git@gitlab.com` → Permission denied (publickey)). Add the pubkey to GitLab, then `git push -u origin main`.
+- SSH key registered: `ssh -T git@gitlab.com` → `Welcome to GitLab, @bezn.project!` (push works).
+- Production live at `https://bezn.me`; full move-server workflow in `docs-dev/README.md` → *Pindah Server*.

@@ -10,9 +10,10 @@ class SettingSeeder extends Seeder
 {
     public function run(): void
     {
-        // Seed system domains if not exists
+        // Seed system domains if not exists. bezn.me is the primary (public)
+        // domain; beznlink.xyz remains available as a secondary system domain.
         $primary = Domain::firstOrCreate(
-            ['host' => 'beznlink.xyz', 'scheme' => 'https'],
+            ['host' => 'bezn.me', 'scheme' => 'https'],
             [
                 'user_id' => null,
                 'is_verified' => true,
@@ -21,7 +22,7 @@ class SettingSeeder extends Seeder
         );
 
         Domain::firstOrCreate(
-            ['host' => 'bezn.me', 'scheme' => 'https'],
+            ['host' => 'beznlink.xyz', 'scheme' => 'https'],
             [
                 'user_id' => null,
                 'is_verified' => true,
