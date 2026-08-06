@@ -57,16 +57,18 @@
 
 <div class="mt-6 organic-card">
     <h2 class="mb-4 font-semibold text-nature-800 dark:text-bio-100">Sumber Referrer</h2>
-    <table class="min-w-full text-sm">
-        <thead><tr class="text-left text-xs uppercase text-gray-400"><th class="py-2">Domain</th><th class="py-2 text-right">Klik</th></tr></thead>
-        <tbody class="divide-y divide-gray-700">
-            @forelse ($data['referrers'] as $r)
-                <tr><td class="py-2 text-gray-300">{{ $r->label === 'Unknown' ? 'Direct / Unknown' : $r->label }}</td><td class="py-2 text-right font-semibold text-gray-100">{{ $r->total }}</td></tr>
-            @empty
-                <tr><td colspan="2" class="py-4 text-center text-gray-400">Belum ada data.</td></tr>
-            @endforelse
-        </tbody>
-    </table>
+    <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+            <thead><tr class="text-left text-xs uppercase text-gray-400"><th class="py-2">Domain</th><th class="py-2 text-right">Klik</th></tr></thead>
+            <tbody class="divide-y divide-gray-700">
+                @forelse ($data['referrers'] as $r)
+                    <tr><td class="py-2 text-gray-300">{{ $r->label === 'Unknown' ? 'Direct / Unknown' : $r->label }}</td><td class="py-2 text-right font-semibold text-gray-100">{{ $r->total }}</td></tr>
+                @empty
+                    <tr><td colspan="2" class="py-4 text-center text-gray-400">Belum ada data.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 </div>
 
 <script>

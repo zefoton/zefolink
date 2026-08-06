@@ -14,7 +14,7 @@ governs *how* we work and this file governs *what/where* the code lives.
 
 - **Backend**: Laravel 13 (PHP 8.3+), Breeze for auth
 - **Frontend**: Vite, Tailwind CSS (dark mode forced via `class="dark"` on `<html>`), Alpine.js, Chart.js, SortableJS
-- **Database**: SQLite (dev file), SQLite `:memory:` (tests)
+- **Database**: PostgreSQL 17 (Docker volume `beznlink_pgdata`), SQLite `:memory:` (tests)
 - **Testing**: PHPUnit (Pest plugin listed in composer.json `allow-plugins` but not installed — use `php artisan test`)
 
 ## Setup (one-time)
@@ -24,36 +24,40 @@ composer install --ignore-platform-req=ext-fileinfo
 npm install            # .npmrc has ignore-scripts=true; skips postinstall
 cp .env.example .env   # NOTE: .env.example is ABSENT in this workspace — create .env by hand if missing
 php artisan key:generate
-touch database/database.sqlite
-php artisan migrate:fresh --seed
+php artisan migrate --seed
 php artisan storage:link   # required for biolink avatar uploads / public files
 npm run build
 ```
 
 `composer setup` runs the same pipeline (install → .env → key → migrate → build). `ext-fileinfo` is never used; composer platform override pins it.
 
-`start.sh` auto-creates `.env`, generates `APP_KEY`, creates the SQLite file if missing, and clears config/route cache before starting. If `.env.example` is absent, `start.sh` will fail at the `cp` step — create `.env` manually first.
+> Local dev runs on SQLite (`database/database.sqlite`, created by `touch`). **Production runs PostgreSQL 17 inside Docker** — see "Production (Docker)". The `DatabaseSeeder` is enough for local; system domains/base_url come from `SettingSeeder` (run manually locally, auto in Docker).
 
 ## Running
 
 ```bash
-./start.sh [PORT] [--build] [--fresh]  # one-shot bootstrap: installs PHP 8.3+exts/Node (sudo, once),
-                                       # composer deps, builds frontend, creates .env/SQLite, migrates
-                                       # + SettingSeeder, then backgrounds `php artisan serve` on 0.0.0.0
-./stop.sh                              # kills the PID, falls back to pkill artisan serve
-composer dev                           # concurrently: serve, queue:listen, pail, npm run dev
+./start.sh [PORT] [--build] [--fresh]  # one-shot Docker+Postgres bootstrap: installs Docker
+                                       # (sudo, once), creates .env.docker (+ random DB_PASSWORD),
+                                       # builds image, up db/app/nginx/worker/scheduler/backup,
+                                       # migrates + SettingSeeder + AdminSeeder, then serves
+                                       # nginx on 0.0.0.0:<PORT> (default 9090)
+./stop.sh                              # docker compose down (data volumes preserved)
+./backup.sh                            # manual pg_dump on-demand → backups/
+./restore.sh <file>                    # restore from a .dump.gz backup
+composer dev                           # local dev loop (artisan serve + queue + pail + vite)
 ```
 
 ## Testing
 
 ```bash
 composer test                          # config:clear + php artisan test
-php artisan test                       # full suite (SQLite :memory:)
+php artisan test                       # full suite (SQLite :memory:) — 39 tests, all passing
 php artisan test --filter=Name         # single test class
-php artisan test tests/Feature/...php  # single file
+php artisan test -c phpunit-pgsql.xml  # full suite against REAL PostgreSQL (needs a reachable PG)
 ```
 
-- 21 tests total, all passing. (Forgot-password flow + its 4 tests were removed — auth routes use `routes/auth.php` only; see "Forget Password" section.)
+- 39 tests total, all passing on both SQLite (`phpunit.xml`) and PostgreSQL (`phpunit-pgsql.xml`).
+- `phpunit-pgsql.xml` exists because production uses Postgres while `phpunit.xml` defaults to SQLite — the AnalyticsService has driver-specific SQL that must be verified against real Postgres.
 - **Auth note**: forget-password is removed. Login page points to `/contact` instead (`support@beznproject.com`). `routes/auth.php` no longer registers the reset routes.
 
 ## Forget Password
@@ -75,11 +79,14 @@ php artisan test tests/Feature/...php  # single file
 
 ## Production (Docker)
 
-- Multi-container deployment: `app` (php-fpm), `nginx` (**port `9090:80`**), `worker` (queue:listen), `scheduler` (schedule:work).
-- `docker compose up -d --build` → `http://localhost:9090`. See `Dockerfile`, `docker-compose.yml`, `docker/nginx/`.
-- SQLite lives at `storage/database.sqlite` (named volume `beznlink_storage`). `APP_KEY` persists in `storage/.app_key` and is shared across containers.
-- Migrations + `SettingSeeder` run only on the `app` container (`RUN_SETUP=true`); worker/scheduler skip DB setup.
-- Override the host port via `PORT` (`.env`): `docker compose up` uses `PORT=9090` by default.
+- Multi-container deployment: `db` (PostgreSQL 17), `app` (php-fpm), `nginx` (**port `9090:80`**), `worker` (queue:work), `scheduler` (schedule:work), `backup` (daily pg_dump).
+- `./start.sh` (or `docker compose up -d --build`) → `http://localhost:9090`. See `Dockerfile`, `docker-compose.yml`, `docker/nginx/`.
+- **Data lives in volumes**: `beznlink_pgdata` (PostgreSQL data), `beznlink_storage` (uploads, logs, `APP_KEY` at `storage/.app_key`, published build assets), `beznlink_backups` (dump archive). `docker compose down` preserves all three.
+- **Autobackup**: `backup` service runs `docker/php/backup-loop.sh` — `pg_dump -Fc` daily at `BACKUP_AT` (default `02:00`), gzipped into `beznlink_backups` + mirrored to `./backups/` on the host, pruning the newest `BACKUP_KEEP` (default 14). Manual: `./backup.sh`; restore: `./restore.sh <file>`.
+- Migrations + `SettingSeeder` + `AdminSeeder` run only on the `app` container (`RUN_SETUP=true`); worker/scheduler/backup skip DB setup.
+- Override the host port via `PORT` (`.env.docker`): `docker compose up` uses `PORT=9090` by default.
+- **Admin bootstrap gate**: while either `ADMIN_EMAIL` or `ADMIN_PASSWORD` is empty in `.env.docker`, `/login` and `/register` (GET & POST) answer HTTP 503 with `errors.admin-not-configured`. Landing page, anonymous shortener, shortlink redirects and biolink pages keep working. Set both values, then `./stop.sh && ./start.sh` (or `docker compose up -d app`).
+- **nginx resolver**: `docker/nginx/default.conf` uses a `resolver 127.0.0.11` + `set $upstream_app app:9000` so nginx re-resolves the app container on each request instead of caching a dead IP after an `app` restart/rebuild.
 
 ## Base Domain & Custom Domains
 
@@ -99,6 +106,7 @@ php artisan test tests/Feature/...php  # single file
 | `app/Services/` | `ShortcodeGenerator`, `ClickTracker`, `AnalyticsService`, `QRCodeGenerator`, `GeoipService` |
 | `app/Support/` | `SiteSettings` — admin-managed config (base URL, app name, tagline, anonymous TTL), cached |
 | `app/Http/Controllers/` | All HTTP controllers |
+| `app/Console/Commands/` | `MigrateSqliteToPgsql` — legacy SQLite → Postgres migration |
 | `app/Models/` | `User`, `Shortlink`, `Biolink`, `BiolinkItem`, `Click`, `Domain`, `Report`, `Setting` |
 | `routes/web.php` | Main web routes (all app routes) |
 | `routes/auth.php` | Breeze auth routes |
@@ -133,7 +141,8 @@ php artisan test tests/Feature/...php  # single file
 - **Turnstile**: protected by env `TURNSTILE_ENABLED` (default `true`; `false` in `phpunit.xml`). `TURNSTILE_SITE_KEY` is public in `.env.example`; `TURNSTILE_SECRET` must come from env only, never committed. Rule registered via `Validator::extendImplicit('turnstile')` in `AppServiceProvider` so missing tokens are rejected too. Widget = `components/turnstile.blade.php`; siteverify canonical `https://challenges.cloudflare.com/turnstile/v0/siteverify`.
 - **Rate limits**: `POST /shorten` `throttle:10,1`, `POST /report` `throttle:5,1` (web.php); `POST /register` `throttle:5,1`, `POST /login` `throttle:10,1` (auth.php) + per-email `RateLimiter` in `LoginRequest`.
 - **Admin bootstrapping**: `database/seeders/AdminSeeder.php` upserts the admin from `ADMIN_NAME/ADMIN_EMAIL/ADMIN_PASSWORD` env (skips when password empty); auto-run by `start.sh` and `docker/php/entrypoint.sh` after `SettingSeeder`. Fallback without env: `php artisan beznlink:make-admin <email>` (promotes existing user, keeps password unless `--password`; creates new admin + biolink if email unknown) — closure command in `routes/console.php`.
-- **Backup**: `./backup.sh` → `backups/beznlink-<stamp>.sqlite.gz` (sqlite3 `.backup`, retain `BACKUP_KEEP` default 14). Cron: `0 2 * * * cd /var/www/beznlink && ./backup.sh`.
+- **Backup**: `./backup.sh` → `backups/beznlink-<stamp>.dump.gz` (`pg_dump -Fc` via the `db` container, retain `BACKUP_KEEP` default 14). Restore: `./restore.sh <file>`. Automatic daily backups run in the `backup` container (`docker/php/backup-loop.sh`, `BACKUP_AT` default `02:00`).
+- **Legacy SQLite → Postgres**: `php artisan beznlink:migrate-sqlite-to-pgsql <file.sqlite> [--overwrite] [--dry-run]` (app/Console/Commands/MigrateSqliteToPgsql.php) copies a legacy SQLite database into the configured Postgres connection with FK-safe ordering, sequence reset, and id-conflict reporting.
 - **Dev docs**: `docs-dev/` is the live developer manual (setup, env, rate limits, Turnstile, AdminSeeder, SMTP, deploy, troubleshooting). `docs/README.md` is stale Indonesian docs.
 - **No CI**: no `.github/` or `.gitlab-ci.yml`.
 - **Push notification**: none. No web push / transactional email; `Notifiable` trait only.

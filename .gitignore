@@ -27,3 +27,4 @@ yarn-error.log
 /storage/beznlink.pid
 /storage/.app_key
 /backups/
+/.env.docker

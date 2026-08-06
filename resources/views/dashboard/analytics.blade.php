@@ -8,19 +8,21 @@
 
     <div class="mt-6 organic-card">
         <h2 class="mb-4 font-semibold text-nature-800 dark:text-bio-100">Performa Semua Link</h2>
-        <table class="min-w-full text-sm">
-            <thead><tr class="text-left text-xs uppercase text-gray-400"><th class="py-2">Link</th><th class="py-2 text-right">Klik</th></tr></thead>
-            <tbody class="divide-y divide-gray-700">
-                @forelse ($topLinks as $link)
-                    <tr class="transition-all duration-300 hover:bg-gray-800/50">
-                        <td class="py-2"><a href="{{ route('shortlinks.analytics', $link) }}" class="font-mono text-morph-400 hover:text-morph-300 transition-colors">{{ $link->shortUrl() }}</a></td>
-                        <td class="py-2 text-right font-semibold text-gray-200">{{ number_format($link->click_count) }}</td>
-                    </tr>
-                @empty
-                    <tr><td colspan="2" class="py-4 text-center text-gray-400">Belum ada data.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-sm">
+                <thead><tr class="text-left text-xs uppercase text-gray-400"><th class="py-2">Link</th><th class="py-2 text-right">Klik</th></tr></thead>
+                <tbody class="divide-y divide-gray-700">
+                    @forelse ($topLinks as $link)
+                        <tr class="transition-all duration-300 hover:bg-gray-800/50">
+                            <td class="py-2"><a href="{{ route('shortlinks.analytics', $link) }}" class="font-mono text-morph-400 hover:text-morph-300 transition-colors">{{ $link->shortUrl() }}</a></td>
+                            <td class="py-2 text-right font-semibold text-gray-200">{{ number_format($link->click_count) }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="2" class="py-4 text-center text-gray-400">Belum ada data.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <script>

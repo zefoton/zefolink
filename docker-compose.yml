@@ -1,7 +1,43 @@
 name: beznlink
 
 services:
-  # PHP-FPM application container — the only one that runs DB setup.
+  # PostgreSQL — the single source of truth. Data lives in the beznlink_pgdata
+  # volume, so `docker compose down` (without -v) never loses it.
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: "${DB_DATABASE:-beznlink}"
+      POSTGRES_USER: "${DB_USERNAME:-beznlink}"
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD wajib diisi di .env}"
+      # Deterministic index/text ordering regardless of host locale.
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    volumes:
+      - beznlink_pgdata:/var/lib/postgresql/data
+    # Tuned for a small VPS serving ~100-1000 users. Raise shared_buffers to
+    # roughly 25% of RAM if the host gets more memory.
+    command:
+      - postgres
+      - -c
+      - max_connections=100
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - effective_cache_size=768MB
+      - -c
+      - work_mem=8MB
+      - -c
+      - maintenance_work_mem=64MB
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - beznlink
+
+  # PHP-FPM application container — the only one that runs migrations/seeders.
   app:
     build:
       context: .
@@ -13,6 +49,9 @@ services:
       RUN_SETUP: "true"
     volumes:
       - beznlink_storage:/var/www/html/storage
+    depends_on:
+      db:
+        condition: service_healthy
     healthcheck:
       # php-fpm only starts after the entrypoint finished migrate/seeder/cache,
       # so this doubles as a readiness signal for the dependent services.
@@ -20,7 +59,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 20s
+      start_period: 30s
     networks:
       - beznlink
 
@@ -47,14 +86,14 @@ services:
     networks:
       - beznlink
 
-  # Queue worker — consumes the database queue (jobs table seeded by migrations).
+  # Queue worker — consumes the database queue (jobs table created by migrations).
   worker:
     image: beznlink:latest
     restart: unless-stopped
     env_file: .env.docker
     environment:
       RUN_SETUP: "false"
-    command: ["php", "artisan", "queue:listen", "--tries=3", "--timeout=90"]
+    command: ["php", "artisan", "queue:work", "--tries=3", "--timeout=90", "--max-jobs=500", "--max-time=3600"]
     volumes:
       - beznlink_storage:/var/www/html/storage
     depends_on:
@@ -79,8 +118,33 @@ services:
     networks:
       - beznlink
 
+  # Automatic backups — pg_dump once a day at BACKUP_AT, gzipped into the
+  # beznlink_backups volume and mirrored to ./backups on the host, keeping the
+  # newest BACKUP_KEEP dumps. Restore with ./restore.sh <file>.
+  backup:
+    image: beznlink:latest
+    restart: unless-stopped
+    env_file: .env.docker
+    environment:
+      RUN_SETUP: "false"
+      BACKUP_AT: "${BACKUP_AT:-02:00}"
+      BACKUP_KEEP: "${BACKUP_KEEP:-14}"
+      BACKUP_DIR: /backups
+      BACKUP_MIRROR_DIR: /backups/host
+    entrypoint: ["beznlink-backup-loop"]
+    volumes:
+      - beznlink_backups:/backups
+      - ./backups:/backups/host
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - beznlink
+
 volumes:
   beznlink_storage:
+  beznlink_pgdata:
+  beznlink_backups:
 
 networks:
   beznlink:

@@ -24,9 +24,9 @@ class ShortlinkController extends Controller
 
         if ($search = $request->string('search')->toString()) {
             $query->where(function ($q) use ($search) {
-                $q->where('short_code', 'like', "%{$search}%")
-                    ->orWhere('original_url', 'like', "%{$search}%")
-                    ->orWhere('custom_name', 'like', "%{$search}%");
+                $q->whereLike('short_code', "%{$search}%")
+                    ->orWhereLike('original_url', "%{$search}%")
+                    ->orWhereLike('custom_name', "%{$search}%");
             });
         }
 

@@ -599,9 +599,9 @@ php artisan test --parallel
 
 ### Test Coverage
 
-- 25 tests total
-- 24 passing
-- 1 pre-existing failure (`RegistrationTest::test_new_users_can_register`) — jangan diubah kecuali modifikasi flow registrasi
+- 39 tests total, all passing (SQLite via `phpunit.xml`, PostgreSQL via `phpunit-pgsql.xml`)
+- `AnalyticsService` punya SQL spesifik driver — jalankan `php artisan test -c phpunit-pgsql.xml`
+  untuk verifikasi terhadap PostgreSQL sungguhan
 
 ---
 

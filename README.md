@@ -18,7 +18,7 @@ Platform **shortlink** + **biolink** minimalis dengan analytics mendalam. Dibang
 ```bash
 composer install --ignore-platform-req=ext-fileinfo
 npm install
-cp .env.example .env   # sudah dikonfigurasi ke SQLite
+cp .env.example .env   # sudah dikonfigurasi ke SQLite (dev lokal)
 php artisan key:generate
 touch database/database.sqlite
 php artisan migrate:fresh --seed
@@ -28,24 +28,27 @@ npm run build          # atau: npm run dev
 ## Menjalankan (start/stop)
 
 ```bash
-./start.sh          # jalankan di 0.0.0.0:8000 (background)
-./start.sh 9000     # port custom
-./stop.sh           # hentikan
+./start.sh          # bootstrap Docker + PostgreSQL di 0.0.0.0:9090
+./start.sh 8080     # port custom
+./stop.sh           # hentikan (volume database & backup tetap aman)
+./backup.sh         # backup manual pg_dump → backups/
+./restore.sh <file> # restore dari backup .dump.gz
 ```
 
-Server mengikat ke `0.0.0.0` sehingga bisa diakses dari jaringan (`http://IP-SERVER:8000`). PID di `storage/beznlink.pid`, log di `storage/logs/serve.log`.
+Produksi memakai **Docker + PostgreSQL 17** di port 9090 — lihat
+`AGENTS.md` (Production) atau `docs-dev/README.md` untuk detail volume,
+autobackup, dan migrasi data lama.
 
 ## Production (Docker)
 
 ```bash
-docker compose up -d --build     # → http://localhost:9090
-# PORT=8080 docker compose up -d --build   # ganti port host
-docker compose down              # hentikan (data tetap tersimpan di volume)
+cp .env.docker.example .env.docker   # lalu isi ADMIN_EMAIL, ADMIN_PASSWORD, TURNSTILE_SECRET
+./start.sh 9090                      # atau: docker compose up -d --build
 ```
 
-- Service: `app` (php-fpm + migrasi + seeder), `nginx` (port host **9090** → 80), `worker` (queue:listen), `scheduler` (schedule:work).
-- SQLite tersimpan di volume `beznlink_storage` (`storage/database.sqlite`); `APP_KEY` otomatis dibuat saat pertama boot dan dipertahankan di `storage/.app_key`.
-- Migrasi + `SettingSeeder` hanya dijalankan container `app` (`RUN_SETUP=true`).
+- Service: `db` (PostgreSQL 17), `app` (php-fpm + migrasi + seeder), `nginx` (port host **9090** → 80), `worker` (queue:work), `scheduler` (schedule:work), `backup` (autobackup harian).
+- Data di volume: `beznlink_pgdata` (DB), `beznlink_storage` (upload/log/`APP_KEY`/aset build), `beznlink_backups` (dump). `docker compose down` aman; `./start.sh --fresh` reset total.
+- Migrasi + `SettingSeeder` + `AdminSeeder` hanya dijalankan container `app` (`RUN_SETUP=true`).
 - Semua konfigurasi (base domain, nama aplikasi, tagline, masa berlaku link anonim) diatur lewat **panel admin**, bukan `.env`.
 
 ### Akun

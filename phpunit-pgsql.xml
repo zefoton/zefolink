@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Menjalankan suite terhadap PostgreSQL sungguhan, bukan SQLite in-memory.
+    Gunanya: memastikan SQL spesifik driver (AnalyticsService) tetap benar,
+    karena produksi memakai PostgreSQL sedangkan phpunit.xml memakai SQLite.
+
+    Butuh Postgres yang bisa dijangkau. Cara cepat:
+      docker run -d -p 55432:5432 -e POSTGRES_USER=beznlink
+        -e POSTGRES_PASSWORD=testpass -e POSTGRES_DB=beznlink_test
+        -e POSTGRES_INITDB_ARGS='encoding=UTF8 locale=C'
+        postgres:17-alpine
+      php artisan test -c phpunit-pgsql.xml
+
+    Butuh ekstensi PHP pdo_pgsql di host (apt install php8.4-pgsql).
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="BROADCAST_CONNECTION" value="null"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="DB_CONNECTION" value="pgsql"/>
+        <env name="DB_HOST" value="127.0.0.1"/>
+        <env name="DB_PORT" value="55432"/>
+        <env name="DB_DATABASE" value="beznlink_test"/>
+        <env name="DB_USERNAME" value="beznlink"/>
+        <env name="DB_PASSWORD" value="testpass"/>
+        <env name="DB_URL" value=""/>
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="PULSE_ENABLED" value="false"/>
+        <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="TURNSTILE_ENABLED" value="false"/>
+        <env name="ADMIN_EMAIL" value="admin@test.local"/>
+        <env name="ADMIN_PASSWORD" value="test-password"/>
+    </php>
+</phpunit>

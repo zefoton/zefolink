@@ -17,7 +17,7 @@ selalu diperbarui bersama kode. Untuk panduan ringkas agen AI, lihat `AGENTS.md`
 10. [Base URL & Custom Domain](#base-url--custom-domain)
 11. [Database & Backup](#database--backup)
 12. [Deploy dengan start.sh](#deploy-dengan-startsh)
-13. [Deploy dengan Docker](#deploy-dengan-docker)
+13. [Deploy dengan Docker (produksi)](#deploy-dengan-docker-produksi)
 14. [Testing](#testing)
 15. [Troubleshooting](#troubleshooting)
 
@@ -27,13 +27,16 @@ selalu diperbarui bersama kode. Untuk panduan ringkas agen AI, lihat `AGENTS.md`
 
 - **Laravel 13** (PHP 8.4+), Breeze untuk auth.
 - **Frontend**: Blade + Tailwind CSS (dark mode paksa), Alpine.js, Chart.js, SortableJS.
-- **Database**: SQLite (`database/database.sqlite` lokal, `storage/database.sqlite` Docker).
+- **Database**: PostgreSQL 17 (Docker, volume `beznlink_pgdata`); SQLite `:memory:` untuk test.
 - **Routing**: semua route aplikasi di `routes/web.php`, route auth Breeze di
   `routes/auth.php` (di-`require` di akhir `web.php`). Route publik resolusi
   (`/{code}`, `/@{username}`) diletakkan **paling akhir** agar tidak menimpa
   route lain, dengan constraint regex `[A-Za-z0-9_-]+`.
 - **Middleware admin**: alias `admin` di `bootstrap/app.php`
   (`EnsureUserIsAdmin`), dipakai untuk seluruh `/admin/*`.
+- **Gate admin**: `EnsureAdminConfigured` (web prepend, `bootstrap/app.php`) —
+  selama `ADMIN_EMAIL`/`ADMIN_PASSWORD` kosong, `/login` & `/register` (GET/POST)
+  menjawab HTTP 503 dengan `errors.admin-not-configured`; halaman lain normal.
 
 ### Alur request publik (shortlink)
 
@@ -91,19 +94,26 @@ Daftar lengkap ada di `.env.example`. Variabel penting:
 |---|---|---|
 | `APP_URL` | `http://localhost:8000` | Hanya fallback terakhir; base URL sebenarnya dari panel admin (`SiteSettings`) |
 | `SHORTLINK_BASE_URL` | — | Fallback `config('shortlink.base_url')` |
+| `DB_CONNECTION` | `pgsql` | `pgsql` di Docker (`.env.docker`); `sqlite` untuk dev/test |
+| `DB_HOST` | `db` | Nama service Postgres di compose (`db`), port `5432` |
+| `DB_PASSWORD` | (rahasia) | **Wajib diisi** di `.env.docker` — compose menolak start bila kosong (auto-generate via `start.sh`) |
 | `TURNSTILE_ENABLED` | `true` | Aktifkan Turnstile (`false` di `phpunit.xml`) |
 | `TURNSTILE_SITE_KEY` | `0x4AAAA…` | Site key publik widget |
 | `TURNSTILE_SECRET` | (rahasia) | Secret verifikasi; **jangan pernah di-commit** |
 | `TURNSTILE_VERIFY_URL` | (default) | Endpoint siteverify (default Cloudflare canonical) |
 | `ADMIN_NAME` | `Admin` | Nama akun admin awal (AdminSeeder) |
 | `ADMIN_EMAIL` | `admin@…` | Email akun admin awal |
-| `ADMIN_PASSWORD` | (rahasia) | Password admin awal; **kosong = seeder di-skip** |
+| `ADMIN_PASSWORD` | (rahasia) | Password admin awal; **kosong = seeder di-skip + login/register 503** |
 | `MAIL_MAILER` | `log` / `smtp` | Pengiriman email; `log` untuk dev |
 | `SHORTLINK_AUTO_VERIFY_DOMAINS` | `true` | Auto-verifikasi custom domain tanpa DNS TXT |
 | `SHORTLINK_ANONYMOUS_TTL` | `7` | TTL (hari) tautan anonim |
+| `BACKUP_AT` | `02:00` | Jadwal autobackup harian (jam container) |
+| `BACKUP_KEEP` | `14` | Jumlah dump terakhir yang dipertahankan |
+| `PORT` | `9090` | Port host nginx (Docker) |
 
-> Aturan: **tidak ada secret di repo**. `.env` di-`.gitignore`; secret hanya lewat
-> env. `TURNSTILE_SECRET` dan `ADMIN_PASSWORD` wajib diisi saat deploy.
+> Aturan: **tidak ada secret di repo**. `.env` / `.env.docker` di-`.gitignore`;
+> secret hanya lewat env. `TURNSTILE_SECRET` dan `ADMIN_PASSWORD` wajib diisi
+> saat deploy.
 
 ## Rate Limit
 
@@ -162,6 +172,19 @@ ADMIN_PASSWORD="password-kuat-..."
 - Bila `ADMIN_PASSWORD` kosong → seeder **di-skip** (aman untuk staging awal).
 - Dipanggil otomatis oleh `start.sh` dan `docker/php/entrypoint.sh` setelah
   migrasi + SettingSeeder.
+
+### Gate login/registrasi (EnsureAdminConfigured)
+
+Selama `ADMIN_EMAIL` **atau** `ADMIN_PASSWORD` kosong di env, `/login` dan
+`/register` (GET & POST) menjawab **HTTP 503** dengan halaman
+`errors/admin-not-configured` ("Login & pendaftaran belum aktif"). Semua yang
+lain tetap normal: halaman depan, shortener anonim, redirect shortlink
+(`/{code}`), biolink (`/@user`). Setelah keduanya diisi, jalankan
+`php artisan config:clear` (atau `./stop.sh && ./start.sh`) — akun admin
+dibuat otomatis oleh AdminSeeder.
+
+Middleware: `app/Http/Middleware/EnsureAdminConfigured.php` (web prepend di
+`bootstrap/app.php`); kredensial dibaca dari `config/shortlink.php`.
 
 ### Fallback (lupa isi ADMIN_* di env)
 
@@ -223,61 +246,94 @@ belum dirilis; `/dashboard/domains` admin-only.
 
 ## Database & Backup
 
-SQLite dev: `database/database.sqlite`; SQLite Docker: `storage/database.sqlite`
-(named volume `beznlink_storage`).
+Produksi: PostgreSQL 17 di Docker (volume `beznlink_pgdata`). Dev/test: SQLite
+(`database/database.sqlite`, `:memory:` untuk test).
 
-`./backup.sh`:
+`./backup.sh` (manual/on-demand):
 
-- Backup aman via `sqlite3 .backup` (online backup API, aman saat server hidup).
-- Output: `backups/beznlink-YYYYMMDD-HHMMSS.sqlite.gz`.
+- `pg_dump -Fc` (custom format) via container `db`, lalu gzip.
+- Output: `backups/beznlink-YYYYMMDD-HHMMSS.dump.gz`.
 - Simpan `BACKUP_KEEP` terakhir (default 14). Konfigurasi via env `BACKUP_DIR`,
   `BACKUP_KEEP`.
-- Cron contoh: `0 2 * * * cd /var/www/beznlink && ./backup.sh`.
-- Docker: `docker compose exec app ./backup.sh`.
+
+Autobackup harian (service `backup` di compose):
+
+- Menjalankan `docker/php/backup-loop.sh` — `pg_dump -Fc` tiap `BACKUP_AT`
+  (default `02:00`), gzip, simpan ke volume `beznlink_backups` + dicerminkan
+  ke `./backups/` di host, pruning sesuai `BACKUP_KEEP`.
+- `BACKUP_ON_START=true` untuk backup langsung saat container mulai.
+
+Restore: `./restore.sh <file.dump.gz>` (bikin backup pengaman dulu, stop
+app/worker/scheduler, `pg_restore --clean --if-exists`, lalu start lagi).
+
+Migrasi data lama (SQLite → Postgres):
+
+```bash
+php artisan beznlink:migrate-sqlite-to-pgsql database/database.sqlite --dry-run
+php artisan beznlink:migrate-sqlite-to-pgsql database/database.sqlite --overwrite
+```
+
+- Urutan tabel aman-FK, reset sequence, laporan id bentrok. `--overwrite`
+  memaksa baris sumber menang atas id yang sudah ada (mis. is_primary domain).
 
 Catatan: IP dianonimkan sebelum disimpan (`ClickTracker::anonymizeIp()`);
 GeoIP hanya memetakan localhost/private → "ID / Localhost" (privacy-first).
 
 ## Deploy dengan start.sh
 
-Server baru (PHP 8.4+ & Node diinstall otomatis oleh `start.sh`, sekali dengan
-sudo):
+Server baru (menginstal Docker + compose plugin otomatis, sekali dengan sudo):
 
 ```bash
 git clone git@gitlab.com:bezn.project/beznlink.git
 cd beznlink
-cp .env.example .env
-# isi APP_URL, TURNSTILE_SITE_KEY, TURNSTILE_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
-./start.sh 8000 --fresh
+./start.sh 9090
+# lalu isi ADMIN_EMAIL, ADMIN_PASSWORD, TURNSTILE_SECRET di .env.docker
+# dan jalankan ulang: ./stop.sh && ./start.sh
 ```
 
-`start.sh` (dengan `--fresh`): install toolchain → composer → npm → .env → key →
-migrate:fresh → SettingSeeder → AdminSeeder → storage:link → build → serve
-latar belakang di `0.0.0.0:<PORT>`. Tanpa `--fresh` hanya menjalankan serve.
+`start.sh`: buat `.env.docker` dari `.env.docker.example` (termasuk
+`DB_PASSWORD` acak bila kosong) → build image → up `db/app/nginx/worker/
+scheduler/backup` → migrasi + SettingSeeder + AdminSeeder (di entrypoint
+container `app`) → serve nginx di `0.0.0.0:<PORT>` (default 9090).
 
-## Deploy dengan Docker
+- `--build`: paksa rebuild image.
+- `--fresh`: reset total — hapus volume (termasuk DATABASE), dengan konfirmasi
+  `ya` + backup pengaman otomatis.
+
+## Deploy dengan Docker (produksi)
 
 ```bash
-docker compose up -d --build
-# akses: http://localhost:9090 (PORT dari .env, default 9090)
+cp .env.docker.example .env.docker   # lalu isi ADMIN_EMAIL, ADMIN_PASSWORD, TURNSTILE_SECRET
+docker compose up -d --build         # atau: ./start.sh
+# akses: http://localhost:9090 (PORT dari .env.docker, default 9090)
 ```
 
-- Service: `app` (php-fpm, jalankan migrasi + SettingSeeder + AdminSeeder hanya
-  bila `RUN_SETUP=true`), `nginx` (port `9090:80`), `worker` (queue:listen),
-  `scheduler` (schedule:work).
+- Service: `db` (PostgreSQL 17), `app` (php-fpm, jalankan migrasi +
+  SettingSeeder + AdminSeeder hanya bila `RUN_SETUP=true`), `nginx` (port
+  `9090:80`), `worker` (queue:work), `scheduler` (schedule:work), `backup`
+  (autobackup harian).
+- Data di volume: `beznlink_pgdata` (DB), `beznlink_storage` (upload/log/
+  APP_KEY/aset build), `beznlink_backups` (dump). `docker compose down` aman.
 - `APP_KEY` dipertahankan di `storage/.app_key` (shared volume).
-- Migrasi dilakukan hanya di container `app`; worker/scheduler skip DB setup.
-- Ganti port host via `PORT` di `.env`.
+- Migrasi dilakukan hanya di container `app`; worker/scheduler/backup skip DB.
+- Ganti port host via `PORT` di `.env.docker`.
+- nginx memakai `resolver 127.0.0.11` + `set $upstream_app` agar selalu
+  menunjuk container `app` yang hidup (tahan rebuild/restart app).
 
 ## Testing
 
 ```bash
-composer test          # config:clear + php artisan test
-php artisan test                     # suite penuh (SQLite :memory:)
+composer test                        # config:clear + php artisan test
+php artisan test                     # suite penuh (SQLite :memory:) — 39 test hijau
 php artisan test --filter=Name       # satu class
+php artisan test -c phpunit-pgsql.xml  # suite terhadap PostgreSQL sungguhan
 ```
 
-- 21 test, semuanya hijau.
+- 39 test, semuanya hijau di SQLite (`phpunit.xml`) dan PostgreSQL
+  (`phpunit-pgsql.xml`).
+- `phpunit-pgsql.xml` perlu Postgres yang dijangkau (mis.
+  `docker run -d -p 55432:5432 -e POSTGRES_USER=beznlink -e POSTGRES_PASSWORD=testpass -e POSTGRES_DB=beznlink_test postgres:17-alpine`) dan ekstensi
+  `pdo_pgsql` di host.
 - `phpunit.xml` menonaktifkan Turnstile (`TURNSTILE_ENABLED=false`) dan menetapkan
   DB ke SQLite in-memory. Jangan ubah tanpa alasan.
 - Tidak ada Pest (meski terdaftar di `allow-plugins`); gunakan PHPUnit style.
@@ -288,10 +344,11 @@ php artisan test --filter=Name       # satu class
 |---|---|
 | `The environment file is invalid` | Nilai `.env` mengandung spasi tak ber-tanda kutip → bungkus dengan `"…"` (mis. `ADMIN_NAME="Nafiur Rahman"`). |
 | Login ditolak padahal password benar | Turnstile enabled + token gagal/absent. Cek `TURNSTILE_SECRET`, muat ulang halaman. |
+| `/login` & `/register` menampilkan "Login & pendaftaran belum aktif" (503) | `ADMIN_EMAIL`/`ADMIN_PASSWORD` kosong di `.env.docker` → isi keduanya, lalu `./stop.sh && ./start.sh`. |
 | Test hijau di lokal tapi submit form gagal | `TURNSTILE_ENABLED=true` & `TURNSTILE_SECRET` kosong → fail-closed. Isi secret di `.env`. |
 | `Artisan serve` berjalan tapi halaman lama (cache) | `php artisan optimize:clear` (config/route/view cache). |
 | Link anonim tidak terekam | TTL anonim (`SHORTLINK_ANONYMOUS_TTL`) sudah lewat; buat ulang. |
 | `/admin` menolak user | Role bukan `admin`. Jalankan `php artisan tinker` untuk ubah `role`, atau jalankan AdminSeeder dengan env yang benar. |
-| Backup tidak jalan | `sqlite3` CLI tidak terpasang → fallback `cp` (kurang aman). Pasang `sqlite3`. |
-| Push notification / email tidak terkirim | Fitur memang belum ada / `MAIL_MAILER=log`. |
-| Port 9090 bentrok | Ubah `PORT` di `.env` lalu `docker compose up -d`. |
+| Backup tidak jalan | Cek service `db` berjalan (`./start.sh`) dan `.env.docker` punya `DB_PASSWORD`. |
+| Postgres tidak bisa start | `DB_PASSWORD` kosong — `docker compose` menolak (interpolasi error). Buat random atau isi manual. |
+| Port 9090 bentrok | Ubah `PORT` di `.env.docker` lalu `./stop.sh && ./start.sh`. |

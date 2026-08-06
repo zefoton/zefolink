@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
 
 # ---------------------------------------------------------------------------
-# BeznLink — production image (php-fpm). Nginx, queue worker and scheduler are
-# separate compose services built on top of this image.
+# BeznLink — production image (php-fpm). Nginx, queue worker, scheduler and the
+# backup job are separate compose services built on top of this image.
 # ---------------------------------------------------------------------------
 
 # ---------- Stage 1: frontend assets (Vite build) ----------
@@ -24,28 +24,38 @@ RUN composer install \
         --prefer-dist \
         --optimize-autoloader \
         --ignore-platform-req=php+ \
-        --ignore-platform-req=ext-fileinfo
+        --ignore-platform-req=ext-fileinfo \
+        --ignore-platform-req=ext-gd
 
 # ---------- Stage 3: runtime ----------
-FROM php:8.3-fpm-alpine AS app
+# composer.lock pulls symfony 8.1 (php >= 8.4.1), so the runtime base MUST be 8.4+.
+FROM php:8.4-fpm-alpine AS app
 
-# System deps + PHP extensions needed at runtime (SQLite, queues, fileinfo).
+# System deps + PHP extensions needed at runtime: PostgreSQL (pdo_pgsql),
+# fileinfo, intl, opcache, queues (pcntl) and QR generation (gd).
+# postgresql-client ships pg_dump/pg_restore for backup.sh / restore.sh.
 RUN set -eux; \
     apk add --no-cache \
-        sqlite-dev \
+        postgresql-client \
+        postgresql-dev \
         icu-dev \
         oniguruma-dev \
         libxml2-dev \
         zip \
+        freetype-dev \
+        libjpeg-turbo-dev \
+        libpng-dev \
     ; \
+    docker-php-ext-configure gd --with-freetype --with-jpeg; \
     docker-php-ext-install -j"$(nproc)" \
-        pdo_sqlite \
-        sqlite3 \
+        pdo_pgsql \
+        pgsql \
         mbstring \
         fileinfo \
         intl \
         pcntl \
         opcache \
+        gd \
     ; \
     rm -rf /var/cache/apk/*
 
@@ -83,7 +93,8 @@ RUN composer dump-autoload --no-dev --optimize --ignore-platform-req=php+ --igno
     && php artisan package:discover --ansi || true
 
 COPY docker/php/entrypoint.sh /usr/local/bin/beznlink-entrypoint
-RUN chmod +x /usr/local/bin/beznlink-entrypoint
+COPY docker/php/backup-loop.sh /usr/local/bin/beznlink-backup-loop
+RUN chmod +x /usr/local/bin/beznlink-entrypoint /usr/local/bin/beznlink-backup-loop
 
 EXPOSE 9000
 

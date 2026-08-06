@@ -27,8 +27,9 @@ this one governs *how*, `AGENTS.md` governs *what/where*.
    introduce new libs or paradigms without an explicit reason.
 5. **Security is non-negotiable.** See rules/security below. Never log secrets, never commit
    `.env`, never weaken validation.
-6. **Production-first.** The app is deployed with Docker on port `9090`. Local tweaks must not
-   break the Docker build or the admin-managed configuration.
+6. **Production-first.** The app is deployed with Docker on port `9090` over
+   PostgreSQL 17. Local tweaks must not break the Docker build or the
+   admin-managed configuration.
 7. **Admin-managed configuration.** Domain/base URL, app name, anonymous TTL, etc. are edited
    from the **admin panel**, not by hardcoding. Do not re-hardcode values the admin can change.
 
@@ -55,15 +56,17 @@ this one governs *how*, `AGENTS.md` governs *what/where*.
 - Dark mode only (`class="dark"` on `<html>`). Use the safelisted palette classes.
 
 ### 3.3 Testing (`rules/testing.md`)
-- Run the suite: `composer test` (or `php artisan test`). Currently 25 tests, 24 passing —
-  `RegistrationTest::test_new_users_can_register` is a **known pre-existing failure**, do not
-  "fix" it unless you are also changing the registration flow.
+- Run the suite: `composer test` (or `php artisan test`). 39 tests, all passing.
+- The full suite also runs against real PostgreSQL via `phpunit-pgsql.xml`
+  (`php artisan test -c phpunit-pgsql.xml`) — production uses Postgres while
+  `phpunit.xml` uses SQLite, and AnalyticsService has driver-specific SQL that
+  must be verified on both.
 - Write tests for new behavior (Feature tests are the norm here). SQLite `:memory:`.
 - TDD where practical: write the failing test first, then implement.
 
 ### 3.4 Git Workflow (`rules/git-workflow.md`)
-- The workspace has **no `.git`** yet; remote intended at
-  `git@gitlab.com:bezn.project/beznlink.git`. Do not `git init` unless asked.
+- The workspace is a git repo (branch `main`), remote
+  `git@gitlab.com:bezn.project/beznlink.git`.
 - Commit format: conventional, short subject + body, e.g.
   `feat(admin): manage domains from admin panel`. One concern per commit.
 - Do **not** commit unless explicitly asked.
@@ -71,7 +74,8 @@ this one governs *how*, `AGENTS.md` governs *what/where*.
 ### 3.5 Performance & Context (`rules/performance.md`)
 - Keep DB queries in loops out; eager-load relationships (`with()`).
 - Cache admin-settable values (`SiteSettings`) instead of querying per view.
-- SQLite + `:memory:` in tests; in Docker the DB lives at `storage/database.sqlite`.
+- SQLite + `:memory:` in tests; in Docker the DB is PostgreSQL 17 in volume
+  `beznlink_pgdata`.
 
 ---
 
@@ -94,7 +98,8 @@ this one governs *how*, `AGENTS.md` governs *what/where*.
 ### 4.3 Verification loop
 - After any code change, at minimum run: `php artisan test` and, if frontend touched,
   `npm run build`.
-- For Docker changes, run `docker compose build` and `docker compose up` and curl
+- For Docker/DB-SQL changes, run `php artisan test -c phpunit-pgsql.xml` (needs a
+  reachable Postgres), plus `docker compose up -d --build` and curl
   `http://localhost:9090/up`.
 
 ---
@@ -117,27 +122,34 @@ Rule: when you delegate exploration, don't re-do it yourself. Use the returned m
 ## 6. Command Cheatsheet
 
 ```bash
-composer test                    # config:clear + php artisan test (full suite)
+composer test                    # config:clear + php artisan test (full suite, SQLite)
+php artisan test -c phpunit-pgsql.xml  # full suite against real PostgreSQL
 php artisan test --filter=X      # single test
 npm run build                    # production assets (Vite)
-docker compose up -d --build     # run on http://localhost:9090
-./start.sh [PORT]                # local dev server (no Docker)
-./stop.sh                        # stop local server
+./start.sh [PORT]                # Docker+Postgres bootstrap on 0.0.0.0:9090 (default)
+./stop.sh                        # docker compose down (volumes preserved)
+./backup.sh                      # manual pg_dump on-demand
+./restore.sh <file>              # restore from a .dump.gz backup
 ```
 
 ---
 
 ## 7. Project Memory (TL;DR)
 
-- **Stack**: Laravel 13, Blade, Tailwind (dark-only), Alpine, Chart.js, SortableJS, SQLite.
+- **Stack**: Laravel 13, Blade, Tailwind (dark-only), Alpine, Chart.js, SortableJS.
+  DB: PostgreSQL 17 (Docker) / SQLite `:memory:` (tests).
 - **Public routes last** in `routes/web.php` (`/{code}`, `/@{username}`).
 - **Admin panel**: `/admin` — users, shortlinks, **domains**, **reports**, **settings**.
+- **Admin gate**: while `ADMIN_EMAIL`/`ADMIN_PASSWORD` are empty, `/login` &
+  `/register` return 503 (`EnsureAdminConfigured`); everything else stays up.
 - **Domain/base URL precedence** (`app/Support/SiteSettings.php::baseUrl()`):
   1. Shortlink's own verified custom domain
   2. Primary verified system domain
   3. Admin `base_url` setting
   4. `config('shortlink.base_url')` → env → `APP_URL`
 - **Registration** requires unique `username` (min 3) and auto-provisions a biolink.
-- **Docker**: multi-container (app php-fpm, nginx on `9090:80`, worker, scheduler); SQLite at
-  `storage/database.sqlite`; `APP_KEY` persisted in `storage/.app_key`; migrations+seed only on
-  the `app` container (`RUN_SETUP=true`).
+- **Docker**: `db` (PostgreSQL 17), `app` (php-fpm), `nginx` on `9090:80`,
+  `worker`, `scheduler`, `backup` (daily pg_dump). Volumes: `beznlink_pgdata`,
+  `beznlink_storage`, `beznlink_backups`. `APP_KEY` in `storage/.app_key`;
+  migrations+seed only on `app` (`RUN_SETUP=true`).
+- **Legacy migration**: `php artisan beznlink:migrate-sqlite-to-pgsql <file> [--overwrite]`.

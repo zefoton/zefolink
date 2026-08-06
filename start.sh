@@ -1,175 +1,139 @@
 #!/usr/bin/env bash
 #
-# start.sh — Bootstrap lengkap + jalankan BeznLink di 0.0.0.0:<PORT>.
+# start.sh — Bootstrap lengkap + jalankan BeznLink (Docker + PostgreSQL).
 #
 # Otomatis menangani (jika belum ada):
-#   - instalasi PHP 8.3 + ekstensi + Node.js via apt (butuh sudo sekali)
-#   - composer (fallback: composer.phar lokal)
-#   - .env + APP_KEY + database/database.sqlite
-#   - composer install + npm ci + npm run build
-#   - migrasi + SettingSeeder (idempotent; "--fresh" untuk reset DB)
-# Lalu menjalankan `php artisan serve` di background.
+#   - instalasi Docker (docker.io + compose plugin) via apt (butuh sudo sekali)
+#   - .env.docker dari .env.docker.example, termasuk DB_PASSWORD acak
+#   - build image + up semua service (db / app / nginx / worker / scheduler / backup)
+#   - migrasi + SettingSeeder + AdminSeeder (dijalankan entrypoint container app)
+#
+# Data PostgreSQL tersimpan di volume `beznlink_pgdata` — aman dari ./stop.sh.
+# Backup harian otomatis oleh service `backup` (lihat docker/php/backup-loop.sh).
 #
 # Penggunaan:
 #   ./start.sh [PORT] [--build] [--fresh]
+#
+#   PORT       port host untuk nginx (default 9090; override via env PORT).
+#   --build    paksa rebuild image (bila tidak ada perubahan kode tidak perlu).
+#   --fresh    reset total: stop + HAPUS volume (termasuk DATABASE) lalu up dari nol.
 #
 set -euo pipefail
 
 cd "$(dirname "$0")"
 
-PORT="8000"
+ENV_FILE=".env.docker"
 BUILD=false
 FRESH=false
+PORT_ARG=""
 for arg in "$@"; do
     case "$arg" in
         --build) BUILD=true ;;
         --fresh) FRESH=true ;;
-        *[0-9]*) PORT="$arg" ;;
+        *[0-9]*) PORT_ARG="$arg" ;;
     esac
 done
-
-HOST="0.0.0.0"
-PID_FILE="storage/beznlink.pid"
-LOG_FILE="storage/logs/serve.log"
 
 GREEN=$'\033[32m'; YELLOW=$'\033[33m'; RED=$'\033[31m'; NC=$'\033[0m'
 say() { echo "${GREEN}→${NC} $*"; }
 warn() { echo "${YELLOW}⚠${NC} $*"; }
 err() { echo "${RED}✗${NC} $*"; }
 
-# Sudah berjalan?
-if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
-    err "BeznLink sudah berjalan (PID $(cat "$PID_FILE")). Jalankan ./stop.sh dulu."
+# ---------------------------------------------------------------------------
+# 1. Docker
+# ---------------------------------------------------------------------------
+
+if ! command -v docker >/dev/null 2>&1; then
+    warn "Docker tidak ditemukan. Memasang docker.io + compose plugin (butuh sudo sekali)…"
+    sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y docker.io docker-compose-plugin
+    sudo systemctl enable --now docker 2>/dev/null || true
+fi
+
+if ! docker info >/dev/null 2>&1; then
+    err "Daemon Docker tidak berjalan."
+    warn "Jalankan salah satu:"
+    warn "    sudo systemctl start docker"
+    warn "    sudo service docker start"
     exit 1
 fi
 
-mkdir -p storage/logs
-
 # ---------------------------------------------------------------------------
-# 1. Toolchain
+# 2. File env (+ DB_PASSWORD wajib)
 # ---------------------------------------------------------------------------
 
-# PHP >= 8.4 (composer.lock butuh symfony 8.1 → PHP 8.4.1+).
-# Jika php8.4 belum ada, pasang PPA ondrej dulu lalu install php8.4.
-if ! command -v php >/dev/null 2>&1 || ! php -r 'exit(version_compare(PHP_VERSION, "8.4.0", ">=") ? 0 : 1);'; then
-    warn "PHP 8.4+ tidak ditemukan. Memasang PPA ondrej + php8.4 (butuh password sudo)…"
-    if ! command -v add-apt-repository >/dev/null 2>&1; then
-        sudo DEBIAN_FRONTEND=noninteractive apt-get install -y software-properties-common
-    fi
-    sudo add-apt-repository -y ppa:ondrej/php >/dev/null
-    sudo apt-get update -qq
-    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
-        php8.4-cli php8.4-sqlite3 php8.4-mbstring php8.4-xml php8.4-curl php8.4-zip php8.4-gd php8.4-intl php8.4-bcmath php8.4-fileinfo unzip
-    sudo update-alternatives --set php /usr/bin/php8.4
+if [ ! -f "$ENV_FILE" ]; then
+    say "Membuat ${ENV_FILE} dari ${ENV_FILE}.example"
+    cp "${ENV_FILE}.example" "$ENV_FILE"
+    chmod 600 "$ENV_FILE"
 fi
 
-# Ekstensi PHP yang wajib ada.
-PHP_EXT_MISSING=0
-for ext in pdo_sqlite sqlite3 mbstring xml curl zip gd intl bcmath fileinfo; do
-    php -m | grep -qi "^${ext}\$" || { warn "Ekstensi PHP '$ext' belum ada."; PHP_EXT_MISSING=1; }
-done
-if [ "$PHP_EXT_MISSING" = "1" ]; then
-    warn "Memasang ekstensi PHP yang kurang (butuh sudo)…"
-    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
-        php8.4-cli php8.4-sqlite3 php8.4-mbstring php8.4-xml php8.4-curl php8.4-zip php8.4-gd php8.4-intl php8.4-bcmath php8.4-fileinfo
+# Postgres menolak start tanpa password, jadi buatkan yang acak bila kosong.
+if grep -qE '^DB_PASSWORD=$' "$ENV_FILE"; then
+    generated="$(head -c 32 /dev/urandom | base64 | tr -d '/+=' | head -c 32)"
+    # BSD/GNU sed aman: tulis ulang lewat file sementara.
+    tmp="$(mktemp)"
+    sed "s|^DB_PASSWORD=$|DB_PASSWORD=${generated}|" "$ENV_FILE" > "$tmp"
+    mv "$tmp" "$ENV_FILE"
+    chmod 600 "$ENV_FILE"
+    say "DB_PASSWORD acak dibuat dan disimpan di ${ENV_FILE}"
 fi
 
-# Composer (pakai composer.phar lokal bila tidak terpasang global).
-COMPOSER="$(command -v composer || true)"
-if [ -z "$COMPOSER" ]; then
-    if [ ! -f composer.phar ]; then
-        say "Mengunduh composer.phar…"
-        if command -v curl >/dev/null 2>&1; then
-            curl -sS https://getcomposer.org/installer -o composer-setup.php
-        else
-            php -r 'copy("https://getcomposer.org/installer", "composer-setup.php");'
-        fi
-        php composer-setup.php
-        rm -f composer-setup.php
-    fi
-    COMPOSER="php composer.phar"
+# Port: argumen > PORT di env shell > nilai di .env.docker > 9090.
+if [ -n "$PORT_ARG" ]; then
+    PORT="$PORT_ARG"
+else
+    PORT="${PORT:-$(grep -E '^PORT=' "$ENV_FILE" 2>/dev/null | cut -d= -f2)}"
+    PORT="${PORT:-9090}"
 fi
+export PORT
 
-# Node.js + npm untuk frontend.
-if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
-    warn "Node.js/npm tidak ditemukan. Instalasi via apt akan butuh password sudo…"
-    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y nodejs npm
-fi
+# compose hanya membaca ${VAR} dari --env-file / shell, bukan dari `env_file:`
+# di dalam service. DB_PASSWORD dipakai di blok db, jadi wajib lewat sini.
+COMPOSE=(docker compose --env-file "$ENV_FILE")
 
 # ---------------------------------------------------------------------------
-# 2. .env / APP_KEY / database
+# 3. Up
 # ---------------------------------------------------------------------------
-
-[ -f .env ] || { say "Membuat .env dari .env.example"; cp .env.example .env; }
-if [ "$(grep '^DB_CONNECTION=' .env | cut -d= -f2)" = "sqlite" ] && [ ! -f database/database.sqlite ]; then
-    say "Membuat database/database.sqlite…"
-    touch database/database.sqlite
-fi
-if [ "$(grep '^DB_CONNECTION=' .env | cut -d= -f2)" = "sqlite" ] && ! grep -q '^DB_DATABASE=.\+' .env; then
-    say "Mengatur DB_DATABASE=database/database.sqlite…"
-    sed -i 's|^DB_DATABASE=$|DB_DATABASE=database/database.sqlite|' .env
-fi
-
-# ---------------------------------------------------------------------------
-# 3. Dependency
-# ---------------------------------------------------------------------------
-
-[ -d vendor ] || { say "composer install…"; $COMPOSER install --ignore-platform-req=ext-fileinfo; }
-
-# APP_KEY dibuat setelah vendor terpasang (artisan butuh vendor/autoload.php).
-if ! grep -q '^APP_KEY=base64:' .env; then
-    say "Membuat APP_KEY…"
-    php artisan key:generate --force
-fi
-
-[ -d node_modules ] || { say "npm ci…"; npm ci --ignore-scripts; }
-if [ "$BUILD" = "true" ] || [ ! -f public/build/manifest.json ]; then
-    say "npm run build…"
-    npm run build
-fi
-
-# ---------------------------------------------------------------------------
-# 4. Database
-# ---------------------------------------------------------------------------
-
-php artisan config:clear >/dev/null 2>&1 || true
-php artisan route:clear >/dev/null 2>&1 || true
-
-# Symlink storage untuk upload avatar biolink / file publik.
-php artisan storage:link >/dev/null 2>&1 || true
 
 if [ "$FRESH" = "true" ]; then
-    say "migrate:fresh --seed…"
-    php artisan migrate:fresh --seed
+    warn "Mode --fresh akan MENGHAPUS volume termasuk DATABASE PostgreSQL."
+    if [ -n "$(docker volume ls -q -f name=beznlink_pgdata 2>/dev/null)" ]; then
+        printf "  Ketik 'ya' untuk konfirmasi: "
+        read -r confirm
+        [ "$confirm" = "ya" ] || { echo "Dibatalkan."; exit 1; }
+        say "Membuat backup pengaman sebelum reset…"
+        ./backup.sh 2>/dev/null || warn "Backup pengaman gagal (DB mungkin belum ada) — lanjut."
+    fi
+    "${COMPOSE[@]}" down -v --remove-orphans
+fi
+
+if [ "$BUILD" = "true" ] || ! docker image inspect beznlink:latest >/dev/null 2>&1; then
+    say "Membangun image beznlink (bisa makan waktu beberapa menit)…"
+    "${COMPOSE[@]}" up -d --build --wait
 else
-    say "migrate…"
-    php artisan migrate --force
-    say "SettingSeeder (domain sistem + pengaturan)…"
-    php artisan db:seed --class='Database\Seeders\SettingSeeder' --force || warn "SettingSeeder dilewati."
-    say "AdminSeeder (akun admin dari .env: ADMIN_EMAIL / ADMIN_PASSWORD)…"
-    php artisan db:seed --class='Database\Seeders\AdminSeeder' --force || warn "AdminSeeder dilewati."
+    say "Menjalankan service…"
+    "${COMPOSE[@]}" up -d --wait
 fi
 
 # ---------------------------------------------------------------------------
-# 5. Jalankan server
+# 4. Ringkasan
 # ---------------------------------------------------------------------------
 
-say "Menjalankan BeznLink di http://${HOST}:${PORT}"
-nohup php artisan serve --host="${HOST}" --port="${PORT}" > "${LOG_FILE}" 2>&1 &
-echo $! > "${PID_FILE}"
-sleep 2
+IP=$(hostname -I 2>/dev/null | awk '{print $1}')
+echo ""
+echo "✅ BeznLink berjalan (Docker + PostgreSQL):"
+echo "   Lokal   : http://127.0.0.1:${PORT}"
+[ -n "${IP:-}" ] && echo "   Jaringan: http://${IP}:${PORT}"
+echo "   Service : $("${COMPOSE[@]}" ps --format '{{.Name}}: {{.Status}}' 2>/dev/null | tr '\n' ' | ')"
+echo "   Log     : docker compose logs -f app"
+echo "   Backup  : otomatis harian → ./backups/  (manual: ./backup.sh)"
+echo "   Restore : ./restore.sh --list"
+echo "   Hentikan: ./stop.sh"
+echo ""
 
-if kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
-    IP=$(hostname -I 2>/dev/null | awk '{print $1}')
-    echo ""
-    echo "✅ BeznLink berjalan:"
-    echo "   Lokal   : http://127.0.0.1:${PORT}"
-    [ -n "${IP:-}" ] && echo "   Jaringan: http://${IP}:${PORT}"
-    echo "   Log     : ${LOG_FILE}"
-    echo "   Hentikan: ./stop.sh"
-else
-    err "Gagal start. Cek ${LOG_FILE}:"
-    tail -n 20 "${LOG_FILE}" || true
-    rm -f "${PID_FILE}"
-    exit 1
+if grep -qE '^ADMIN_PASSWORD=$' "$ENV_FILE" 2>/dev/null || grep -qE '^ADMIN_EMAIL=$' "$ENV_FILE" 2>/dev/null; then
+    warn "ADMIN_EMAIL/ADMIN_PASSWORD masih kosong di ${ENV_FILE}."
+    warn "Login & pendaftaran dinonaktifkan (503); halaman depan + link publik tetap jalan."
+    warn "Isi keduanya lalu jalankan: ./stop.sh && ./start.sh"
 fi

@@ -40,4 +40,22 @@ return [
 
     'auto_verify_domains' => (bool) env('SHORTLINK_AUTO_VERIFY_DOMAINS', false),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Admin bootstrap credentials (AdminSeeder)
+    |--------------------------------------------------------------------------
+    |
+    | While either ADMIN_EMAIL or ADMIN_PASSWORD is empty, /login and /register
+    | answer with an "admin not configured" notice (HTTP 503) — see
+    | App\Http\Middleware\EnsureAdminConfigured. Everything else (landing page,
+    | anonymous shortener, short links, biolink pages) keeps working normally.
+    |
+    | Set BOTH ADMIN_EMAIL and ADMIN_PASSWORD in .env, then run
+    | `php artisan config:clear` (or ./start.sh) to pick them up.
+    |
+    */
+    'admin_name' => env('ADMIN_NAME', 'Admin'),
+    'admin_email' => env('ADMIN_EMAIL'),
+    'admin_password' => env('ADMIN_PASSWORD'),
+
 ];

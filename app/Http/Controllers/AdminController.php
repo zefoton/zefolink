@@ -42,9 +42,9 @@ class AdminController extends Controller
 
         if ($search = $request->string('search')->toString()) {
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('username', 'like', "%{$search}%");
+                $q->whereLike('name', "%{$search}%")
+                    ->orWhereLike('email', "%{$search}%")
+                    ->orWhereLike('username', "%{$search}%");
             });
         }
 
@@ -165,8 +165,10 @@ class AdminController extends Controller
         $query = Shortlink::with('user');
 
         if ($search = $request->string('search')->toString()) {
-            $query->where('short_code', 'like', "%{$search}%")
-                ->orWhere('original_url', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->whereLike('short_code', "%{$search}%")
+                    ->orWhereLike('original_url', "%{$search}%");
+            });
         }
 
         $shortlinks = $query->latest()->paginate(20)->withQueryString();
@@ -280,7 +282,7 @@ class AdminController extends Controller
         $domains = Domain::with('user')
             ->when(
                 $request->string('search')->toString(),
-                fn ($query, $search) => $query->where('host', 'like', "%{$search}%")
+                fn ($query, $search) => $query->whereLike('host', "%{$search}%")
             )
             ->latest()
             ->paginate(15)

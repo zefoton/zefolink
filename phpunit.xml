@@ -33,5 +33,7 @@
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="TURNSTILE_ENABLED" value="false"/>
+        <env name="ADMIN_EMAIL" value="admin@test.local"/>
+        <env name="ADMIN_PASSWORD" value="test-password"/>
     </php>
 </phpunit>

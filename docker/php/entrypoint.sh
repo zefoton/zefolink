@@ -3,11 +3,11 @@
 # BeznLink container entrypoint.
 #
 # - prepares runtime directories (shared storage volume)
-# - ensures a SQLite database file exists
+# - waits for PostgreSQL to accept connections
 # - generates + persists APP_KEY in storage/.app_key (shared across containers)
 # - runs migrations + SettingSeeder only when RUN_SETUP=true (the `app` service)
 # - caches config/routes/views/events for production
-# - execs the container command (php-fpm, queue:listen, schedule:work, ...)
+# - execs the container command (php-fpm, queue:work, schedule:work, ...)
 #
 set -e
 
@@ -22,18 +22,25 @@ mkdir -p storage/framework/cache/data \
          storage/app/public
 chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
 
-# --- SQLite database file -------------------------------------------------
-DB_CONN="${DB_CONNECTION:-sqlite}"
-if [ "$DB_CONN" = "sqlite" ]; then
-    DB_FILE="${DB_DATABASE:-database/database.sqlite}"
-    case "$DB_FILE" in
-        /*) ;;
-        *) DB_FILE="$APP_DIR/$DB_FILE" ;;
-    esac
-    echo "[beznlink] boot: ensuring sqlite database at $DB_FILE"
-    mkdir -p "$(dirname "$DB_FILE")"
-    touch "$DB_FILE"
-    chown www-data:www-data "$DB_FILE" 2>/dev/null || true
+# --- Wait for PostgreSQL --------------------------------------------------
+# compose already gates on the db healthcheck, but worker/scheduler restarts
+# can still race a reloading database — so every container waits here.
+if [ "${DB_CONNECTION:-pgsql}" = "pgsql" ]; then
+    PG_HOST="${DB_HOST:-db}"
+    PG_PORT="${DB_PORT:-5432}"
+    echo "[beznlink] boot: waiting for postgres at ${PG_HOST}:${PG_PORT}"
+    tries=0
+    until PGPASSWORD="${DB_PASSWORD:-}" pg_isready \
+            -h "$PG_HOST" -p "$PG_PORT" \
+            -U "${DB_USERNAME:-beznlink}" -d "${DB_DATABASE:-beznlink}" >/dev/null 2>&1; do
+        tries=$((tries + 1))
+        if [ "$tries" -ge 60 ]; then
+            echo "[beznlink] boot: FATAL — postgres tidak siap setelah 60 percobaan." >&2
+            exit 1
+        fi
+        sleep 2
+    done
+    echo "[beznlink] boot: postgres siap"
 fi
 
 # --- APP_KEY (stable across app/worker/scheduler via shared volume) ------
