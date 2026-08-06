@@ -8,6 +8,7 @@
                 <th class="px-3 py-3 hidden md:table-cell">Tujuan</th>
                 <th class="px-3 py-3">Clicks</th>
                 <th class="px-3 py-3">Status</th>
+                <th class="px-3 py-3">QR</th>
                 <th class="px-3 py-3 text-right">Aksi</th>
             </tr>
         </thead>
@@ -45,6 +46,13 @@
                         @endif
                     </td>
                     <td class="px-3 py-3">
+                        @if ($link->qr_code)
+                            <a href="{{ $link->qr_code }}" download="{{ $link->short_code }}-qr.svg" title="Download QR {{ $link->short_code }}" class="inline-block rounded-lg bg-white p-1 transition-transform hover:scale-105">
+                                <img src="{{ $link->qr_code }}" alt="QR {{ $link->short_code }}" class="h-9 w-9 rounded">
+                            </a>
+                        @endif
+                    </td>
+                    <td class="px-3 py-3">
                         <div class="flex items-center justify-end gap-1">
                             <a href="{{ route('shortlinks.analytics', $link) }}" class="rounded-lg p-1.5 text-gray-500 hover:bg-gray-700 hover:text-morph-400 transition-colors" title="Analytics"><x-icon name="chart" class="h-4 w-4" /></a>
                             <a href="{{ route('shortlinks.edit', $link) }}" class="rounded-lg p-1.5 text-gray-500 hover:bg-gray-700 hover:text-morph-400 transition-colors" title="Edit"><x-icon name="edit" class="h-4 w-4" /></a>
@@ -57,7 +65,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5" class="px-3 py-10 text-center text-sm text-gray-500">
+                    <td colspan="6" class="px-3 py-10 text-center text-sm text-gray-500">
                         Belum ada shortlink. <a href="{{ route('shortlinks.create') }}" class="text-morph-400 hover:text-morph-300 font-medium transition-colors underline underline-offset-4 decoration-morph-500/50 hover:decoration-morph-400">Buat yang pertama</a>.
                     </td>
                 </tr>

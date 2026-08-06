@@ -14,6 +14,7 @@ class UpdateShortlinkRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'original_url' => ['required', 'url:http,https', 'max:2048'],
             'custom_name' => ['nullable', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:1000'],
             'expires_at' => ['nullable', 'date'],

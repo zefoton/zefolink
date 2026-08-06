@@ -16,6 +16,7 @@
                         <th class="px-3 py-3 hidden md:table-cell">Tujuan</th>
                         <th class="px-3 py-3">Pemilik</th>
                         <th class="px-3 py-3">Klik</th>
+                        <th class="px-3 py-3">QR</th>
                         <th class="px-3 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -26,6 +27,13 @@
                             <td class="px-3 py-3 hidden max-w-xs truncate text-gray-400 md:table-cell">{{ $l->original_url }}</td>
                             <td class="px-3 py-3 text-gray-400">{{ $l->user?->email ?? '—' }}</td>
                             <td class="px-3 py-3 font-semibold text-gray-200">{{ $l->click_count }}</td>
+                            <td class="px-3 py-3">
+                                @if ($l->qr_code)
+                                    <a href="{{ $l->qr_code }}" download="{{ $l->short_code }}-qr.svg" title="Download QR {{ $l->short_code }}" class="inline-block rounded-lg bg-white p-1 transition-transform hover:scale-105">
+                                        <img src="{{ $l->qr_code }}" alt="QR {{ $l->short_code }}" class="h-9 w-9 rounded">
+                                    </a>
+                                @endif
+                            </td>
                             <td class="px-3 py-3 text-right">
                                 <div class="flex items-center justify-end gap-1">
                                     <a href="{{ route('admin.shortlinks.edit', $l) }}" class="rounded-lg p-1.5 text-gray-400 hover:bg-morph-900/30 hover:text-morph-300 transition-colors" title="Edit">
@@ -39,7 +47,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="px-3 py-10 text-center text-gray-400">Tidak ada shortlink.</td></tr>
+                        <tr><td colspan="6" class="px-3 py-10 text-center text-gray-400">Tidak ada shortlink.</td></tr>
                     @endforelse
                 </tbody>
             </table>

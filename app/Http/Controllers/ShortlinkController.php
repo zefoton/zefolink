@@ -113,6 +113,7 @@ class ShortlinkController extends Controller
         $data = $request->validated();
         $update = [
             'domain_id' => $this->resolveDomainId($request, $data['domain_id'] ?? null),
+            'original_url' => $data['original_url'],
             'custom_name' => $data['custom_name'] ?? null,
             'description' => $data['description'] ?? null,
             'expires_at' => $data['expires_at'] ?? null,

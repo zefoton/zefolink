@@ -16,6 +16,9 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\Process\Process;
 
 class AdminController extends Controller
 {
@@ -34,6 +37,45 @@ class AdminController extends Controller
         $topLinks = Shortlink::with('user')->orderByDesc('click_count')->limit(8)->get();
 
         return view('admin.index', compact('stats', 'recentUsers', 'topLinks'));
+    }
+
+    /**
+     * Stream a fresh PostgreSQL custom-format dump as a download. Uses the
+     * pg_dump binary shipped inside the app container (postgresql-client).
+     */
+    public function downloadBackup(): BinaryFileResponse|StreamedResponse
+    {
+        $cfg = config('database.connections.pgsql');
+
+        $command = [
+            'pg_dump',
+            '--format=custom',
+            '--no-owner',
+            '--no-acl',
+            "--host={$cfg['host']}",
+            "--port={$cfg['port']}",
+            "--username={$cfg['username']}",
+            "--dbname={$cfg['database']}",
+        ];
+
+        $process = new Process($command);
+        $process->setTimeout(300);
+        $process->setEnv(['PGPASSWORD' => (string) $cfg['password']]);
+
+        $filename = 'beznlink-'.now()->format('Ymd-His').'.dump';
+
+        try {
+            $process->mustRun();
+        } catch (\Throwable $e) {
+            report($e);
+            abort(500, 'Gagal membuat backup database.');
+        }
+
+        $content = $process->getOutput();
+
+        return response()->streamDownload(function () use ($content) {
+            echo $content;
+        }, $filename, ['Content-Type' => 'application/octet-stream']);
     }
 
     public function users(Request $request)

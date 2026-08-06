@@ -12,8 +12,8 @@
                 </div>
 
                 <div>
-                    <label class="label">URL Tujuan <span class="text-xs text-gray-400">(tidak bisa diubah)</span></label>
-                    <input type="text" value="{{ $shortlink->original_url }}" disabled class="input font-mono opacity-60">
+                    <label class="label">URL Tujuan</label>
+                    <input type="url" name="original_url" value="{{ old('original_url', $shortlink->original_url) }}" required class="input font-mono">
                 </div>
 
                 @if ($domains->isNotEmpty())

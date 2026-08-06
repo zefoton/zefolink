@@ -14,7 +14,14 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
+            'user-dashboard' => \App\Http\Middleware\EnsureUserDashboard::class,
         ]);
+
+        // Authenticated users hitting guest-only pages (login/register) go to
+        // their own area: admins to the admin panel, everyone else to the dashboard.
+        $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->isAdmin()
+            ? route('admin.index')
+            : route('dashboard'));
 
         $middleware->web(prepend: [
             \App\Http\Middleware\EnsureAdminConfigured::class,

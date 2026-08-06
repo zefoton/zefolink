@@ -21,6 +21,19 @@
         <a href="{{ route('admin.domains') }}" class="btn-secondary text-sm">Kelola Domain</a>
     </div>
 
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-3 organic-card">
+        <div class="flex items-center gap-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-nature-600/20 text-nature-400">
+                <x-icon name="download" class="h-5 w-5" />
+            </div>
+            <div>
+                <p class="text-xs text-gray-400">Backup database (format PostgreSQL custom, restore via <code class="font-mono text-gray-300">./restore.sh</code>)</p>
+                <p class="font-mono text-base font-semibold text-nature-300">Unduh dump terbaru</p>
+            </div>
+        </div>
+        <a href="{{ route('admin.backup') }}" class="btn-nature text-sm"><x-icon name="download" class="h-4 w-4" /> Unduh Backup</a>
+    </div>
+
     <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div class="organic-card">
             <div class="mb-4 flex items-center justify-between">

@@ -25,8 +25,9 @@
             <a href="{{ route('admin.domains') }}" class="sidebar-link {{ request()->routeIs('admin.domains*') ? 'sidebar-link-active' : '' }}"><x-icon name="globe" /> Domain</a>
             <a href="{{ route('admin.reports') }}" class="sidebar-link {{ request()->routeIs('admin.reports*') ? 'sidebar-link-active' : '' }}"><x-icon name="shield" /> Laporan</a>
             <a href="{{ route('admin.settings') }}" class="sidebar-link {{ request()->routeIs('admin.settings*') ? 'sidebar-link-active' : '' }}"><x-icon name="cog" /> Pengaturan</a>
+            <a href="{{ route('admin.backup') }}" class="sidebar-link {{ request()->routeIs('admin.backup') ? 'sidebar-link-active' : '' }}"><x-icon name="download" /> Backup Database</a>
             <p class="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wider text-gray-400">Navigasi</p>
-            <a href="{{ route('dashboard') }}" class="sidebar-link"><x-icon name="chart" /> Dashboard User</a>
+            <a href="{{ route('home') }}" class="sidebar-link"><x-icon name="external" /> Lihat Situs</a>
         </nav>
     </aside>
 

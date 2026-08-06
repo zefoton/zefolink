@@ -41,7 +41,8 @@ Route::get('/s/{shortlink}/ready', [PublicShortlinkController::class, 'result'])
 | Authenticated dashboard
 |--------------------------------------------------------------------------
 */
-Route::middleware('auth')->group(function () {
+// Admins never see the user dashboard — they are redirected to /admin.
+Route::middleware(['auth', 'user-dashboard'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/analytics', [DashboardController::class, 'analytics'])->name('analytics.index');
 
@@ -89,50 +90,53 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
 
-    /*
-    |----------------------------------------------------------------------
-    | Admin panel (role: admin)
-    |----------------------------------------------------------------------
-    */
-    Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/', [AdminController::class, 'index'])->name('index');
+/*
+|--------------------------------------------------------------------------
+| Admin panel (role: admin)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminController::class, 'index'])->name('index');
 
-        // Users CRUD
-        Route::get('/users', [AdminController::class, 'users'])->name('users');
-        Route::get('/users/create', [AdminController::class, 'createUser'])->name('users.create');
-        Route::post('/users', [AdminController::class, 'storeUser'])->name('users.store');
-        Route::get('/users/{user}', [AdminController::class, 'showUser'])->name('users.show');
-        Route::get('/users/{user}/edit', [AdminController::class, 'editUser'])->name('users.edit');
-        Route::put('/users/{user}', [AdminController::class, 'updateUser'])->name('users.update');
-        Route::post('/users/{user}/toggle-role', [AdminController::class, 'toggleRole'])->name('users.toggle-role');
-        Route::delete('/users/{user}', [AdminController::class, 'destroyUser'])->name('users.destroy');
+    // Users CRUD
+    Route::get('/users', [AdminController::class, 'users'])->name('users');
+    Route::get('/users/create', [AdminController::class, 'createUser'])->name('users.create');
+    Route::post('/users', [AdminController::class, 'storeUser'])->name('users.store');
+    Route::get('/users/{user}', [AdminController::class, 'showUser'])->name('users.show');
+    Route::get('/users/{user}/edit', [AdminController::class, 'editUser'])->name('users.edit');
+    Route::put('/users/{user}', [AdminController::class, 'updateUser'])->name('users.update');
+    Route::post('/users/{user}/toggle-role', [AdminController::class, 'toggleRole'])->name('users.toggle-role');
+    Route::delete('/users/{user}', [AdminController::class, 'destroyUser'])->name('users.destroy');
 
-        // Shortlinks CRUD
-        Route::get('/shortlinks', [AdminController::class, 'shortlinks'])->name('shortlinks');
-        Route::get('/shortlinks/create', [AdminController::class, 'createShortlink'])->name('shortlinks.create');
-        Route::post('/shortlinks', [AdminController::class, 'storeShortlink'])->name('shortlinks.store');
-        Route::get('/shortlinks/{shortlink}/edit', [AdminController::class, 'editShortlink'])->name('shortlinks.edit');
-        Route::put('/shortlinks/{shortlink}', [AdminController::class, 'updateShortlink'])->name('shortlinks.update');
-        Route::delete('/shortlinks/{shortlink}', [AdminController::class, 'destroyShortlink'])->name('shortlinks.destroy');
+    // Shortlinks CRUD
+    Route::get('/shortlinks', [AdminController::class, 'shortlinks'])->name('shortlinks');
+    Route::get('/shortlinks/create', [AdminController::class, 'createShortlink'])->name('shortlinks.create');
+    Route::post('/shortlinks', [AdminController::class, 'storeShortlink'])->name('shortlinks.store');
+    Route::get('/shortlinks/{shortlink}/edit', [AdminController::class, 'editShortlink'])->name('shortlinks.edit');
+    Route::put('/shortlinks/{shortlink}', [AdminController::class, 'updateShortlink'])->name('shortlinks.update');
+    Route::delete('/shortlinks/{shortlink}', [AdminController::class, 'destroyShortlink'])->name('shortlinks.destroy');
 
-        // System domains (base URL / custom domains for users)
-        Route::get('/domains', [AdminController::class, 'domains'])->name('domains');
-        Route::post('/domains', [AdminController::class, 'storeDomain'])->name('domains.store');
-        Route::post('/domains/{domain}/set-primary', [AdminController::class, 'setPrimaryDomain'])->name('domains.set-primary');
-        Route::post('/domains/{domain}/verify', [AdminController::class, 'verifyDomain'])->name('domains.verify');
-        Route::post('/domains/{domain}/toggle-verify', [AdminController::class, 'toggleVerifyDomain'])->name('domains.toggle-verify');
-        Route::delete('/domains/{domain}', [AdminController::class, 'destroyDomain'])->name('domains.destroy');
+    // System domains (base URL / custom domains for users)
+    Route::get('/domains', [AdminController::class, 'domains'])->name('domains');
+    Route::post('/domains', [AdminController::class, 'storeDomain'])->name('domains.store');
+    Route::post('/domains/{domain}/set-primary', [AdminController::class, 'setPrimaryDomain'])->name('domains.set-primary');
+    Route::post('/domains/{domain}/verify', [AdminController::class, 'verifyDomain'])->name('domains.verify');
+    Route::post('/domains/{domain}/toggle-verify', [AdminController::class, 'toggleVerifyDomain'])->name('domains.toggle-verify');
+    Route::delete('/domains/{domain}', [AdminController::class, 'destroyDomain'])->name('domains.destroy');
 
-        // User reports moderation
-        Route::get('/reports', [AdminController::class, 'reports'])->name('reports');
-        Route::put('/reports/{report}', [AdminController::class, 'updateReport'])->name('reports.update');
-        Route::delete('/reports/{report}', [AdminController::class, 'destroyReport'])->name('reports.destroy');
+    // User reports moderation
+    Route::get('/reports', [AdminController::class, 'reports'])->name('reports');
+    Route::put('/reports/{report}', [AdminController::class, 'updateReport'])->name('reports.update');
+    Route::delete('/reports/{report}', [AdminController::class, 'destroyReport'])->name('reports.destroy');
 
-        // Settings
-        Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
-        Route::put('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
-    });
+    // Settings
+    Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
+    Route::put('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
+
+    // Backup (streams a pg_dump of the current database)
+    Route::get('/backup', [AdminController::class, 'downloadBackup'])->name('backup');
 });
 
 require __DIR__.'/auth.php';
