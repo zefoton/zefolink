@@ -64,7 +64,7 @@ PORT=80 ./start.sh                   # langsung publik di port 80 (tanpa reverse
 ### Akun
 
 **Admin** (akses penuh panel `/admin`):
-- Email: `nafiurohman25@gmail.com` · Password: `Napik.565`
+- Email: `admin@beznproject.com` · Password: `ganti-dengan-password-kuat`
 
 **Demo (user biasa):**
 - Email: `demo@bezn.me` · Password: `password`
@@ -131,3 +131,8 @@ lalu `php artisan migrate:fresh --seed`.
 - `ext-fileinfo` tidak wajib (di-ignore saat install) karena tidak dipakai fitur MVP.
 - IP dianonimkan (oktet terakhir → 0) sebelum disimpan.
 - Geolocation: `GeoipService` mengembalikan null secara default (privacy-first); siap dihubungkan ke MaxMind/API bila diperlukan.
+
+---
+
+**BeznLink** — product of **BeznProject** · [`https://beznproject.com`](https://beznproject.com) · Developer: [`nafiurohman@beznproject.com`](mailto:nafiurohman@beznproject.com)
+© 2026 BeznProject. All rights reserved. See [LICENSE](LICENSE).

@@ -168,7 +168,7 @@ Detail penting:
 
 ```bash
 ADMIN_NAME="Nama Admin"
-ADMIN_EMAIL=nafiurohman25@gmail.com
+ADMIN_EMAIL=admin@beznproject.com
 ADMIN_PASSWORD="password-kuat-..."
 ```
 
@@ -203,7 +203,7 @@ php artisan beznlink:make-admin user@example.com
 
 # Atau buat akun admin baru (password wajib, diminta interaktif bila
 # tidak lewat --password):
-php artisan beznlink:make-admin nafiurohman25@gmail.com --name="Admin" --password="rahasia-kuat"
+php artisan beznlink:make-admin admin@beznproject.com --name="Admin" --password="rahasia-kuat"
 ```
 
 Command ini (di `routes/console.php`) menangani dua kasus: mempromosikan user

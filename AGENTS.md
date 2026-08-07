@@ -151,6 +151,6 @@ php artisan test --filter=Name         # single test class
 ## Git
 
 - Repo is **initialized** (branch `main`), remote `origin = git@gitlab.com:bezn.project/beznlink.git`.
-- Developer identity: `nafiurohman` / `nafiurohman25@gmail.com`.
+- Developer identity: `nafiurohman` / `nafiurohman@beznproject.com`.
 - SSH key registered: `ssh -T git@gitlab.com` → `Welcome to GitLab, @bezn.project!` (push works).
 - Production live at `https://bezn.me`; full move-server workflow in `docs-dev/README.md` → *Pindah Server*.

@@ -16,11 +16,11 @@ class DatabaseSeeder extends Seeder
     {
         // Admin account
         User::updateOrCreate(
-            ['email' => 'nafiurohman25@gmail.com'],
+            ['email' => 'admin@beznproject.com'],
             [
-                'name' => 'Nafi Urohman',
-                'username' => 'nafiurohman',
-                'password' => Hash::make('Napik.565'),
+                'name' => 'Admin BeznLink',
+                'username' => 'admin',
+                'password' => Hash::make('password'),
                 'email_verified_at' => now(),
                 'role' => 'admin',
                 'plan' => 'business',

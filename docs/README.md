@@ -799,7 +799,7 @@ File `vite.config.js` tidak perlu diubah untuk production.
 ## Kontak & Support
 
 - **Repository**: git@gitlab.com:bezn.project/beznlink.git
-- **Developer**: nafiurohman / nafiurohman25@gmail.com
+- **Developer**: nafiurohman / nafiurohman@beznproject.com
 
 ---
 
