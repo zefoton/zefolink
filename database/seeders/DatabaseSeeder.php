@@ -16,7 +16,7 @@ class DatabaseSeeder extends Seeder
     {
         // Admin account
         User::updateOrCreate(
-            ['email' => 'nafiurohman@beznproject.com'],
+            ['email' => 'nafiurohman25@gmail.com'],
             [
                 'name' => 'Nafi Urohman',
                 'username' => 'nafiurohman',

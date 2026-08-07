@@ -6,10 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\Concerns\UsesOrderedUuids;
 
 class Biolink extends Model
 {
-    use HasFactory;
+    use HasFactory, UsesOrderedUuids;
 
     protected $fillable = [
         'user_id',

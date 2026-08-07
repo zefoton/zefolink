@@ -9,8 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('shortlinks', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->uuid('id')->primary();
+            $table->uuid('user_id');
+            $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
             $table->text('original_url');
             $table->string('short_code', 50)->unique();
             $table->string('custom_name', 100)->nullable();

@@ -42,13 +42,17 @@ class AdminSeeder extends Seeder
         );
 
         // Ensure a biolink exists for the admin (bio pages are created from the
-        // username, mirroring what registration does for regular users).
-        $username = $this->uniqueBiolinkUsername(strtolower(explode('@', $email)[0]));
-
-        $user->biolink()->updateOrCreate(
-            ['user_id' => $user->id],
-            ['username' => $username, 'display_name' => $name]
-        );
+        // username, mirroring what registration does for regular users). An
+        // existing biolink keeps its username so restarts never rename the
+        // public bio URL when the admin email changes.
+        if (! $user->biolink()->exists()) {
+            $user->biolink()->create([
+                'username' => $this->uniqueBiolinkUsername(strtolower(explode('@', $email)[0])),
+                'display_name' => $name,
+            ]);
+        } else {
+            $user->biolink()->update(['display_name' => $name]);
+        }
 
         $this->command?->info("Admin akun siap: {$email}");
     }

@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::table('domains', function (Blueprint $table) {
             $table->boolean('is_primary')->default(false)->after('is_verified');
-            $table->foreignId('user_id')->nullable()->change();
+            $table->uuid('user_id')->nullable()->change();
         });
     }
 
@@ -18,7 +18,7 @@ return new class extends Migration
     {
         Schema::table('domains', function (Blueprint $table) {
             $table->dropColumn('is_primary');
-            $table->foreignId('user_id')->nullable(false)->change();
+            $table->uuid('user_id')->nullable(false)->change();
         });
     }
 };

@@ -15,7 +15,7 @@ class ClickTracker
     /**
      * Record a click for a given link.
      */
-    public function record(int $linkId, string $linkType, Request $request): Click
+    public function record(int|string $linkId, string $linkType, Request $request): Click
     {
         $agent = $request->userAgent() ?? '';
         $ua = $this->parseUserAgent($agent);

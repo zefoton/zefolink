@@ -12,19 +12,19 @@ class AnalyticsService
     /**
      * Base query scoped to a set of link ids and a link type.
      *
-     * @param  array<int, int>  $linkIds
+     * @param  array<int, int|string>  $linkIds
      */
     protected function base(array $linkIds, string $linkType)
     {
         return Click::query()
             ->where('link_type', $linkType)
-            ->whereIn('link_id', $linkIds ?: [0]);
+            ->whereIn('link_id', $linkIds);
     }
 
     /**
      * High level counters for a set of links.
      *
-     * @param  array<int, int>  $linkIds
+     * @param  array<int, string>  $linkIds
      * @return array<string, int>
      */
     public function summary(array $linkIds, string $linkType = 'shortlink'): array
@@ -42,7 +42,7 @@ class AnalyticsService
     /**
      * Daily click trend for the last N days, filled with zeros.
      *
-     * @param  array<int, int>  $linkIds
+     * @param  array<int, string>  $linkIds
      * @return array{labels: array<int, string>, data: array<int, int>}
      */
     public function trend(array $linkIds, int $days = 14, string $linkType = 'shortlink'): array
@@ -90,7 +90,7 @@ class AnalyticsService
     /**
      * Group counts by a column (device_type, browser_name, os_name, country_name, referrer_domain).
      *
-     * @param  array<int, int>  $linkIds
+     * @param  array<int, string>  $linkIds
      *
      * @throws \InvalidArgumentException when the column is not allow-listed
      */
@@ -111,7 +111,7 @@ class AnalyticsService
     /**
      * Clicks grouped by hour of day (0-23).
      *
-     * @param  array<int, int>  $linkIds
+     * @param  array<int, string>  $linkIds
      * @return array<int, int>
      */
     public function hourly(array $linkIds, string $linkType = 'shortlink'): array
