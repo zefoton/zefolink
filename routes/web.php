@@ -35,6 +35,10 @@ Route::post('/shorten', [PublicShortlinkController::class, 'store'])
     ->name('shorten.store')
     ->middleware('throttle:10,1');
 Route::get('/s/{shortlink}/ready', [PublicShortlinkController::class, 'result'])->name('shorten.result');
+// Realtime custom-code availability for the homepage form (no login needed).
+Route::get('/s/check', [PublicShortlinkController::class, 'check'])
+    ->name('shorten.check')
+    ->middleware('throttle:60,1');
 
 /*
 |--------------------------------------------------------------------------

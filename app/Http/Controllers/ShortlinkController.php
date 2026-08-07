@@ -7,8 +7,10 @@ use App\Http\Requests\UpdateShortlinkRequest;
 use App\Models\Shortlink;
 use App\Services\AnalyticsService;
 use App\Services\ShortcodeGenerator;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
 
 class ShortlinkController extends Controller
 {
@@ -53,17 +55,23 @@ class ShortlinkController extends Controller
     {
         $data = $request->validated();
 
-        $code = strtolower($data['short_code'] ?? $this->codes->generate());
+        $code = strtolower(trim($data['short_code'] ?? '')) ?: $this->codes->generate();
 
-        $shortlink = $request->user()->shortlinks()->create([
-            'domain_id' => $this->resolveDomainId($request, $data['domain_id'] ?? null),
-            'original_url' => $data['original_url'],
-            'short_code' => $code,
-            'custom_name' => $data['custom_name'] ?? null,
-            'description' => $data['description'] ?? null,
-            'expires_at' => $data['expires_at'] ?? null,
-            'password' => ! empty($data['password']) ? Hash::make($data['password']) : null,
-        ]);
+        try {
+            $shortlink = $request->user()->shortlinks()->create([
+                'domain_id' => $this->resolveDomainId($request, $data['domain_id'] ?? null),
+                'original_url' => $data['original_url'],
+                'short_code' => $code,
+                'custom_name' => $data['custom_name'] ?? null,
+                'description' => $data['description'] ?? null,
+                'expires_at' => $data['expires_at'] ?? null,
+                'password' => ! empty($data['password']) ? Hash::make($data['password']) : null,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages([
+                'short_code' => 'Custom code tersebut baru saja dipakai orang lain. Coba yang lain.',
+            ]);
+        }
 
         // Store QR code as an SVG data URI.
         $shortlink->regenerateQr();
@@ -78,22 +86,7 @@ class ShortlinkController extends Controller
      */
     public function checkAvailability(Request $request)
     {
-        $code = $request->string('code')->toString();
-
-        if (strlen($code) < 3 || ! preg_match('/^[A-Za-z0-9_-]+$/', $code)) {
-            return response()->json(['available' => false, 'reason' => 'invalid']);
-        }
-
-        if (in_array(strtolower($code), array_map('strtolower', ShortcodeGenerator::reserved()), true)) {
-            return response()->json(['available' => false, 'reason' => 'reserved']);
-        }
-
-        $available = ! $this->codes->exists($code);
-
-        return response()->json([
-            'available' => $available,
-            'suggestions' => $available ? [] : $this->codes->suggestions($code),
-        ]);
+        return response()->json($this->codes->availability($request->string('code')->toString()));
     }
 
     public function edit(Request $request, Shortlink $shortlink)

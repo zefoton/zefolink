@@ -1,21 +1,9 @@
 <x-layouts.dashboard title="Buat Shortlink">
     <div class="mx-auto max-w-2xl">
         <div class="organic-card"
-             x-data="{
-                custom: '',
-                status: 'idle',
-                suggestions: [],
-                async check() {
-                    if (this.custom.length < 3) { this.status = this.custom.length ? 'invalid' : 'idle'; return; }
-                    this.status = 'checking';
-                    try {
-                        const { data } = await axios.get('{{ route('shortlinks.check') }}', { params: { code: this.custom } });
-                        this.status = data.available ? 'available' : (data.reason === 'reserved' ? 'reserved' : (data.reason === 'invalid' ? 'invalid' : 'taken'));
-                        this.suggestions = data.suggestions || [];
-                    } catch (e) { this.status = 'idle'; }
-                }
-             }">
-            <form method="POST" action="{{ route('shortlinks.store') }}" class="space-y-5">
+             x-data="codeChecker(@js(route('shortlinks.check')), false, @js(old('short_code')))">
+            <form method="POST" action="{{ route('shortlinks.store') }}" class="space-y-5"
+                  @submit="if (! canSubmit()) $event.preventDefault()">
                 @csrf
 
                 <div>
@@ -28,19 +16,18 @@
                     <label class="label">Custom Code <span class="text-xs font-normal text-gray-400">(opsional)</span></label>
                     <div class="flex items-stretch">
                         <span class="inline-flex items-center rounded-l-lg border border-r-0 border-gray-600 bg-gray-700 px-3 font-mono text-sm text-gray-300">{{ \App\Support\SiteSettings::baseHost() }}/</span>
-                        <input type="text" name="short_code" x-model="custom" @input.debounce.400ms="check()" value="{{ old('short_code') }}"
+                        <input type="text" name="short_code" x-model="code" @input.debounce.400ms="check()"
                                placeholder="datajanuari" class="input rounded-l-none font-mono">
                     </div>
                     <div class="mt-1 text-xs">
                         <span x-show="status === 'idle'" class="text-gray-400">Kosongkan untuk kode acak. Min 3 karakter, huruf/angka/-/_.</span>
                         <span x-show="status === 'checking'" x-cloak class="text-gray-400">Mengecek…</span>
-                        <span x-show="status === 'available'" x-cloak class="text-green-400 font-medium"><x-icon name="check" class="h-4 w-4 inline" /> Tersedia!</span>
-                        <span x-show="status === 'reserved'" x-cloak class="text-amber-400">Kode ini dipesan sistem.</span>
-                        <span x-show="status === 'invalid'" x-cloak class="text-amber-400">Format tidak valid.</span>
-                        <div x-show="status === 'taken'" x-cloak class="text-red-400">
-                            Sudah dipakai. Saran:
+                        <span x-show="status === 'available'" x-cloak class="font-medium text-green-400"><x-icon name="check" class="h-4 w-4 inline" /> Tersedia!</span>
+                        <span x-show="status === 'unavailable'" x-cloak class="text-red-400" x-text="message"></span>
+                        <div x-show="suggestions.length" x-cloak class="mt-1 text-gray-400">
+                            Saran:
                             <template x-for="s in suggestions" :key="s">
-                                <button type="button" @click="custom = s; check()" class="ml-1 rounded bg-gray-700 px-1.5 font-mono text-morph-400 hover:bg-gray-600 transition-colors" x-text="s"></button>
+                                <button type="button" @click="code = s; check()" class="ml-1 rounded bg-gray-700 px-1.5 font-mono text-morph-400 transition-colors hover:bg-gray-600" x-text="s"></button>
                             </template>
                         </div>
                     </div>

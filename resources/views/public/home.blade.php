@@ -26,7 +26,8 @@
         {{-- Inline shortener --}}
         <div class="mx-auto mt-8 max-w-2xl text-left animate-fade-up" style="animation-delay: 0.6s;">
             <form method="POST" action="{{ route('shorten.store') }}"
-                  x-data="{ open: {{ $errors->has('short_code') ? 'true' : 'false' }} }"
+                  x-data="codeChecker(@js(route('shorten.check')), {{ $errors->has('short_code') ? 'true' : 'false' }}, @js(old('short_code')))"
+                  @submit="if (! canSubmit()) $event.preventDefault()"
                   class="organic-card ring-2 ring-morph-500 shadow-morph-lg">
                 @csrf
                 <div class="flex flex-col gap-3 sm:flex-row">
@@ -48,10 +49,25 @@
                         <span x-show="!open">+ Custom code (opsional)</span>
                         <span x-show="open" x-cloak>− Sembunyikan custom code</span>
                     </button>
-                    <div x-show="open" x-cloak class="mt-2 flex items-stretch">
-                        <span class="inline-flex items-center rounded-l-xl border border-r-0 border-gray-600 bg-gray-700 px-3 font-mono text-sm text-gray-300">{{ \App\Support\SiteSettings::baseHost() }}/</span>
-                        <input type="text" name="short_code" value="{{ old('short_code') }}"
-                               placeholder="datajanuari" class="input rounded-l-none font-mono bg-gray-900/60 dark:bg-gray-900/80 text-gray-100 placeholder-gray-400">
+                    <div x-show="open" x-cloak class="mt-2">
+                        <div class="flex items-stretch">
+                            <span class="inline-flex items-center rounded-l-xl border border-r-0 border-gray-600 bg-gray-700 px-3 font-mono text-sm text-gray-300">{{ \App\Support\SiteSettings::baseHost() }}/</span>
+                            <input type="text" name="short_code" x-model="code" @input.debounce.400ms="check()"
+                                   placeholder="datajanuari" class="input rounded-l-none font-mono bg-gray-900/60 dark:bg-gray-900/80 text-gray-100 placeholder-gray-400">
+                        </div>
+                        <p class="mt-1 text-xs" x-show="status" x-cloak>
+                            <span x-show="status === 'checking'" class="text-gray-400">Mengecek ketersediaan…</span>
+                            <span x-show="status === 'available'" class="font-medium text-green-400">Tersedia — kode ini bisa dipakai.</span>
+                            <span x-show="status === 'unavailable'" class="text-red-400" x-text="message"></span>
+                        </p>
+                        <p class="mt-1 text-xs text-gray-400" x-show="suggestions.length" x-cloak>
+                            Coba:
+                            <template x-for="s in suggestions" :key="s">
+                                <button type="button" @click="code = s; check()"
+                                        class="ml-1 rounded bg-gray-700 px-1.5 font-mono text-morph-300 transition-colors hover:bg-gray-600"
+                                        x-text="s"></button>
+                            </template>
+                        </p>
                     </div>
                     <x-input-error :messages="$errors->get('short_code')" class="mt-1" />
                 </div>

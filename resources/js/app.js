@@ -7,6 +7,55 @@ window.Alpine = Alpine;
 window.Chart = Chart;
 window.Sortable = Sortable;
 
+// =========================================================
+// Custom short code availability — shared by the public homepage form and the
+// dashboard create form so both reject reserved/taken codes before submit.
+// =========================================================
+Alpine.data('codeChecker', (endpoint, open = false, initial = '') => ({
+    open,
+    code: initial || '',
+    status: 'idle',
+    message: '',
+    suggestions: [],
+
+    init() {
+        if (this.code) {
+            this.check();
+        }
+    },
+
+    async check() {
+        const code = this.code.trim();
+
+        if (! code) {
+            this.reset();
+            return;
+        }
+
+        this.status = 'checking';
+
+        try {
+            const { data } = await axios.get(endpoint, { params: { code } });
+            this.status = data.available ? 'available' : 'unavailable';
+            this.message = data.message || '';
+            this.suggestions = data.suggestions || [];
+        } catch (e) {
+            // Network hiccup — let the server decide on submit.
+            this.reset();
+        }
+    },
+
+    reset() {
+        this.status = 'idle';
+        this.message = '';
+        this.suggestions = [];
+    },
+
+    canSubmit() {
+        return this.status !== 'unavailable';
+    },
+}));
+
 Alpine.start();
 
 window.beznChartColors = ['#6366f1', '#ec4899', '#95a35a', '#f59e0b', '#3b82f6', '#a78bfa', '#5e7059', '#ef4444', '#eab308', '#64748b'];

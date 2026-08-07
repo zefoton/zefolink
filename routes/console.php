@@ -5,11 +5,24 @@ use App\Models\User;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schedule;
 use Symfony\Component\Console\Command\Command;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+/*
+|--------------------------------------------------------------------------
+| Perawatan terjadwal (dijalankan service `scheduler` di docker-compose)
+|--------------------------------------------------------------------------
+*/
+// Link anonim yang lewat masa berlaku + 30 hari dibuang berikut baris klik-nya.
+Schedule::command('beznlink:prune-expired')->dailyAt('03:10')->withoutOverlapping();
+
+// Token reset & batch job basi tidak menumpuk di database.
+Schedule::command('auth:clear-resets')->dailyAt('03:20');
+Schedule::command('queue:prune-batches --hours=48')->dailyAt('03:30');
 
 /*
 |--------------------------------------------------------------------------

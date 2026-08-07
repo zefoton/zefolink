@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Rules\ShortCodeRule;
 use App\Services\ShortcodeGenerator;
 use App\Support\SiteSettings;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -235,19 +236,25 @@ class AdminController extends Controller
     public function storeShortlink(Request $request)
     {
         $data = $this->validateShortlink($request, null);
-        $data['short_code'] ??= app(ShortcodeGenerator::class)->generate();
-        $data['short_code'] = strtolower($data['short_code']);
+        $data['short_code'] = strtolower(trim($data['short_code'] ?? ''))
+            ?: app(ShortcodeGenerator::class)->generate();
 
-        $shortlink = Shortlink::create([
-            'user_id' => $data['user_id'] ?? null,
-            'original_url' => $data['original_url'],
-            'short_code' => $data['short_code'],
-            'custom_name' => $data['custom_name'] ?? null,
-            'description' => $data['description'] ?? null,
-            'expires_at' => $data['expires_at'] ?? null,
-            'is_active' => $request->boolean('is_active', true),
-            'password' => ! empty($data['password']) ? Hash::make($data['password']) : null,
-        ]);
+        try {
+            $shortlink = Shortlink::create([
+                'user_id' => $data['user_id'] ?? null,
+                'original_url' => $data['original_url'],
+                'short_code' => $data['short_code'],
+                'custom_name' => $data['custom_name'] ?? null,
+                'description' => $data['description'] ?? null,
+                'expires_at' => $data['expires_at'] ?? null,
+                'is_active' => $request->boolean('is_active', true),
+                'password' => ! empty($data['password']) ? Hash::make($data['password']) : null,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages([
+                'short_code' => 'Custom code tersebut baru saja dipakai. Coba yang lain.',
+            ]);
+        }
 
         $shortlink->regenerateQr();
 
@@ -280,7 +287,13 @@ class AdminController extends Controller
             $update['password'] = Hash::make($data['password']);
         }
 
-        $shortlink->update($update);
+        try {
+            $shortlink->update($update);
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages([
+                'short_code' => 'Custom code tersebut baru saja dipakai. Coba yang lain.',
+            ]);
+        }
 
         // The code or domain may have changed — refresh the QR code.
         $shortlink->regenerateQr();
