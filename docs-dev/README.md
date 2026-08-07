@@ -168,13 +168,14 @@ Detail penting:
 
 ```bash
 ADMIN_NAME="Nama Admin"
-ADMIN_EMAIL=admin@beznproject.com
+ADMIN_EMAIL=nafiurohman25@gmail.com
 ADMIN_PASSWORD="password-kuat-..."
 ```
 
 - Idempotent: `updateOrCreate` berdasar email; role dipaksa `admin`, password
   di-hash ulang.
-- Membuat/update biolink admin (username di-derivasi dari email).
+- Membuat/update biolink admin; **username biolink yang sudah ada
+  dipertahankan** (tidak ditimpa setiap boot — hanya dibuat bila belum ada).
 - Bila `ADMIN_PASSWORD` kosong → seeder **di-skip** (aman untuk staging awal).
 - Dipanggil otomatis oleh `start.sh` dan `docker/php/entrypoint.sh` setelah
   migrasi + SettingSeeder.
@@ -202,7 +203,7 @@ php artisan beznlink:make-admin user@example.com
 
 # Atau buat akun admin baru (password wajib, diminta interaktif bila
 # tidak lewat --password):
-php artisan beznlink:make-admin admin@beznproject.com --name="Admin" --password="rahasia-kuat"
+php artisan beznlink:make-admin nafiurohman25@gmail.com --name="Admin" --password="rahasia-kuat"
 ```
 
 Command ini (di `routes/console.php`) menangani dua kasus: mempromosikan user
@@ -274,6 +275,30 @@ app/worker/scheduler, `pg_restore --clean --if-exists`, lalu start lagi).
 
 Catatan: IP dianonimkan sebelum disimpan (`ClickTracker::anonymizeIp()`);
 GeoIP hanya memetakan localhost/private → "ID / Localhost" (privacy-first).
+
+### Primary Keys UUID (ordered, UUIDv7-style)
+
+Semua tabel aplikasi (`users`, `shortlinks`, `biolinks`, `biolink_items`,
+`clicks`, `domains`, `reports`, `settings`) memakai **ordered UUID** sebagai
+primary key — kolom `id` dan semua kolom FK bertipe `uuid`. Tabel framework
+(`jobs`, `failed_jobs`, `job_batches`, `sessions`, `cache`, `migrations`)
+tetap bertipe default Laravel.
+
+- Sumber: trait `app/Models/Concerns/UsesOrderedUuids.php` =
+  `HasUuids` + `Str::orderedUuid()` (kronologis, jadi `orderBy('id')` tetap
+  urut waktu). **Jangan cast id ke `int` di model/code.**
+- Basis kode lama masih pakai bigint? Migrasi in-place:
+  ```bash
+  php artisan beznlink:convert-ids-to-uuid            # jalan
+  php artisan beznlink:convert-ids-to-uuid --dry-run  # cek dulu tanpa menulis
+  ```
+  Command ini idempotent & transaksional: drop FK → backfill `id_new` →
+  rewrite kolom anak → rewrite polymorphic `clicks.link_id` satu pass → swap
+  PK → restore FK/nullability/indexes. Klik yang menunjuk link yang sudah
+  dihapus ikut dibuang dan dihitung. Migrasi dengan `migrate:fresh` langsung
+  menghasilkan UUID tanpa perlu command ini.
+- DB baru yang dibuat dari migration sekarang otomatis UUID; command di atas
+  hanya untuk mengkonversi basis data legacy.
 
 ## Deploy dengan start.sh
 

@@ -64,11 +64,11 @@ PORT=80 ./start.sh                   # langsung publik di port 80 (tanpa reverse
 ### Akun
 
 **Admin** (akses penuh panel `/admin`):
-- Email: `nafiurohman@beznproject.com` · Password: `Napik.565`
+- Email: `nafiurohman25@gmail.com` · Password: `Napik.565`
 
 **Demo (user biasa):**
 - Email: `demo@bezn.me` · Password: `password`
-- Biolink: `/@demo`, contoh shortlink: `/docs`, `/datajanuari`, `/tw`
+- Biolink: `/@demo`, contoh shortlink: `/docs1`, `/datajanuari`, `/tw`
 
 ## Fitur Admin
 
