@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Biolink;
 use App\Models\BiolinkItem;
+use App\Services\AnalyticsExportService;
 use App\Services\AnalyticsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -12,9 +13,7 @@ use Illuminate\Validation\Rule;
 
 class BiolinkController extends Controller
 {
-    public function __construct(protected AnalyticsService $analytics)
-    {
-    }
+    public function __construct(protected AnalyticsService $analytics) {}
 
     /**
      * Biolink settings editor. Creates the biolink on first save.
@@ -35,32 +34,32 @@ class BiolinkController extends Controller
             'display_name' => ['nullable', 'string', 'max:255'],
             'bio' => ['nullable', 'string', 'max:500'],
             'background_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            'background_gradient' => ['nullable', 'string', 'max:255'],
+            // Only CSS gradient functions built from hex colors are allowed.
+            // This value is injected into an inline style attribute on the public
+            // page, so anything else (url(), javascript:, ";" etc.) is rejected.
+            'background_gradient' => ['nullable', 'string', 'max:255', 'regex:/^(linear|radial|conic)-gradient\([a-fg0-9#%.,\s()\-]+\)$/'],
             'button_style' => ['required', Rule::in(['solid', 'outline', 'gradient', 'rounded'])],
             'theme_mode' => ['required', Rule::in(['light', 'dark'])],
-            'profile_image' => ['nullable', 'max:1024'],
+            'font_family' => ['nullable', Rule::in(['sans', 'serif', 'mono', 'poppins', 'jakarta'])],
+            'profile_image' => ['nullable', 'max:3072'],
         ];
-
-        // Username can only be set on creation.
-        if (! $biolink) {
-            $rules['username'] = [
-                'required', 'string', 'min:3', 'max:100',
-                'regex:/^[A-Za-z0-9_.]+$/',
-                Rule::unique('biolinks', 'username'),
-            ];
-        }
 
         $data = $request->validate($rules);
 
+        // Defense in depth: strip any character outside the safe CSS whitelist.
+        if (! empty($data['background_gradient'])) {
+            $data['background_gradient'] = preg_replace('/[^a-fg0-9#%.,\s()\-]/i', '', $data['background_gradient']);
+        }
+
         if (! $biolink) {
             $biolink = $user->biolink()->create([
-                'username' => strtolower($data['username']),
                 'display_name' => $data['display_name'] ?? $user->name,
                 'bio' => $data['bio'] ?? null,
                 'background_color' => $data['background_color'] ?? '#ffffff',
                 'background_gradient' => $data['background_gradient'] ?? null,
                 'button_style' => $data['button_style'],
                 'theme_mode' => $data['theme_mode'],
+                'font_family' => $data['font_family'] ?? 'sans',
                 'profile_image' => $this->storeProfileImage($request),
             ]);
         } else {
@@ -71,6 +70,7 @@ class BiolinkController extends Controller
                 'background_gradient' => $data['background_gradient'] ?? null,
                 'button_style' => $data['button_style'],
                 'theme_mode' => $data['theme_mode'],
+                'font_family' => $data['font_family'] ?? 'sans',
             ];
 
             if ($request->hasFile('profile_image')) {
@@ -95,9 +95,9 @@ class BiolinkController extends Controller
 
         $file = $request->file('profile_image');
 
-        // Verify file size (1MB = 1024KB)
-        if ($file->getSize() > 1024 * 1024) {
-            abort(422, 'File terlalu besar. Maksimal 1MB.');
+        // Verify file size (3MB = 3072KB)
+        if ($file->getSize() > 3 * 1024 * 1024) {
+            abort(422, 'File terlalu besar. Maksimal 3MB.');
         }
 
         // Verify file extension
@@ -116,9 +116,9 @@ class BiolinkController extends Controller
         }
 
         // Store manually to avoid fileinfo dependency in Flysystem
-        $filename = Str::random(40) . '.png';
-        $relativePath = 'biolink/avatars/' . $filename;
-        $absolutePath = storage_path('app/public/' . $relativePath);
+        $filename = Str::random(40).'.png';
+        $relativePath = 'biolink/avatars/'.$filename;
+        $absolutePath = storage_path('app/public/'.$relativePath);
 
         // Ensure directory exists
         $dir = dirname($absolutePath);
@@ -138,7 +138,7 @@ class BiolinkController extends Controller
     private function deleteProfileImage(Biolink $biolink): void
     {
         if ($biolink->profile_image) {
-            $path = storage_path('app/public/' . $biolink->profile_image);
+            $path = storage_path('app/public/'.$biolink->profile_image);
             if (file_exists($path)) {
                 @unlink($path);
             }
@@ -167,18 +167,9 @@ class BiolinkController extends Controller
         $biolink = $request->user()->biolink;
         abort_if(! $biolink, 403);
 
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'url' => ['required', 'url:http,https', 'max:2048'],
-            'icon' => ['nullable', 'string', 'max:50'],
-            'icon_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-        ]);
+        $data = $this->validateItem($request);
 
-        $biolink->items()->create([
-            'title' => $data['title'],
-            'url' => $data['url'],
-            'icon' => $data['icon'] ?? null,
-            'icon_color' => $data['icon_color'] ?? '#6366f1',
+        $biolink->items()->create($data + [
             'order' => (int) $biolink->items()->max('order') + 1,
         ]);
 
@@ -189,16 +180,91 @@ class BiolinkController extends Controller
     {
         $this->authorizeItem($request, $item);
 
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'url' => ['required', 'url:http,https', 'max:2048'],
-            'icon' => ['nullable', 'string', 'max:50'],
-            'icon_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-        ]);
+        $data = $this->validateItem($request);
 
         $item->update($data);
 
         return back()->with('status', 'Link diperbarui.');
+    }
+
+    /**
+     * Validate the common fields plus the type-specific content payload.
+     */
+    protected function validateItem(Request $request): array
+    {
+        $type = $request->input('type', 'link');
+
+        if (! in_array($type, BiolinkItem::TYPES, true)) {
+            $type = 'link';
+        }
+
+        $rules = [
+            'title' => ['required', 'string', 'max:255'],
+            'type' => ['required', Rule::in(BiolinkItem::TYPES)],
+            'icon' => ['nullable', Rule::in(config('icons.all'))],
+            'icon_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+        ];
+
+        $request->merge(['type' => $type]);
+
+        if (in_array($type, ['link', 'social', 'video', 'product', 'donate'], true)) {
+            $rules['url'] = ['required', 'url:http,https', 'max:2048'];
+        } else {
+            $rules['url'] = ['nullable', 'url:http,https', 'max:2048'];
+        }
+
+        $platforms = config('icons.brands');
+
+        switch ($type) {
+            case 'social':
+                $rules['platform'] = ['required', Rule::in($platforms)];
+                break;
+            case 'gallery':
+                $rules['images'] = ['nullable', 'array', 'max:12'];
+                $rules['images.*'] = ['required', 'url:http,https', 'max:2048'];
+                break;
+            case 'contact':
+                $rules['contact_email'] = ['nullable', 'email', 'max:255'];
+                $rules['contact_phone'] = ['nullable', 'string', 'max:30'];
+                $rules['contact_whatsapp'] = ['nullable', 'string', 'max:30'];
+                $rules['contact_address'] = ['nullable', 'string', 'max:500'];
+                break;
+            case 'product':
+                $rules['product_image'] = ['nullable', 'url:http,https', 'max:2048'];
+                $rules['product_price'] = ['nullable', 'numeric', 'min:0', 'max:9999999999'];
+                $rules['product_currency'] = ['nullable', 'string', 'size:3'];
+                break;
+        }
+
+        $data = $request->validate($rules);
+
+        $data['type'] = $type;
+        $data['url'] = $data['url'] ?? null;
+        $data['content'] = $this->buildContent($type, $data);
+
+        unset($data['platform'], $data['images'], $data['contact_email'], $data['contact_phone'], $data['contact_whatsapp'], $data['contact_address'], $data['product_image'], $data['product_price'], $data['product_currency']);
+
+        return $data;
+    }
+
+    protected function buildContent(string $type, array $data): ?array
+    {
+        return match ($type) {
+            'social' => ['platform' => $data['platform'] ?? 'instagram'],
+            'gallery' => ['images' => $data['images'] ?? []],
+            'contact' => [
+                'email' => $data['contact_email'] ?? null,
+                'phone' => $data['contact_phone'] ?? null,
+                'whatsapp' => $data['contact_whatsapp'] ?? null,
+                'address' => $data['contact_address'] ?? null,
+            ],
+            'product' => [
+                'image' => $data['product_image'] ?? null,
+                'price' => $data['product_price'] ?? null,
+                'currency' => $data['product_currency'] ?? 'IDR',
+            ],
+            default => null,
+        };
     }
 
     public function toggleItem(Request $request, BiolinkItem $item)
@@ -227,7 +293,8 @@ class BiolinkController extends Controller
 
         $data = $request->validate([
             'order' => ['required', 'array'],
-            'order.*' => ['integer'],
+            // SortableJS posts item IDs (ordered UUIDs), not integers.
+            'order.*' => ['string', 'distinct'],
         ]);
 
         foreach ($data['order'] as $position => $id) {
@@ -271,6 +338,28 @@ class BiolinkController extends Controller
         $topItems = $biolink->items()->orderByDesc('click_count')->limit(10)->get();
 
         return view('dashboard.biolink.analytics', compact('biolink', 'data', 'topItems'));
+    }
+
+    /**
+     * Export biolink analytics as CSV or PDF.
+     */
+    public function export(Request $request, AnalyticsExportService $exporter)
+    {
+        $biolink = $request->user()->biolink;
+        abort_if(! $biolink, 403);
+
+        $itemIds = $biolink->items()->pluck('id')->all();
+
+        $sections = $exporter->sections($itemIds, 'biolink');
+        array_unshift($sections, [
+            'name' => 'Profil',
+            'headers' => ['Metrik', 'Nilai'],
+            'rows' => [
+                ['Profile views', $biolink->view_count],
+            ],
+        ]);
+
+        return $exporter->respond($request, 'analytics-biolink-'.$biolink->username, $sections, 'Analytics Biolink @'.$biolink->username);
     }
 
     protected function authorizeItem(Request $request, BiolinkItem $item): void

@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreShortlinkRequest;
 use App\Http\Requests\UpdateShortlinkRequest;
+use App\Models\Domain;
 use App\Models\Shortlink;
+use App\Services\AnalyticsExportService;
 use App\Services\AnalyticsService;
 use App\Services\ShortcodeGenerator;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -17,12 +19,11 @@ class ShortlinkController extends Controller
     public function __construct(
         protected ShortcodeGenerator $codes,
         protected AnalyticsService $analytics,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request)
     {
-        $query = $request->user()->shortlinks();
+        $query = $request->user()->shortlinks()->with('domain');
 
         if ($search = $request->string('search')->toString()) {
             $query->where(function ($q) use ($search) {
@@ -128,28 +129,45 @@ class ShortlinkController extends Controller
     }
 
     /**
-     * Verified custom domains available to the current user (empty for plans
-     * that cannot use custom domains).
+     * Verified domains the current user may choose from when building a link:
+     * every verified system domain (configured by the admin) plus, for users
+     * whose plan allows it, their own verified custom domains.
      */
     protected function verifiedDomains(Request $request)
     {
-        return $request->user()->canUseCustomDomains()
-            ? $request->user()->domains()->where('is_verified', true)->get()
-            : collect();
+        return Domain::query()
+            ->where('is_verified', true)
+            ->where(function ($query) use ($request) {
+                $query->whereNull('user_id'); // system domains — available to everyone
+                if ($request->user()->canUseCustomDomains()) {
+                    $query->orWhere('user_id', $request->user()->id);
+                }
+            })
+            ->orderByDesc('is_primary')
+            ->orderBy('host')
+            ->get();
     }
 
     /**
-     * Validate that a chosen domain belongs to the user and is verified.
+     * Validate that a chosen domain is verified and either a system domain or
+     * one owned by the current user.
      */
-    protected function resolveDomainId(Request $request, $domainId): ?int
+    protected function resolveDomainId(Request $request, $domainId): ?string
     {
-        if (! $domainId || ! $request->user()->canUseCustomDomains()) {
+        if (! $domainId || ! $request->user()) {
             return null;
         }
 
-        $domain = $request->user()->domains()
+        $domain = Domain::query()
+            ->where('id', $domainId)
             ->where('is_verified', true)
-            ->find($domainId);
+            ->where(function ($query) use ($request) {
+                $query->whereNull('user_id');
+                if ($request->user()->canUseCustomDomains()) {
+                    $query->orWhere('user_id', $request->user()->id);
+                }
+            })
+            ->first();
 
         return $domain?->id;
     }
@@ -178,5 +196,17 @@ class ShortlinkController extends Controller
         ];
 
         return view('dashboard.shortlinks.analytics', compact('shortlink', 'data'));
+    }
+
+    /**
+     * Export a single shortlink's analytics as CSV or PDF.
+     */
+    public function export(Request $request, Shortlink $shortlink, AnalyticsExportService $exporter)
+    {
+        $this->authorize('view', $shortlink);
+
+        $sections = $exporter->sections([$shortlink->id], 'shortlink');
+
+        return $exporter->respond($request, 'analytics-'.$shortlink->short_code, $sections, 'Analytics Shortlink /'.$shortlink->short_code);
     }
 }

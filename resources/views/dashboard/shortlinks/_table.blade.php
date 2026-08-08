@@ -56,9 +56,14 @@
                         <div class="flex items-center justify-end gap-1">
                             <a href="{{ route('shortlinks.analytics', $link) }}" class="rounded-lg p-1.5 text-gray-500 hover:bg-gray-700 hover:text-morph-400 transition-colors" title="Analytics"><x-icon name="chart" class="h-4 w-4" /></a>
                             <a href="{{ route('shortlinks.edit', $link) }}" class="rounded-lg p-1.5 text-gray-500 hover:bg-gray-700 hover:text-morph-400 transition-colors" title="Edit"><x-icon name="edit" class="h-4 w-4" /></a>
-                            <form method="POST" action="{{ route('shortlinks.destroy', $link) }}" onsubmit="return confirm('Hapus shortlink ini?')">
+                            <form method="POST" action="{{ route('shortlinks.destroy', $link) }}" class="inline">
                                 @csrf @method('DELETE')
-                                <button class="rounded-lg p-1.5 text-gray-500 hover:bg-red-900/20 hover:text-red-400 transition-colors" title="Hapus"><x-icon name="trash" class="h-4 w-4" /></button>
+                                <button type="button"
+                                        class="rounded-lg p-1.5 text-gray-500 hover:bg-red-900/20 hover:text-red-400 transition-colors"
+                                        title="Hapus"
+                                        @click="confirmDialog({ title: 'Hapus shortlink?', message: 'Shortlink /{{ $link->short_code }} akan dihapus permanen beserta statistik kliknya.', danger: true, callback: () => $el.closest('form').submit() })">
+                                    <x-icon name="trash" class="h-4 w-4" />
+                                </button>
                             </form>
                         </div>
                     </td>

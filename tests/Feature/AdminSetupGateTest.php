@@ -32,7 +32,7 @@ class AdminSetupGateTest extends TestCase
         $user = User::factory()->create(['password' => bcrypt('rahasia-kuat')]);
 
         $this->post('/login', [
-            'email' => $user->email,
+            'login' => $user->email,
             'password' => 'rahasia-kuat',
         ])->assertStatus(503);
 
@@ -82,10 +82,9 @@ class AdminSetupGateTest extends TestCase
     {
         $this->withoutAdminCredentials();
 
-        $user = User::factory()->create();
+        $user = User::factory()->create(['username' => 'nadia']);
         Biolink::create([
             'user_id' => $user->id,
-            'username' => 'nadia',
             'display_name' => 'Nadia',
         ]);
 

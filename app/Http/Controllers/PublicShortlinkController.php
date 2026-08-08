@@ -16,8 +16,7 @@ class PublicShortlinkController extends Controller
 {
     public function __construct(
         protected ShortcodeGenerator $codes,
-    ) {
-    }
+    ) {}
 
     /**
      * Create a shortlink from the public homepage.
@@ -32,7 +31,7 @@ class PublicShortlinkController extends Controller
         // Light anti-abuse: limit anonymous creation per IP.
         if (! $request->user()) {
             $key = 'anon-shorten:'.$request->ip();
-            if (RateLimiter::tooManyAttempts($key, 15)) {
+            if (RateLimiter::tooManyAttempts($key, 60)) {
                 return back()->withErrors([
                     'original_url' => 'Terlalu banyak percobaan. Coba lagi nanti atau daftar akun gratis.',
                 ])->withInput();

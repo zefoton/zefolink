@@ -39,9 +39,10 @@
                                     <a href="{{ route('admin.shortlinks.edit', $l) }}" class="rounded-lg p-1.5 text-gray-400 hover:bg-morph-900/30 hover:text-morph-300 transition-colors" title="Edit">
                                         <x-icon name="edit" class="h-4 w-4" />
                                     </a>
-                                    <form method="POST" action="{{ route('admin.shortlinks.destroy', $l) }}" onsubmit="return confirm('Hapus shortlink ini?')">
+                                    <form method="POST" action="{{ route('admin.shortlinks.destroy', $l) }}" class="inline">
                                         @csrf @method('DELETE')
-                                        <button class="rounded-lg p-1.5 text-gray-500 hover:bg-red-900/20 hover:text-red-400 transition-colors" title="Hapus"><x-icon name="trash" class="h-4 w-4" /></button>
+                                        <button type="button" class="rounded-lg p-1.5 text-gray-500 hover:bg-red-900/20 hover:text-red-400 transition-colors" title="Hapus"
+                                                @click="confirmDialog({ title: 'Hapus shortlink?', message: 'Shortlink /{{ $l->short_code }} milik {{ $l->user?->email ?? 'anonim' }} akan dihapus permanen.', danger: true, callback: () => $el.closest('form').submit() })"><x-icon name="trash" class="h-4 w-4" /></button>
                                     </form>
                                 </div>
                             </td>

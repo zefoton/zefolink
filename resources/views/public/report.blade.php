@@ -7,6 +7,10 @@
         Menemukan tautan yang melanggar <a href="{{ route('terms') }}" class="text-brand-600 hover:underline">Ketentuan Layanan</a>?
         Laporkan di sini. Laporan dikirim ke tim kami di <a href="mailto:support@beznproject.com" class="text-brand-600 hover:underline">support@beznproject.com</a>.
     </p>
+    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+        Mengalami masalah teknis / error? Gunakan halaman
+        <a href="{{ route('report.bug') }}" class="text-brand-600 hover:underline">Laporkan Bug/Error</a>.
+    </p>
 
     @if (session('status'))
         <div class="mt-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-900/30 dark:text-green-200">

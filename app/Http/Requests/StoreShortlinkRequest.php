@@ -21,7 +21,7 @@ class StoreShortlinkRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:1000'],
             'expires_at' => ['nullable', 'date', 'after:now'],
             'password' => ['nullable', 'string', 'min:3', 'max:100'],
-            'domain_id' => ['nullable', 'integer'],
+            'domain_id' => ['nullable', 'uuid'],
         ];
     }
 }

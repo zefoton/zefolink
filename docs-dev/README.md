@@ -16,12 +16,14 @@ selalu diperbarui bersama kode. Untuk panduan ringkas agen AI, lihat `AGENTS.md`
 9. [Push Notification](#push-notification)
 10. [Base URL & Custom Domain](#base-url--custom-domain)
 11. [Database & Backup](#database--backup)
-12. [Deploy dengan start.sh](#deploy-dengan-startsh)
-13. [Deploy dengan Docker (produksi)](#deploy-dengan-docker-produksi)
-14. [Mode Publik: PORT=80, Cloudflare, reverse proxy](#mode-publik-port80-cloudflare-reverse-proxy)
-15. [Pindah Server (migrasi dengan Docker)](#pindah-server-migrasi-dengan-docker)
-16. [Testing](#testing)
-17. [Troubleshooting](#troubleshooting)
+12. [Panel Admin (Analitik Situs, Backup Manager, Dokumentasi Developer)](#panel-admin-analitik-situs-backup-manager-dokumentasi-developer)
+13. [Deploy dengan start.sh](#deploy-dengan-startsh)
+14. [Deploy dengan Docker (produksi)](#deploy-dengan-docker-produksi)
+15. [Mode Publik: PORT=80, Cloudflare, reverse proxy](#mode-publik-port80-cloudflare-reverse-proxy)
+16. [Self-Hosting (untuk developer / pembeli source code)](#self-hosting-untuk-developer--pembeli-source-code)
+17. [Pindah Server (migrasi dengan Docker)](#pindah-server-migrasi-dengan-docker)
+18. [Testing](#testing)
+19. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -58,7 +60,7 @@ GET /{code}
 | Path | Isi |
 |---|---|
 | `app/Services/` | `ShortcodeGenerator`, `ClickTracker`, `AnalyticsService`, `QRCodeGenerator`, `GeoipService`, `TurnstileService` |
-| `app/Support/` | `SiteSettings` — pengaturan admin (base URL, nama app, tagline, TTL anonim), di-cache |
+| `app/Support/` | `SiteSettings` — pengaturan admin (base URL, nama app, tagline), di-cache. TTL anonim dikunci (hardcoded 90 hari). |
 | `app/Http/Controllers/` | Controller web: `RedirectController`, `ShortlinkController`, `BiolinkController`, `Admin/…`, `ReportController`, dll. |
 | `app/Models/` | `User`, `Shortlink`, `Biolink`, `BiolinkItem`, `Click`, `Domain`, `Report`, `Setting` |
 | `routes/web.php` | Route aplikasi (semua route kecuali auth) |
@@ -109,10 +111,11 @@ Daftar lengkap ada di `.env.example`. Variabel penting:
 | `TURNSTILE_VERIFY_URL` | (default) | Endpoint siteverify (default Cloudflare canonical) |
 | `ADMIN_NAME` | `Admin` | Nama akun admin awal (AdminSeeder) |
 | `ADMIN_EMAIL` | `admin@…` | Email akun admin awal |
+| `ADMIN_USERNAME` | (opsional) | Username eksplisit admin — **terpisah dari email**, tidak pernah diturunkan dari email. Kosong = admin tanpa username/biolink |
 | `ADMIN_PASSWORD` | (rahasia) | Password admin awal; **kosong = seeder di-skip + login/register 503** |
 | `MAIL_MAILER` | `log` / `smtp` | Pengiriman email; `log` untuk dev |
 | `SHORTLINK_AUTO_VERIFY_DOMAINS` | `true` | Auto-verifikasi custom domain tanpa DNS TXT |
-| `SHORTLINK_ANONYMOUS_TTL` | `7` | TTL (hari) tautan anonim |
+| *(hardcoded)* | `90` | TTL tautan anonim (hari) — dikunci di `config/shortlink.php`, tidak bisa diubah runtime |
 | `BACKUP_AT` | `02:00` | Jadwal autobackup harian (jam container) |
 | `BACKUP_KEEP` | `14` | Jumlah dump terakhir yang dipertahankan |
 | `PORT` | `9090` | Port host nginx (Docker) |
@@ -169,13 +172,17 @@ Detail penting:
 ```bash
 ADMIN_NAME="Nama Admin"
 ADMIN_EMAIL=admin@beznproject.com
+ADMIN_USERNAME=admin       # opsional: username eksplisit, terpisah dari email
 ADMIN_PASSWORD="password-kuat-..."
 ```
 
-- Idempotent: `updateOrCreate` berdasar email; role dipaksa `admin`, password
+- Idempotent: dibuat/update berdasar email; role dipaksa `admin`, password
   di-hash ulang.
-- Membuat/update biolink admin; **username biolink yang sudah ada
-  dipertahankan** (tidak ditimpa setiap boot — hanya dibuat bila belum ada).
+- **Username tidak pernah diturunkan dari email** — username & email adalah dua
+  entitas berbeda. Username hanya dipakai bila `ADMIN_USERNAME` diisi; bila
+  kosong, admin dibuat tanpa username/biolink.
+- Membuat/update biolink admin **hanya bila `ADMIN_USERNAME` diisi**; username
+  biolink yang sudah ada dipertahankan (tidak ditimpa setiap boot).
 - Bila `ADMIN_PASSWORD` kosong → seeder **di-skip** (aman untuk staging awal).
 - Dipanggil otomatis oleh `start.sh` dan `docker/php/entrypoint.sh` setelah
   migrasi + SettingSeeder.
@@ -198,18 +205,20 @@ Middleware: `app/Http/Middleware/EnsureAdminConfigured.php` (web prepend di
 Bila akun admin belum dibuat (env kosong), pakai command manual tanpa env:
 
 ```bash
-# Angkat user yang sudah ada menjadi admin:
+# Angkat user yang sudah ada menjadi admin (username yang ada tetap dipakai):
 php artisan beznlink:make-admin user@example.com
 
-# Atau buat akun admin baru (password wajib, diminta interaktif bila
-# tidak lewat --password):
-php artisan beznlink:make-admin admin@beznproject.com --name="Admin" --password="rahasia-kuat"
+# Atau buat akun admin baru (username WAJIB eksplisit, password diminta
+# interaktif bila tidak lewat --password):
+php artisan beznlink:make-admin admin@beznproject.com --username=admin --name="Admin" --password="rahasia-kuat"
 ```
 
 Command ini (di `routes/console.php`) menangani dua kasus: mempromosikan user
 yang ada (password lama dipertahankan bila `--password` tidak diberikan) atau
-membuat akun baru lengkap dengan biolink. Semua pendaftaran publik tetap
-ber-role `user`; hanya promosi oleh admin (panel `/admin`) atau command di
+membuat akun baru lengkap dengan biolink. Untuk akun baru, **`--username`
+wajib diisi** — username tidak pernah diturunkan dari email. Semua pendaftaran
+publik tetap ber-role `user`; hanya promosi oleh admin (panel `/admin`) atau
+command di
 atas yang menghasilkan role `admin`.
 
 ## SMTP / Email
@@ -300,6 +309,47 @@ tetap bertipe default Laravel.
 - DB baru yang dibuat dari migration sekarang otomatis UUID; command di atas
   hanya untuk mengkonversi basis data legacy.
 
+## Panel Admin (Analitik Situs, Backup Manager, Dokumentasi Developer)
+
+Selain manajemen pengguna/shortlink/domain/laporan/pengaturan, panel admin
+memiliki tiga area baru:
+
+### Analitik Situs (`/admin/analytics`)
+
+Pelacakan kunjungan anonim di halaman publik (privacy-first):
+
+- Middleware `track-visit` (`app/Http/Middleware/TrackSiteVisit.php`, alias di
+  `bootstrap/app.php`) dipasang di halaman marketing, `/s/{code}/ready`,
+  `/{code}`, dan `/@{username}`. Hanya GET berstatus 200 yang dicatat; bot
+  di-skip via pola UA; IP dianonimkan (`IpAnonymizer::anonymize()`); device/
+  browser/OS diparsing oleh `ClickTracker::parseUserAgent()`.
+- Data di tabel `site_visits` (ordered UUID, index `[path, created_at]`).
+- Dashboard: kunjungan & registrasi hari ini/minggu ini (dengan % vs periode
+  sebelumnya), tren 30 hari (Chart.js), device, browser, per jam, top pages,
+  top referrer.
+
+### Backup Manager (`/admin/backups`)
+
+Kelola dump PostgreSQL langsung dari panel:
+
+- `createBackup()`: `pg_dump -Fc` + gzip → `storage/app/backups/` (volume
+  `beznlink_backups`, sama dengan yang dipakai container `backup` dan dicerminkan
+  ke `./backups/` host).
+- Unduh file dump (`GET /admin/backups/download/{file}`) atau stream dump segar
+  (`GET /admin/backup`, legacy).
+- Restore: wajib mengetik nama file (konfirmasi), dibuatkan `pre-restore-*`
+  safety dump dulu, lalu `pg_restore --clean --if-exists` + `optimize:clear`.
+- Path traversal digagalkan oleh `resolveBackupPath()` (realpath must stay di
+  dalam backup dir). Hapus file via `DELETE /admin/backups/{file}`.
+- Service `app` me-mount `beznlink_backups` di `storage/app/backups`;
+  `docker/php/entrypoint.sh` mkdir + chown direktori tersebut.
+
+### Dokumentasi Developer (`/admin/docs`)
+
+15 topik dokumentasi teknis multi-halaman di dalam panel (sumber:
+`docs-dev/README.md`). Konten di `resources/views/admin/docs/pages/*.blade.php`,
+daftar topik di konstanta `AdminController::DEV_DOCS`.
+
 ## Deploy dengan start.sh
 
 Server baru (menginstal Docker + compose plugin otomatis, sekali dengan sudo):
@@ -385,6 +435,71 @@ atas, atau vhost panel yang listen 80). Aktifkan **Always Use HTTPS** di
 dashboard Cloudflare agar `http://bezn.me` diarahkan ke `https://bezn.me`.
 Status origin bisa dicek via `https://bezn.me/up`.
 
+## Self-Hosting (untuk developer / pembeli source code)
+
+### VPS atau shared hosting?
+
+**Gunakan VPS, bukan shared hosting.** BeznLink butuh Docker + PostgreSQL +
+queue worker + scheduler — semuanya membutuhkan akses root (instalasi Docker,
+`sudo`, dll). Shared hosting umumnya hanya menyediakan PHP/MySQL via FTP, tidak
+bisa menjalankan Docker container, `queue:work` jangka panjang, maupun
+PostgreSQL. Jika harus berbagi host, minimal VPS (KVM) dengan **akses root
+penuh**; shared/cPanel hosting tidak didukung.
+
+### Spesifikasi VPS minimum
+
+- **CPU**: 1 vCPU (2 vCPU disarankan — ada 6 container berjalan).
+- **RAM**: 1 GB bebas (2 GB disarankan). Postgres + PHP-FPM + worker + scheduler
+  di container terpisah, sisa RAM kena overhead Docker itu sendiri.
+- **Disk**: 10 GB (SSD disarankan; volume `beznlink_pgdata` tumbuh seiring klik
+  tercatat — pantau bila trafik besar).
+- **OS**: Linux (Debian/Ubuntu paling mudah), arsitektur amd64/arm64 (build
+  image butuh Docker yang jalan native).
+- **Firewall/security group**: buka port yang dipakai (lihat *Port default*),
+  dan port 22 (SSH).
+
+### Port default
+
+| Port | Pemakai | Keterangan |
+|---|---|---|
+| `9090` | nginx container → host | Port utama aplikasi (`PORT` di `.env.docker`, default `9090`). `http://IP:9090` |
+| `80` | nginx container → host | Bila memakai `PORT=80` (publik langsung tanpa reverse proxy) |
+| `5432` | Postgres container | **Tidak diekspos ke host** (internal Docker network). Jangan buka ke publik |
+| `22` | SSH | Akses server |
+
+> DB hanya bisa diakses dari dalam network Docker. Koneksi PostgreSQL dari luar
+> (mis. tool admin) perlu `docker compose exec db psql ...` atau expose port
+> dengan hati-hati.
+
+### Env-first untuk domain / base URL
+
+Jangan mengetik domain langsung di admin panel sebagai langkah pertama. Urutan
+yang benar untuk server baru:
+
+1. Set `APP_URL` (dan opsional `SHORTLINK_BASE_URL`) di `.env.docker`.
+2. `./stop.sh && ./start.sh` → migrasi + **SettingSeeder** otomatis membuat
+   domain sistem + `base_url` dari `APP_URL`.
+3. Cek/ubah di `/admin/domains` dan `/admin/settings` bila perlu — panel admin
+   adalah sumber kebenaran utama setelah berjalan; env hanya inisialisasi awal.
+
+### Username setelah akun dihapus
+
+`users.username` dan `biolinks.username` keduanya unik dan dicocokkan
+case-insensitive. Saat akun dihapus, dependen dihapus **eksplisit** (biolink +
+shortlinks) di `ProfileController::destroy` dan `AdminController::destroyUser`
+— username langsung bebas dipakai lagi. Bila masih ada username "terpakai"
+dari akun yang sudah dihapus (mis. database legacy pindahan dari SQLite yang
+FK cascade-nya hilang), bersihkan biolink yatim:
+
+```bash
+php artisan beznlink:cleanup-orphaned-biolinks            # hapus biolink yatim
+php artisan beznlink:cleanup-orphaned-biolinks --dry-run  # cek dulu
+```
+
+Form registrasi punya live check (`GET /username/check` →
+`RegisteredUserController@checkUsername`) yang menolak username terpakai
+sebelum submit.
+
 ## Pindah Server (migrasi dengan Docker)
 
 > Seluruh stack hidup di Docker + volume `beznlink_*`. Karena tidak ada
@@ -436,8 +551,9 @@ Catatan migrasi:
 
 - `APP_KEY` dibuat otomatis di `storage/.app_key` pada boot pertama server baru
   (tidak perlu disalin; session yang lama akan invalid — hal yang wajar).
-- `base_url`, nama app, tagline, TTL anonim ikut terbawa karena tersimpan di
-  tabel `settings` (bukan `.env`).
+- `base_url`, nama app, tagline ikut terbawa karena tersimpan di
+  tabel `settings` (bukan `.env`). TTL anonim dikunci di source code (90 hari),
+  bukan di settings.
 - `DB_PASSWORD` baru di `.env.docker` server baru tidak masalah — datanya
   direstore dari dump, bukan dari env.
 - Kredensial Turnstile/Admin tidak ikut terbawa git; isi ulang di `.env.docker`

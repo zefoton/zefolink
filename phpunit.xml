@@ -7,10 +7,8 @@
     <!--
         PostgreSQL is the only supported database (SQLite was removed entirely).
         `php artisan test` needs a reachable PostgreSQL with a `beznlink_test`
-        database, e.g.:
-          docker run -d -p 55432:5432 -e POSTGRES_USER=beznlink \
-            -e POSTGRES_PASSWORD=testpass -e POSTGRES_DB=beznlink_test \
-            -e POSTGRES_INITDB_ARGS='encoding=UTF8 locale=C' postgres:17-alpine
+        database. Spin one up with:
+          ./test-db.sh up
         (needs ext-pgsql on the host).
     -->
     <testsuites>

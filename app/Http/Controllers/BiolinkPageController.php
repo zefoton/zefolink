@@ -9,17 +9,16 @@ use Illuminate\Http\Request;
 
 class BiolinkPageController extends Controller
 {
-    public function __construct(protected ClickTracker $tracker)
-    {
-    }
+    public function __construct(protected ClickTracker $tracker) {}
 
     /**
      * Render a public biolink profile (bezn.me/@username).
      */
     public function show(Request $request, string $username)
     {
-        $biolink = Biolink::where('username', strtolower($username))
-            ->with('visibleItems')
+        $biolink = Biolink::query()
+            ->whereHas('user', fn ($q) => $q->whereRaw('LOWER(username) = ?', [mb_strtolower($username)]))
+            ->with(['visibleItems', 'user'])
             ->firstOrFail();
 
         $biolink->increment('view_count');

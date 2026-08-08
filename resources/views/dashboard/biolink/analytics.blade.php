@@ -1,4 +1,15 @@
 <x-layouts.dashboard title="Biolink Analytics">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h2 class="text-lg font-semibold">Biolink @{{ $biolink->username }}</h2>
+            <p class="text-sm text-gray-400">{{ $biolink->publicUrl() }}</p>
+        </div>
+        <div class="flex gap-2">
+            <a href="{{ route('biolink.analytics.export', ['format' => 'csv']) }}" class="btn-secondary"><x-icon name="file-down" class="h-4 w-4" /> CSV</a>
+            <a href="{{ route('biolink.analytics.export', ['format' => 'pdf']) }}" class="btn-secondary"><x-icon name="file-text" class="h-4 w-4" /> PDF</a>
+        </div>
+    </div>
+
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <x-stat label="Profile Views" :value="number_format($data['views'])" icon="eye" accent="brand" />
         <x-stat label="Total Klik Link" :value="number_format($data['summary']['total'])" icon="link" accent="accent" />

@@ -2,11 +2,19 @@
 #
 # start.sh — Bootstrap lengkap + jalankan BeznLink (Docker + PostgreSQL).
 #
-# Otomatis menangani (jika belum ada):
+# Di server baru cukup jalankan `./start.sh` — tidak perlu PHP, Composer, Node,
+# atau npm di host. Semuanya dikerjakan di dalam Docker build:
+#
 #   - instalasi Docker (docker.io + compose plugin) via apt (butuh sudo sekali)
 #   - .env.docker dari .env.docker.example, termasuk DB_PASSWORD acak
+#   - `composer install --no-dev` + `npm ci` + `npm run build` (stage Dockerfile)
 #   - build image + up semua service (db / app / nginx / worker / scheduler / backup)
-#   - migrasi + SettingSeeder + AdminSeeder (dijalankan entrypoint container app)
+#   - APP_KEY, migrasi, SettingSeeder, AdminSeeder, storage:link, cache produksi
+#     (dijalankan entrypoint container app)
+#   - health check ke /up sebelum melaporkan sukses
+#
+# Database mulai KOSONG: tanpa user selain admin dari .env, tanpa link, dan
+# tanpa domain. Domain ditambahkan dari /admin/domains.
 #
 # Data PostgreSQL tersimpan di volume `beznlink_pgdata` — aman dari ./stop.sh.
 # Backup harian otomatis oleh service `backup` (lihat docker/php/backup-loop.sh).
@@ -117,7 +125,29 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# 4. Ringkasan
+# 4. Health check — pastikan situs benar-benar melayani request
+# ---------------------------------------------------------------------------
+
+say "Memverifikasi aplikasi merespons di port ${PORT}…"
+HEALTHY=false
+for _ in $(seq 1 30); do
+    code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/up" 2>/dev/null || echo 000)
+    if [ "$code" = "200" ]; then
+        HEALTHY=true
+        break
+    fi
+    sleep 2
+done
+
+if [ "$HEALTHY" = "true" ]; then
+    say "Health check OK (/up → 200)."
+else
+    err "Aplikasi belum merespons di http://127.0.0.1:${PORT}/up"
+    warn "Lihat log: docker compose logs -f app"
+fi
+
+# ---------------------------------------------------------------------------
+# 5. Ringkasan
 # ---------------------------------------------------------------------------
 
 IP=$(hostname -I 2>/dev/null | awk '{print $1}')

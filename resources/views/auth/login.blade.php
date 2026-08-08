@@ -5,11 +5,11 @@
     <form method="POST" action="{{ route('login') }}">
         @csrf
 
-        <!-- Email Address -->
+        <!-- Email atau Username -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <x-input-label for="login" :value="__('Email atau Username')" />
+            <x-text-input id="login" class="block mt-1 w-full" type="text" name="login" :value="old('login')" required autofocus autocomplete="username" />
+            <x-input-error :messages="$errors->get('login')" class="mt-2" />
         </div>
 
         <!-- Password -->
@@ -31,8 +31,8 @@
         <!-- Submit row -->
         <div class="mt-4 flex items-center justify-between gap-3">
             <p class="text-xs text-gray-500 dark:text-gray-400">
-                Lupa password? Hubungi admin melalui
-                <a href="{{ route('contact') }}" class="font-medium text-morph-500 hover:text-morph-400 transition-colors underline underline-offset-4">halaman kontak</a>.
+                Lupa password? Baca
+                <a href="{{ route('docs') }}#bantuan" class="font-medium text-morph-500 hover:text-morph-400 transition-colors underline underline-offset-4">panduan bantuan</a>.
             </p>
 
             <x-primary-button>

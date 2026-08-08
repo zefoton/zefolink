@@ -25,7 +25,10 @@
         <p class="mt-6 text-5xl font-extrabold text-brand-500" x-text="seconds">3</p>
         <p class="mt-1 text-xs text-gray-400">detik</p>
         <a href="{{ $url }}" rel="noopener noreferrer nofollow" class="btn-primary mt-6 w-full">Buka Sekarang</a>
-        <a href="{{ route('report') }}" class="mt-4 inline-flex items-center justify-center gap-1.5 text-xs text-gray-400 hover:text-red-500 transition-colors">
+        <a href="{{ config('shortlink.donate_url') }}" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center justify-center gap-1.5 text-xs text-gray-400 hover:text-accent-500 transition-colors">
+            <x-icon name="heart" class="h-3.5 w-3.5" /> Dukung BeznLink
+        </a>
+        <a href="{{ route('report') }}" class="mt-2 inline-flex items-center justify-center gap-1.5 text-xs text-gray-400 hover:text-red-500 transition-colors">
             <x-icon name="flag" class="h-3.5 w-3.5" /> Laporkan tautan ini
         </a>
     </div>

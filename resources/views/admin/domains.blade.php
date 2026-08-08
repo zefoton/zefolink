@@ -94,10 +94,10 @@
                                     <button class="btn-secondary text-sm">Jadikan Utama</button>
                                 </form>
                             @endif
-                            <form method="POST" action="{{ route('admin.domains.destroy', $domain) }}"
-                                  onsubmit="return confirm('Hapus domain ini? Shortlink terkait akan kembali ke domain utama.')">
+                            <form method="POST" action="{{ route('admin.domains.destroy', $domain) }}" class="inline">
                                 @csrf @method('DELETE')
-                                <button class="rounded-lg p-1.5 text-gray-400 hover:bg-red-900/20 hover:text-red-400 transition-colors" title="Hapus">
+                                <button type="button" class="rounded-lg p-1.5 text-gray-400 hover:bg-red-900/20 hover:text-red-400 transition-colors" title="Hapus"
+                                        @click="confirmDialog({ title: 'Hapus domain?', message: 'Domain {{ $domain->host }} akan dihapus. Shortlink terkait akan kembali ke domain utama.', danger: true, callback: () => $el.closest('form').submit() })">
                                     <x-icon name="trash" class="h-4 w-4" />
                                 </button>
                             </form>

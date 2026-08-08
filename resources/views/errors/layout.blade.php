@@ -9,6 +9,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" href="/favicon.ico">
     <title>@yield('title') — BeznLink</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; }
@@ -19,6 +22,7 @@
         .badge { display: inline-flex; align-items: center; gap: .5rem; padding: .35rem .75rem;
                  border: 1px solid #374151; border-radius: 999px; background: #1f2937;
                  font-size: .75rem; font-weight: 600; color: #a3b18a; text-decoration: none; }
+        .badge-logo { height: 1.15rem; width: 1.15rem; object-fit: contain; }
         .code { margin: 1.5rem 0 0; font-size: 4.5rem; line-height: 1; font-weight: 800;
                 background: linear-gradient(135deg, #95a35a, #6366f1);
                 -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -34,7 +38,10 @@
 </head>
 <body>
     <div class="wrap">
-        <a href="{{ url('/') }}" class="badge">BeznLink</a>
+        <a href="{{ url('/') }}" class="badge">
+            <img src="/img/logo.png" alt="" class="badge-logo">
+            BeznLink
+        </a>
         <p class="code">@yield('code')</p>
         <h1>@yield('heading')</h1>
         <p>@yield('message')</p>

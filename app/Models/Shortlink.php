@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\UsesOrderedUuids;
+use App\Services\QRCodeGenerator;
+use App\Support\SiteSettings;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Models\Concerns\UsesOrderedUuids;
 
 class Shortlink extends Model
 {
@@ -35,6 +37,17 @@ class Shortlink extends Model
             'expires_at' => 'datetime',
             'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * `clicks` has no foreign key (link_id is polymorphic across link types),
+     * so analytics rows are purged here instead of by a DB cascade.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (self $shortlink) {
+            Click::where('link_type', 'shortlink')->where('link_id', $shortlink->id)->delete();
+        });
     }
 
     public function user(): BelongsTo
@@ -80,7 +93,7 @@ class Shortlink extends Model
             }
         }
 
-        return \App\Support\SiteSettings::baseUrl();
+        return SiteSettings::baseUrl();
     }
 
     public function shortUrl(): string
@@ -95,7 +108,7 @@ class Shortlink extends Model
     {
         $this->refresh();
         $this->forceFill([
-            'qr_code' => app(\App\Services\QRCodeGenerator::class)->dataUri($this->shortUrl()),
+            'qr_code' => app(QRCodeGenerator::class)->dataUri($this->shortUrl()),
         ])->save();
     }
 

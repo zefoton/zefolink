@@ -49,6 +49,7 @@ services:
       RUN_SETUP: "true"
     volumes:
       - beznlink_storage:/var/www/html/storage
+      - beznlink_backups:/var/www/html/storage/app/backups
     depends_on:
       db:
         condition: service_healthy

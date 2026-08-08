@@ -46,13 +46,12 @@
                     <x-input-error :messages="$errors->get('base_url')" class="mt-1" />
                 </div>
 
-                <div>
-                    <label class="label">Masa berlaku link anonim (hari) <span class="text-red-500">*</span></label>
-                    <input type="number" name="anonymous_ttl_days" value="{{ old('anonymous_ttl_days', $anonymousTtlDays) }}" required min="1" max="3650" class="input sm:w-48">
-                    <p class="mt-1 text-xs text-gray-400">
-                        Link yang dibuat tanpa login otomatis kadaluarsa setelah jumlah hari ini. Default 90 (3 bulan).
+                <div class="rounded-xl border border-gray-700 bg-gray-800/40 p-4 text-sm text-gray-400">
+                    <p>
+                        <strong class="text-gray-300">Link anonim:</strong> berlaku tetap
+                        {{ \App\Support\SiteSettings::anonymousTtlMonths() }} bulan ({{ \App\Support\SiteSettings::anonymousTtlDays() }} hari)
+                        sejak dibuat. Nilai ini dikunci di source code dan tidak bisa diubah dari panel.
                     </p>
-                    <x-input-error :messages="$errors->get('anonymous_ttl_days')" class="mt-1" />
                 </div>
 
                 <div class="flex justify-end pt-2">

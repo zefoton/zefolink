@@ -71,6 +71,11 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="badge bg-gray-700 font-mono text-gray-300">#{{ $report->id }}</span>
+                                @if ($report->type === 'bug')
+                                    <span class="badge bg-blue-900/40 text-blue-300 border border-blue-700 uppercase">
+                                        <x-icon name="bug" class="inline h-3 w-3" /> Bug
+                                    </span>
+                                @endif
                                 <span class="badge {{ in_array($report->category, ['phishing', 'malware']) ? 'bg-red-900/40 text-red-300 border border-red-700' : 'bg-amber-900/40 text-amber-300 border border-amber-700' }} uppercase">
                                     {{ $report->category }}
                                 </span>

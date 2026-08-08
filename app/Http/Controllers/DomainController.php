@@ -83,7 +83,7 @@ class DomainController extends Controller
         ]);
 
         $ownerName = $ownerId ? User::findOrFail($ownerId)->name : 'Semua User';
-        $message = "Domain {$host} ditambahkan" . ($isSystem ? ' sebagai domain sistem' : " untuk akun {$ownerName}") . ".";
+        $message = "Domain {$host} ditambahkan".($isSystem ? ' sebagai domain sistem' : " untuk akun {$ownerName}").'.';
 
         return redirect()->route('domains.index')->with('status', $message);
     }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Services\AccountEraser;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -40,7 +41,7 @@ class ProfileController extends Controller
     /**
      * Delete the user's account.
      */
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request, AccountEraser $eraser): RedirectResponse
     {
         $request->validateWithBag('userDeletion', [
             'password' => ['required', 'current_password'],
@@ -50,7 +51,9 @@ class ProfileController extends Controller
 
         Auth::logout();
 
-        $user->delete();
+        // Hapus seluruh jejak akun: biolink + item, shortlink, domain, analitik
+        // klik, dan file foto profil. Username langsung bebas dipakai lagi.
+        $eraser->erase($user);
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

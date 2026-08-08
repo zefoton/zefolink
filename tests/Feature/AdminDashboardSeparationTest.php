@@ -25,7 +25,7 @@ class AdminDashboardSeparationTest extends TestCase
         $admin = $this->admin();
 
         $this->post('/login', [
-            'email' => $admin->email,
+            'login' => $admin->email,
             'password' => 'password',
         ])->assertRedirect(route('admin.index'));
 

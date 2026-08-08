@@ -20,7 +20,6 @@ return new class extends Migration
             $table->string('profile_image')->nullable();
             $table->enum('plan', ['free', 'pro', 'business'])->default('free');
             $table->timestamp('plan_expires_at')->nullable();
-            $table->string('timezone')->default('Asia/Jakarta');
             $table->enum('theme_preference', ['light', 'dark', 'auto'])->default('auto');
             $table->rememberToken();
             $table->timestamps();

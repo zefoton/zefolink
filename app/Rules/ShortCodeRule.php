@@ -15,9 +15,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
  */
 class ShortCodeRule implements ValidationRule
 {
-    public function __construct(protected ?Shortlink $ignore = null)
-    {
-    }
+    public function __construct(protected ?Shortlink $ignore = null) {}
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {

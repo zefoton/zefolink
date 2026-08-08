@@ -17,22 +17,19 @@
             <form method="POST" action="{{ route('biolink.update') }}" class="space-y-5" enctype="multipart/form-data">
                 @csrf @method('PUT')
 
-                @unless ($biolink)
-                    <div>
-                        <label class="label">Username <span class="text-red-500">*</span></label>
-                        <div class="flex items-stretch">
-                            <span class="inline-flex items-center rounded-l-lg border border-r-0 border-gray-600 bg-gray-700 px-3 font-mono text-sm text-gray-300">{{ \App\Support\SiteSettings::baseHost() }}/@</span>
-                            <input type="text" name="username" value="{{ old('username') }}" required placeholder="username" class="input rounded-l-none font-mono">
-                        </div>
-                        <p class="mt-1 text-xs text-gray-400">Tidak bisa diubah setelah dibuat. Huruf, angka, titik, underscore.</p>
-                        <x-input-error :messages="$errors->get('username')" class="mt-1" />
+                <div>
+                    <label class="label">Username</label>
+                    <div class="flex items-stretch">
+                        <span class="inline-flex items-center rounded-l-lg border border-r-0 border-gray-600 bg-gray-700 px-3 font-mono text-sm text-gray-300">{{ \App\Support\SiteSettings::baseHost() }}/@</span>
+                        <input type="text" value="{{ auth()->user()->username }}" readonly disabled class="input rounded-l-none font-mono opacity-70">
                     </div>
-                @endunless
+                    <p class="mt-1 text-xs text-gray-400">Mengikuti username akun kamu — satu username untuk login dan halaman biolink.</p>
+                </div>
 
                 <div>
-                    <label class="label">Foto Profil (PNG, max 1MB)</label>
+                    <label class="label">Foto Profil (PNG, max 3MB)</label>
                     <input type="file" name="profile_image" accept="image/png" class="input">
-                    <p class="mt-1 text-xs text-gray-400">Format PNG saja. Maksimal ukuran 1MB. Foto lama akan otomatis diganti.</p>
+                    <p class="mt-1 text-xs text-gray-400">Format PNG saja. Maksimal ukuran 3MB. Foto lama akan otomatis diganti.</p>
                     <x-input-error :messages="$errors->get('profile_image')" class="mt-1" />
                     @if ($biolink && $biolink->profile_image)
                         <div class="mt-2">
@@ -63,7 +60,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     <div>
                         <label class="label">Style Tombol</label>
                         <select name="button_style" class="input">
@@ -77,6 +74,14 @@
                         <select name="theme_mode" class="input">
                             <option value="light" @selected(old('theme_mode', $biolink->theme_mode ?? 'light') === 'light')>Light</option>
                             <option value="dark" @selected(old('theme_mode', $biolink->theme_mode ?? 'light') === 'dark')>Dark</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="label">Font</label>
+                        <select name="font_family" class="input">
+                            @foreach (['sans' => 'Sans (Inter)', 'serif' => 'Serif (Playfair)', 'mono' => 'Mono (JetBrains)', 'poppins' => 'Poppins', 'jakarta' => 'Plus Jakarta Sans'] as $val => $lbl)
+                                <option value="{{ $val }}" @selected(old('font_family', $biolink->font_family ?? 'sans') === $val)>{{ $lbl }}</option>
+                            @endforeach
                         </select>
                     </div>
                 </div>

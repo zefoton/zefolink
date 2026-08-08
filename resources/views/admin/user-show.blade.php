@@ -18,6 +18,25 @@
                 <div class="flex justify-between"><dt class="text-gray-400">Shortlinks</dt><dd class="text-gray-200">{{ $user->shortlinks_count }}</dd></div>
                 <div class="flex justify-between"><dt class="text-gray-400">Biolink</dt><dd class="text-gray-200">{{ $user->biolink?->username ? '@'.$user->biolink->username : '—' }}</dd></div>
                 <div class="flex justify-between"><dt class="text-gray-400">Bergabung</dt><dd class="text-gray-200">{{ $user->created_at->format('d M Y') }}</dd></div>
+                <div class="flex justify-between"><dt class="text-gray-400">Jumlah Login</dt><dd class="text-gray-200">{{ number_format($user->login_count) }}</dd></div>
+                <div class="flex justify-between">
+                    <dt class="text-gray-400">Terakhir Login</dt>
+                    <dd class="text-gray-200">{{ $user->last_login_at ? $user->last_login_at->format('d M Y H:i') : 'Belum pernah' }}</dd>
+                </div>
+                <div class="flex justify-between">
+                    <dt class="text-gray-400">Status Aktivitas</dt>
+                    <dd>
+                        <span class="badge {{ match ($user->activityStatus()) {
+                            'active' => 'bg-green-900/40 text-green-300 border border-green-700',
+                            'idle' => 'bg-yellow-900/40 text-yellow-300 border border-yellow-700',
+                            'dormant' => 'bg-red-900/40 text-red-300 border border-red-700',
+                            default => 'bg-gray-700 text-gray-300',
+                        } }}">{{ $user->activityLabel() }}</span>
+                    </dd>
+                </div>
+                @if ($user->last_login_ip)
+                    <div class="flex justify-between"><dt class="text-gray-400">IP Terakhir</dt><dd class="font-mono text-xs text-gray-300">{{ $user->last_login_ip }}</dd></div>
+                @endif
             </dl>
 
             <form method="POST" action="{{ route('admin.users.toggle-role', $user) }}" class="mt-4">
@@ -51,13 +70,14 @@
                 <h2 class="mb-1 font-semibold text-red-400">Zona Bahaya</h2>
                 <p class="mb-3 text-sm text-gray-400">Hapus akun ini karena melanggar Ketentuan Layanan. Semua shortlink & biolink miliknya ikut terhapus permanen.</p>
                 <button @click="open = !open" class="btn-danger">Hapus Akun</button>
-                <form x-show="open" x-cloak method="POST" action="{{ route('admin.users.destroy', $user) }}" class="mt-4 space-y-3" onsubmit="return confirm('Hapus akun {{ $user->email }} secara permanen?')">
+                <form x-show="open" x-cloak method="POST" action="{{ route('admin.users.destroy', $user) }}" class="mt-4 space-y-3">
                     @csrf @method('DELETE')
                     <div>
                         <label class="label">Alasan penghapusan (wajib)</label>
                         <textarea name="reason" rows="2" required placeholder="Contoh: menyebarkan link phishing / melanggar poin 4 Ketentuan Layanan" class="input"></textarea>
                     </div>
-                    <button class="btn-danger">Konfirmasi Hapus Permanen</button>
+                    <button type="button" class="btn-danger"
+                            @click="confirmDialog({ title: 'Hapus akun permanen?', message: 'Akun {{ $user->email }} beserta semua shortlink & biolink-nya akan dihapus permanen dan tidak bisa dikembalikan.', danger: true, callback: () => $el.closest('form').submit() })">Konfirmasi Hapus Permanen</button>
                 </form>
             </div>
         </div>

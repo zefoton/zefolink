@@ -19,7 +19,8 @@ mkdir -p storage/framework/cache/data \
          storage/framework/sessions \
          storage/framework/views \
          storage/logs \
-         storage/app/public
+         storage/app/public \
+         storage/app/backups
 chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
 
 # --- Wait for PostgreSQL --------------------------------------------------

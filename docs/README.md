@@ -301,8 +301,6 @@ APP_URL=https://dev.bezn.me
 # Jika ada setting di tabel `settings` (key: base_url), itu yang akan dipakai.
 SHORTLINK_BASE_URL=https://dev.bezn.me
 
-# Anonymous link TTL (hari)
-SHORTLINK_ANON_TTL_DAYS=90
 
 # Auto-verify custom domain (untuk demo/local)
 SHORTLINK_AUTO_VERIFY_DOMAINS=true

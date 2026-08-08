@@ -21,7 +21,6 @@ class SettingsController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
-            'timezone' => ['required', 'string', 'max:64'],
         ]);
 
         if ($user->email !== $data['email']) {

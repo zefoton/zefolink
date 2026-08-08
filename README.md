@@ -93,8 +93,6 @@ Domain dasar shortlink diatur dari **panel admin** — admin `/admin/settings` (
 ```bash
 # Fallback (opsional). Produksi: https://bezn.me. Self-host: http://IP-SERVER:8000
 SHORTLINK_BASE_URL=
-# Link anonim (tanpa login) kadaluarsa setelah sekian hari (default 90 = 3 bulan)
-SHORTLINK_ANON_TTL_DAYS=90
 # Verifikasi custom domain otomatis tanpa cek DNS (untuk lokal/demo)
 SHORTLINK_AUTO_VERIFY_DOMAINS=true
 ```

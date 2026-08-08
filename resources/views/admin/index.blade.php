@@ -27,11 +27,11 @@
                 <x-icon name="download" class="h-5 w-5" />
             </div>
             <div>
-                <p class="text-xs text-gray-400">Backup database (format PostgreSQL custom, restore via <code class="font-mono text-gray-300">./restore.sh</code>)</p>
-                <p class="font-mono text-base font-semibold text-nature-300">Unduh dump terbaru</p>
+                <p class="text-xs text-gray-400">Backup database (format PostgreSQL custom, restore dari panel)</p>
+                <p class="font-mono text-base font-semibold text-nature-300">Kelola backup otomatis & manual</p>
             </div>
         </div>
-        <a href="{{ route('admin.backup') }}" class="btn-nature text-sm"><x-icon name="download" class="h-4 w-4" /> Unduh Backup</a>
+        <a href="{{ route('admin.backups') }}" class="btn-nature text-sm"><x-icon name="download" class="h-4 w-4" /> Kelola Backup</a>
     </div>
 
     <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">

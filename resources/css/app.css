@@ -339,3 +339,47 @@
         transition-duration: 0.01ms !important;
     }
 }
+
+/* ============================================================
+   Admin developer documentation (dev-docs)
+   ============================================================ */
+.dev-docs-prose h3 {
+    font-size: 1.05rem;
+    color: var(--color-bio-100, #d9d2c7);
+}
+
+.dev-docs-prose .code {
+    border-radius: 0.375rem;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 0.125rem 0.375rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+    color: #c4b5fd;
+    white-space: nowrap;
+}
+
+.dev-docs-prose .code-block {
+    display: block;
+    margin: 0.5rem 0 1rem;
+    overflow-x: auto;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #111827;
+    padding: 0.75rem 1rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: #d1d5db;
+}
+
+.dev-docs-prose strong {
+    font-weight: 600;
+}
+
+.dev-docs-prose a {
+    color: #a78bfa;
+    text-decoration: underline;
+}
+.dev-docs-prose a:hover {
+    color: #c4b5fd;
+}

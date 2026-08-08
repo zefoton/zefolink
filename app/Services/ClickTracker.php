@@ -8,9 +8,7 @@ use Illuminate\Http\Request;
 
 class ClickTracker
 {
-    public function __construct(protected GeoipService $geoip)
-    {
-    }
+    public function __construct(protected GeoipService $geoip) {}
 
     /**
      * Record a click for a given link.

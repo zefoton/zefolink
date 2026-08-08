@@ -11,6 +11,7 @@ use App\Http\Controllers\RedirectController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShortlinkController;
+use App\Support\SiteSettings;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -19,22 +20,38 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 // Landing page with the public shortener — the first page visitors see.
-Route::view('/', 'public.home')->name('home');
+Route::view('/', 'public.home')->middleware('track-visit')->name('home');
 Route::redirect('/home', '/');
-Route::view('/privacy', 'public.privacy')->name('privacy');
-Route::view('/terms', 'public.terms')->name('terms');
-Route::view('/docs', 'public.docs')->name('docs');
-Route::view('/contact', 'public.contact')->name('contact');
-Route::view('/pricing', 'public.pricing')->name('pricing');
-Route::get('/report', [ReportController::class, 'create'])->name('report');
+Route::view('/privacy', 'public.privacy')->middleware('track-visit')->name('privacy');
+Route::view('/terms', 'public.terms')->middleware('track-visit')->name('terms');
+Route::view('/docs', 'public.docs')->middleware('track-visit')->name('docs');
+Route::view('/contact', 'public.contact')->middleware('track-visit')->name('contact');
+Route::view('/pricing', 'public.pricing')->middleware('track-visit')->name('pricing');
+Route::view('/self-hosting', 'public.selfhost')->middleware('track-visit')->name('selfhost');
+Route::view('/self-hosting/docs', 'public.selfhost-docs')->middleware('track-visit')->name('selfhost.docs');
+Route::get('/report', [ReportController::class, 'create'])->middleware('track-visit')->name('report');
 Route::post('/report', [ReportController::class, 'store'])->name('report.store')
-    ->middleware('throttle:5,1');
+    ->middleware('throttle:30,1');
+Route::get('/report/bug', [ReportController::class, 'createBug'])->middleware('track-visit')->name('report.bug');
+Route::post('/report/bug', [ReportController::class, 'storeBug'])->name('report.bug.store')
+    ->middleware('throttle:30,1');
+
+// XML sitemap of public marketing pages (shortlinks/biolinks are excluded on purpose).
+Route::get('/sitemap.xml', function () {
+    $base = rtrim(SiteSettings::baseUrl(), '/');
+    $pages = ['/', '/pricing', '/self-hosting', '/self-hosting/docs', '/docs', '/contact', '/report', '/privacy', '/terms'];
+    $loc = fn (string $path) => $base.$path;
+
+    return response()
+        ->view('public.sitemap', compact('base', 'pages', 'loc'))
+        ->header('Content-Type', 'application/xml; charset=utf-8');
+})->name('sitemap');
 
 // Public (no-login) shortlink creation from the homepage.
 Route::post('/shorten', [PublicShortlinkController::class, 'store'])
     ->name('shorten.store')
-    ->middleware('throttle:10,1');
-Route::get('/s/{shortlink}/ready', [PublicShortlinkController::class, 'result'])->name('shorten.result');
+    ->middleware('throttle:30,1');
+Route::get('/s/{shortlink}/ready', [PublicShortlinkController::class, 'result'])->middleware('track-visit')->name('shorten.result');
 // Realtime custom-code availability for the homepage form (no login needed).
 Route::get('/s/check', [PublicShortlinkController::class, 'check'])
     ->name('shorten.check')
@@ -49,6 +66,7 @@ Route::get('/s/check', [PublicShortlinkController::class, 'check'])
 Route::middleware(['auth', 'user-dashboard'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/analytics', [DashboardController::class, 'analytics'])->name('analytics.index');
+    Route::get('/dashboard/analytics/export', [DashboardController::class, 'export'])->name('analytics.export');
 
     // Reports (user's own reports + progress tracking)
     Route::get('/dashboard/reports', [DashboardController::class, 'reports'])->name('reports.index');
@@ -63,6 +81,7 @@ Route::middleware(['auth', 'user-dashboard'])->group(function () {
     Route::put('/dashboard/shortlinks/{shortlink}', [ShortlinkController::class, 'update'])->name('shortlinks.update');
     Route::delete('/dashboard/shortlinks/{shortlink}', [ShortlinkController::class, 'destroy'])->name('shortlinks.destroy');
     Route::get('/dashboard/shortlinks/{shortlink}/analytics', [ShortlinkController::class, 'analytics'])->name('shortlinks.analytics');
+    Route::get('/dashboard/shortlinks/{shortlink}/export', [ShortlinkController::class, 'export'])->name('shortlinks.export');
 
     // Custom domains (admin only — custom domain untuk user belum dirilis)
     Route::middleware('admin')->group(function () {
@@ -84,6 +103,7 @@ Route::middleware(['auth', 'user-dashboard'])->group(function () {
     Route::post('/dashboard/biolink/reorder', [BiolinkController::class, 'reorder'])->name('biolink.reorder');
     Route::get('/dashboard/biolink/preview', [BiolinkController::class, 'preview'])->name('biolink.preview');
     Route::get('/dashboard/biolink/analytics', [BiolinkController::class, 'analytics'])->name('biolink.analytics');
+    Route::get('/dashboard/biolink/analytics/export', [BiolinkController::class, 'export'])->name('biolink.analytics.export');
 
     // Settings
     Route::get('/dashboard/settings/profile', [SettingsController::class, 'profile'])->name('settings.profile');
@@ -106,6 +126,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     // Users CRUD
     Route::get('/users', [AdminController::class, 'users'])->name('users');
+    Route::get('/users/activity', [AdminController::class, 'userActivity'])->name('users.activity');
     Route::get('/users/create', [AdminController::class, 'createUser'])->name('users.create');
     Route::post('/users', [AdminController::class, 'storeUser'])->name('users.store');
     Route::get('/users/{user}', [AdminController::class, 'showUser'])->name('users.show');
@@ -139,7 +160,21 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
     Route::put('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
 
-    // Backup (streams a pg_dump of the current database)
+    // Site analytics (visitor tracking — TrackSiteVisit middleware)
+    Route::get('/analytics', [AdminController::class, 'analytics'])->name('analytics');
+
+    // Developer documentation (multi-page, source: docs-dev/README.md)
+    Route::get('/docs', [AdminController::class, 'developerDocs'])->name('docs');
+    Route::get('/docs/{page}', [AdminController::class, 'developerDocsShow'])->name('docs.show');
+
+    // Backup manager
+    Route::get('/backups', [AdminController::class, 'backups'])->name('backups');
+    Route::post('/backups/create', [AdminController::class, 'createBackup'])->name('backups.create');
+    Route::get('/backups/download/{file}', [AdminController::class, 'downloadBackupFile'])->name('backups.download');
+    Route::post('/backups/restore', [AdminController::class, 'restoreBackup'])->name('backups.restore');
+    Route::delete('/backups/{file}', [AdminController::class, 'deleteBackup'])->name('backups.delete');
+
+    // Streams a fresh pg_dump of the current database on-the-fly
     Route::get('/backup', [AdminController::class, 'downloadBackup'])->name('backup');
 });
 
@@ -151,13 +186,15 @@ require __DIR__.'/auth.php';
 |--------------------------------------------------------------------------
 */
 // Biolink profile: bezn.me/@username
-Route::get('/@{username}', [BiolinkPageController::class, 'show'])->name('biolink.public');
+Route::get('/@{username}', [BiolinkPageController::class, 'show'])->middleware('track-visit')->name('biolink.public');
 Route::get('/biolink/item/{item}', [BiolinkPageController::class, 'trackItem'])->name('biolink.item.click');
 
 // Shortlink redirect: bezn.me/{code}
 Route::get('/{code}', [RedirectController::class, 'show'])
     ->where('code', '[A-Za-z0-9_-]+')
+    ->middleware('track-visit')
     ->name('shortlink.redirect');
 Route::post('/{code}', [RedirectController::class, 'unlock'])
     ->where('code', '[A-Za-z0-9_-]+')
+    ->middleware('throttle:30,1')
     ->name('shortlink.unlock');

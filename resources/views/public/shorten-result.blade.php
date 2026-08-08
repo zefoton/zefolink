@@ -27,7 +27,7 @@
         @if ($shortlink->qr_code)
             <div class="mt-6">
                 <p class="mb-2 text-sm font-medium text-gray-500 dark:text-gray-400">Atau scan QR code:</p>
-                <img src="{{ $shortlink->qr_code }}" alt="QR code" class="mx-auto h-40 w-40 rounded-lg border border-gray-100 bg-white p-2 dark:border-gray-700">
+                <img src="{{ $shortlink->qr_code }}" alt="QR code" loading="lazy" class="mx-auto h-40 w-40 rounded-lg border border-gray-100 bg-white p-2 dark:border-gray-700">
             </div>
         @endif
 

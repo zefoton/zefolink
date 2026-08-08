@@ -2,11 +2,12 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\UsesOrderedUuids;
+use App\Support\SiteSettings;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Models\Concerns\UsesOrderedUuids;
 
 class Biolink extends Model
 {
@@ -14,7 +15,6 @@ class Biolink extends Model
 
     protected $fillable = [
         'user_id',
-        'username',
         'display_name',
         'bio',
         'profile_image',
@@ -23,6 +23,7 @@ class Biolink extends Model
         'background_image',
         'button_style',
         'theme_mode',
+        'font_family',
         'custom_domain',
         'view_count',
     ];
@@ -44,6 +45,16 @@ class Biolink extends Model
 
     public function publicUrl(): string
     {
-        return \App\Support\SiteSettings::baseUrl().'/@'.$this->username;
+        return SiteSettings::baseUrl().'/@'.$this->username;
+    }
+
+    /**
+     * The biolink page username comes from the owner's account — there is no
+     * separate biolinks.username column. Kept as an accessor so all existing
+     * `$biolink->username` usages keep working.
+     */
+    public function getUsernameAttribute(): ?string
+    {
+        return $this->user?->username;
     }
 }

@@ -36,10 +36,16 @@ mkdir -p "$BACKUP_DIR"
 stamp="$(date +%Y%m%d-%H%M%S)"
 out="${BACKUP_DIR}/beznlink-${stamp}.dump"
 
-# pg_dump dijalankan di dalam container db; kredensial diambil dari env-nya.
+# pg_dump dijalankan di dalam container db. Kredensial dibaca langsung dari
+# env file (deterministik) — tidak bergantung pada POSTGRES_DB yang baru
+# dipakai saat inisialisasi volume pertama kali.
+db_user="$(awk -F= '/^DB_USERNAME=/{print $2; exit}' "$ENV_FILE")"
+db_name="$(awk -F= '/^DB_DATABASE=/{print $2; exit}' "$ENV_FILE")"
+db_pw="$(awk -F= '/^DB_PASSWORD=/{print $2; exit}' "$ENV_FILE")"
+
 "${COMPOSE[@]}" exec -T db sh -c \
-    'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump --format=custom --no-owner --no-privileges \
-        -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > "$out"
+    "PGPASSWORD=\"$db_pw\" pg_dump --format=custom --no-owner --no-privileges \
+        -U \"$db_user\" -d \"$db_name\"" > "$out"
 
 if [ ! -s "$out" ]; then
     echo "✗ Backup gagal / kosong: $out" >&2

@@ -4,6 +4,10 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
+        <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
+        <link rel="icon" href="{{ asset('favicon.ico') }}">
+        <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
 
         @if (config('turnstile.enabled'))
             <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
@@ -24,10 +28,7 @@
 
             <div class="relative z-10 w-full max-w-md">
                 <a href="{{ route('home') }}" class="mb-8 flex flex-col items-center gap-4 transition-transform duration-500 hover:scale-[1.02]">
-                    <div class="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-morph-500 to-brand-500 text-2xl font-bold text-white shadow-morph animate-morph">
-                        <span class="relative z-10">B</span>
-                        <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-white/20 to-transparent"></div>
-                    </div>
+                    <img src="{{ asset('img/logo.png') }}" alt="{{ $siteName }}" class="h-16 w-16 object-contain drop-shadow-lg animate-morph">
                     <span class="text-2xl font-bold tracking-tight">Bezn<span class="text-gradient-morph">Link</span></span>
                 </a>
 

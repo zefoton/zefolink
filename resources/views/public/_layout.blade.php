@@ -4,7 +4,23 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield("title", $siteName)</title>
+    <meta name="description" content="@yield('meta_description', 'URL shortener & biolink gratis dengan analytics. Persingkat tautan, bagikan biolink, dan pantau performanya.')">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta property="og:site_name" content="{{ $siteName }}">
+    <meta property="og:title" content="@yield('title', $siteName)">
+    <meta property="og:description" content="@yield('meta_description', 'URL shortener & biolink gratis dengan analytics. Persingkat tautan, bagikan biolink, dan pantau performanya.')">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ asset('og-image.png') }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="@yield('title', $siteName)">
+    <meta name="twitter:description" content="@yield('meta_description', 'URL shortener & biolink gratis dengan analytics. Persingkat tautan, bagikan biolink, dan pantau performanya.')">
+    <meta name="twitter:image" content="{{ asset('og-image.png') }}">
+    <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
     @stack('head')
 
     @if (config('turnstile.enabled'))
@@ -17,17 +33,16 @@
     <header class="sticky top-0 z-40 border-b border-bio-200/60 bg-gray-800/70 backdrop-blur-md dark:border-gray-700 dark:bg-gray-900/70">
         <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
             <a href="{{ route('home') }}" class="flex items-center gap-2 group">
-                <div class="relative flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-nature-500 to-bio-500 shadow-nature transition-all duration-500 group-hover:shadow-nature-lg animate-morph">
-                    <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 3c-1.5 2.5-3 5-3 8 0 2 1 3 2 4.5 1 1.5 2 3 3 3s2-1.5 3-3c1-1.5 2-2.5 2-4.5 0-3-1.5-5.5-3-8z"/>
-                    </svg>
-                </div>
+                <img src="{{ asset('img/logo.png') }}" alt="{{ $siteName }}" class="h-9 w-9 object-contain drop-shadow-lg transition-transform duration-500 group-hover:scale-105">
                 <span class="text-lg font-bold text-gradient-nature">BeznLink</span>
             </a>
             <nav class="flex items-center gap-3 text-sm">
                 <a href="{{ route('pricing') }}" class="nav-link hidden font-medium text-nature-600 dark:text-bio-200 sm:inline">Harga</a>
                 <a href="{{ route('docs') }}" class="nav-link hidden font-medium text-nature-600 dark:text-bio-200 sm:inline">Dokumentasi</a>
                 <a href="{{ route('contact') }}" class="nav-link hidden font-medium text-nature-600 dark:text-bio-200 sm:inline">Kontak</a>
+                <a href="{{ config('shortlink.donate_url') }}" target="_blank" rel="noopener noreferrer" class="nav-link hidden font-medium text-accent-500 dark:text-accent-400 sm:inline-flex sm:items-center sm:gap-1.5">
+                    <x-icon name="heart" class="h-4 w-4" /> Donasi
+                </a>
                 <a href="{{ route('report') }}" class="nav-link hidden font-medium text-red-500 dark:text-red-400 sm:inline-flex sm:items-center sm:gap-1.5">
                     <x-icon name="flag" class="h-4 w-4" /> Laporkan
                 </a>
@@ -52,11 +67,7 @@
             <div class="grid grid-cols-2 gap-8 md:grid-cols-4">
                 <div class="col-span-2 md:col-span-1">
                     <div class="flex items-center gap-2">
-                        <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-nature-500 to-bio-500">
-                            <svg class="h-4 w-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 3c-1.5 2.5-3 5-3 8 0 2 1 3 2 4.5 1 1.5 2 3 3 3s2-1.5 3-3c1-1.5 2-2.5 2-4.5 0-3-1.5-5.5-3-8z"/>
-                            </svg>
-                        </div>
+                        <img src="{{ asset('img/logo.png') }}" alt="{{ $siteName }}" class="h-8 w-8 object-contain">
                         <span class="font-semibold text-nature-700 dark:text-bio-200">{{ $siteName }}</span>
                     </div>
                     <p class="mt-3 text-xs text-nature-600/80 dark:text-bio-300/80">
@@ -70,6 +81,7 @@
                         <li><a href="{{ route('home') }}" class="text-nature-600/80 hover:text-nature-900 dark:text-bio-300/80 dark:hover:text-white transition-colors">Beranda</a></li>
                         <li><a href="{{ route('pricing') }}" class="text-nature-600/80 hover:text-nature-900 dark:text-bio-300/80 dark:hover:text-white transition-colors">Harga</a></li>
                         <li><a href="{{ route('docs') }}" class="text-nature-600/80 hover:text-nature-900 dark:text-bio-300/80 dark:hover:text-white transition-colors">Dokumentasi</a></li>
+                        <li><a href="{{ config('shortlink.donate_url') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-accent-500 hover:text-accent-400 transition-colors"><x-icon name="heart" class="h-3.5 w-3.5" /> Donasi</a></li>
                     </ul>
                 </div>
 
@@ -78,6 +90,7 @@
                     <ul class="mt-3 space-y-2 text-sm">
                         <li><a href="{{ route('contact') }}" class="text-nature-600/80 hover:text-nature-900 dark:text-bio-300/80 dark:hover:text-white transition-colors">Kontak</a></li>
                         <li><a href="{{ route('report') }}" class="inline-flex items-center gap-1.5 text-red-500/90 hover:text-red-400 transition-colors"><x-icon name="flag" class="h-3.5 w-3.5" /> Laporkan Penyalahgunaan</a></li>
+                        <li><a href="{{ route('report.bug') }}" class="inline-flex items-center gap-1.5 text-morph-400 hover:text-morph-300 transition-colors"><x-icon name="bug" class="h-3.5 w-3.5" /> Laporkan Bug/Error</a></li>
                     </ul>
                 </div>
 

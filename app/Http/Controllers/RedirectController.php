@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Domain;
 use App\Models\Shortlink;
 use App\Services\ClickTracker;
 use Illuminate\Http\Request;
@@ -9,9 +10,7 @@ use Illuminate\Support\Facades\Hash;
 
 class RedirectController extends Controller
 {
-    public function __construct(protected ClickTracker $tracker)
-    {
-    }
+    public function __construct(protected ClickTracker $tracker) {}
 
     /**
      * Resolve a short code and redirect to the destination.
@@ -69,7 +68,7 @@ class RedirectController extends Controller
     protected function resolve(Request $request, string $code): ?Shortlink
     {
         $host = strtolower($request->getHost());
-        $domain = \App\Models\Domain::where('host', $host)->where('is_verified', true)->first();
+        $domain = Domain::where('host', $host)->where('is_verified', true)->first();
 
         $query = Shortlink::whereRaw('LOWER(short_code) = ?', [strtolower($code)]);
 

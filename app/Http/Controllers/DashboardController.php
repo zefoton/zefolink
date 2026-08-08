@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Report;
+use App\Services\AnalyticsExportService;
 use App\Services\AnalyticsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -13,9 +13,7 @@ class DashboardController extends Controller
 {
     public const SUPPORT_EMAIL = 'support@beznproject.com';
 
-    public function __construct(protected AnalyticsService $analytics)
-    {
-    }
+    public function __construct(protected AnalyticsService $analytics) {}
 
     public function index(Request $request)
     {
@@ -26,11 +24,12 @@ class DashboardController extends Controller
         $trend = $this->analytics->trend($shortlinkIds, 14);
 
         $topLinks = $user->shortlinks()
+            ->with('domain')
             ->orderByDesc('click_count')
             ->limit(5)
             ->get();
 
-        $recentLinks = $user->shortlinks()->latest()->limit(5)->get();
+        $recentLinks = $user->shortlinks()->with('domain')->latest()->limit(5)->get();
 
         $stats = [
             'shortlinks' => $user->shortlinks()->count(),
@@ -58,9 +57,21 @@ class DashboardController extends Controller
             'hourly' => $this->analytics->hourly($ids),
         ];
 
-        $topLinks = $user->shortlinks()->orderByDesc('click_count')->limit(10)->get();
+        $topLinks = $user->shortlinks()->with('domain')->orderByDesc('click_count')->limit(10)->get();
 
         return view('dashboard.analytics', compact('data', 'topLinks'));
+    }
+
+    /**
+     * Export analytics for all of the user's shortlinks (CSV or PDF).
+     */
+    public function export(Request $request, AnalyticsExportService $exporter)
+    {
+        $ids = $request->user()->shortlinks()->pluck('id')->all();
+
+        $sections = $exporter->sections($ids, 'shortlink');
+
+        return $exporter->respond($request, 'analytics-semua-shortlink', $sections, 'Analytics Semua Shortlink');
     }
 
     public function reports(Request $request)
@@ -86,6 +97,7 @@ class DashboardController extends Controller
         ]);
 
         $report = $request->user()->reports()->create([
+            'type' => 'abuse',
             'reporter_email' => $request->user()->email,
             'reported_url' => $data['reported_url'],
             'category' => $data['category'],
@@ -95,6 +107,7 @@ class DashboardController extends Controller
         try {
             Mail::raw(
                 "Laporan baru #{$report->id} (dari dashboard user)\n".
+                "Tipe: {$report->type}\n".
                 "Kategori: {$report->category}\n".
                 "URL: {$report->reported_url}\n".
                 "Pelapor: {$report->reporter_email}\n\n".

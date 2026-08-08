@@ -21,8 +21,9 @@
                 </div>
 
                 <div>
-                    <label class="label">Username</label>
-                    <input type="text" name="username" value="{{ old('username', $user?->username) }}" class="input">
+                    <label class="label">Username <span class="text-red-500">*</span></label>
+                    <input type="text" name="username" value="{{ old('username', $user?->username) }}" required minlength="3" maxlength="100" pattern="[A-Za-z0-9_.]+" class="input">
+                    <p class="mt-1 text-xs text-gray-500">Terpisah dari email — dipakai untuk halaman biolink (@username). Huruf, angka, titik, underscore.</p>
                     <x-input-error :messages="$errors->get('username')" class="mt-1" />
                 </div>
 

@@ -21,6 +21,7 @@
                     'biolink' => 'Biolink',
                     'domain' => 'Custom domain',
                     'qr' => 'QR code',
+                    'bantuan' => 'Bantuan & lupa password',
                     'faq' => 'FAQ',
                 ] as $id => $label)
                     <a href="#{{ $id }}" class="block rounded-lg px-3 py-1.5 text-nature-600 hover:bg-nature-50 hover:text-nature-800 dark:text-bio-200 dark:hover:bg-gray-800 transition-colors">{{ $label }}</a>
@@ -131,13 +132,19 @@
             </section>
 
             <section id="domain">
-                <h2 class="text-2xl font-bold">Custom domain</h2>
+                <h2 class="text-2xl font-bold">Domain</h2>
                 <p class="mt-3 text-nature-700 dark:text-bio-100">
-                    Fitur custom domain akan hadir. Saat ini masih <span class="badge bg-amber-900/40 text-amber-300 border border-amber-700">Coming Soon</span>.
+                    Saat membuat shortlink di dashboard, kamu bisa memilih domain yang disediakan
+                    (mis. <code class="font-mono text-nature-600">{{ $base }}</code> atau domain lain
+                    yang dikonfigurasi tim {{ $siteName }}). Pilih di dropdown <strong class="text-nature-800 dark:text-bio-100">Domain</strong>
+                    saat membuat/mengedit link.
                 </p>
                 <p class="mt-3 text-nature-700 dark:text-bio-100">
-                    Yang akan datang: arahkan DNS domain (A/CNAME) ke server BeznLink, verifikasi via TXT record,
-                    lalu pilih domain saat membuat shortlink.
+                    <strong class="text-nature-800 dark:text-bio-100">Custom domain milik sendiri</strong>
+                    (mis. <code class="font-mono text-nature-600">links.brand.com</code>) dapat dihubungkan
+                    ke akunmu untuk rencana yang mendukung custom domain — hubungi
+                    <a href="{{ route('contact') }}" class="text-nature-600 hover:text-nature-800 dark:text-bio-300 dark:hover:text-white font-medium transition-colors">tim kami</a>
+                    untuk informasi lebih lanjut.
                 </p>
             </section>
 
@@ -149,11 +156,35 @@
                 </p>
             </section>
 
+            <section id="bantuan">
+                <h2 class="text-2xl font-bold">Bantuan &amp; lupa password</h2>
+                <p class="mt-3 text-nature-700 dark:text-bio-100">
+                    Fitur reset password otomatis sengaja tidak disediakan. Jika kamu lupa password, ikuti langkah berikut:
+                </p>
+                <ol class="mt-3 list-decimal space-y-2 pl-5 text-nature-700 dark:text-bio-100">
+                    <li>
+                        Hubungi admin melalui
+                        <a href="{{ route('contact') }}" class="text-nature-600 hover:text-nature-800 dark:text-bio-300 dark:hover:text-white font-medium transition-colors">halaman kontak</a>
+                        atau email
+                        <code class="font-mono text-nature-600">support@beznproject.com</code>.
+                    </li>
+                    <li>Sebutkan <strong class="text-nature-800 dark:text-bio-100">email</strong> (dan kalau bisa username) akun kamu.</li>
+                    <li>Admin akan <strong class="text-nature-800 dark:text-bio-100">mereset password</strong> dan mengirimkan <strong class="text-nature-800 dark:text-bio-100">password baru</strong> kepadamu.</li>
+                    <li>Masuk dengan email + password baru tersebut.</li>
+                    <li>Setelah masuk, segera <strong class="text-nature-800 dark:text-bio-100">ganti password</strong> lewat
+                        <strong class="text-nature-800 dark:text-bio-100">Dashboard → Profil → Ubah Password</strong>.</li>
+                </ol>
+                <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-amber-800 dark:border-amber-800/50 dark:bg-amber-900/20 dark:text-amber-300 backdrop-blur-sm">
+                    <strong>Kapan saja kamu bisa ganti password sendiri</strong> setelah login — tidak perlu menunggu bantuan admin.
+                </div>
+            </section>
+
             <section id="faq">
                 <h2 class="text-2xl font-bold">FAQ</h2>
                 <div class="mt-4 space-y-3">
                     @foreach ([
                         ['Berapa lama link anonim bertahan?', $anonMonths.' bulan sejak dibuat. Login untuk link permanen.'],
+                        ['Lupa password, bagaimana?', 'Reset otomatis tidak disediakan. Hubungi admin lewat halaman kontak, password baru akan diberikan. Baca bagian Bantuan di atas.'],
                         ['Kenapa saya diarahkan lewat halaman splash?', 'Demi transparansi: kamu melihat tujuan link selama 3 detik sebelum dialihkan otomatis.'],
                         ['Bagaimana privasi pengunjung?', 'IP dianonimkan (oktet terakhir dinolkan) sebelum disimpan.'],
                         ['Bisa lapor link berbahaya?', 'Bisa, lewat halaman Laporkan Penyalahgunaan di footer.'],

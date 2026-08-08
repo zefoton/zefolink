@@ -1,4 +1,15 @@
 <x-layouts.dashboard title="Analytics">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h2 class="text-lg font-semibold">Semua Shortlink</h2>
+            <p class="text-sm text-gray-400">Rangkuman analytics gabungan seluruh link kamu.</p>
+        </div>
+        <div class="flex gap-2">
+            <a href="{{ route('analytics.export', ['format' => 'csv']) }}" class="btn-secondary"><x-icon name="file-down" class="h-4 w-4" /> CSV</a>
+            <a href="{{ route('analytics.export', ['format' => 'pdf']) }}" class="btn-secondary"><x-icon name="file-text" class="h-4 w-4" /> PDF</a>
+        </div>
+    </div>
+
     @include('dashboard._charts', ['data' => $data, 'uid' => 'all'])
 
     <div class="mt-6 organic-card">

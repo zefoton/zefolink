@@ -100,9 +100,13 @@ class SiteSettings
         return (string) preg_replace('#^https?://#', '', self::baseUrl());
     }
 
+    /**
+     * Fixed anonymous links time-to-live in days. Hardcoded to 90 (3 months)
+     * in config/shortlink.php — intentionally not editable from the admin panel.
+     */
     public static function anonymousTtlDays(): int
     {
-        return (int) self::get('anonymous_ttl_days', config('shortlink.anonymous_ttl_days', 90));
+        return (int) config('shortlink.anonymous_ttl_days', 90);
     }
 
     /**

@@ -17,14 +17,28 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Donation
+    |--------------------------------------------------------------------------
+    |
+    | Link used by the "Donasi" buttons across the public navbar, footer,
+    | dashboard sidebar and the splash page. Points at the Bezn Project
+    | donation page.
+    |
+    */
+    'donate_url' => env('SHORTLINK_DONATE_URL', 'https://teer.id/beznproject'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Anonymous links time-to-live (days)
     |--------------------------------------------------------------------------
     |
     | Links created by visitors who are not logged in automatically expire
-    | after this many days. Logged-in users control expiry themselves.
+    | after this many days. This is intentionally hardcoded to 90 days (3
+    | months) and NOT configurable at runtime — it cannot be changed from the
+    | admin panel. Logged-in users control expiry themselves.
     |
     */
-    'anonymous_ttl_days' => (int) env('SHORTLINK_ANON_TTL_DAYS', 90),
+    'anonymous_ttl_days' => 90,
 
     /*
     |--------------------------------------------------------------------------

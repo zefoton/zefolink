@@ -30,13 +30,15 @@ Schedule::command('queue:prune-batches --hours=48')->dailyAt('03:30');
 |--------------------------------------------------------------------------
 | Fallback manual bila ADMIN_* di .env belum diisi (AdminSeeder skip):
 | mengangkat user yang sudah ada menjadi admin, atau membuat akun admin baru.
-|   php artisan beznlink:make-admin user@example.com
-|   php artisan beznlink:make-admin user@example.com --name="Nama" --password="rahasia"
+| Username adalah entitas terpisah dari email dan WAJIB diisi eksplisit untuk
+| akun baru (tidak pernah diturunkan dari email).
+|   php artisan beznlink:make-admin user@example.com --username=nama
+|   php artisan beznlink:make-admin user@example.com --username=nama --name="Nama" --password="rahasia"
 | Password tidak wajib untuk user yang sudah ada; bila kosong password lama
 | tetap dipertahankan. Untuk user baru, password wajib (diminta interaktif
 | bila tidak lewat --password).
 */
-Artisan::command('beznlink:make-admin {email} {--name=} {--password=}', function (string $email) {
+Artisan::command('beznlink:make-admin {email} {--name=} {--username=} {--password=}', function (string $email) {
     $email = strtolower(trim($email));
 
     if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -70,7 +72,22 @@ Artisan::command('beznlink:make-admin {email} {--name=} {--password=}', function
             return Command::FAILURE;
         }
 
-        $username = preg_replace('/[^a-z0-9_.]/', '', explode('@', $email)[0]) ?: 'admin';
+        $username = $this->option('username');
+
+        if (! $username) {
+            $this->error('Username wajib untuk akun baru (terpisah dari email): --username=nama');
+
+            return Command::FAILURE;
+        }
+
+        $username = strtolower(trim($username));
+
+        if (! preg_match('/^[a-z0-9_.]+$/', $username) || mb_strlen($username) < 3 || mb_strlen($username) > 100) {
+            $this->error('Username tidak valid — 3-100 karakter: huruf, angka, titik, atau underscore.');
+
+            return Command::FAILURE;
+        }
+
         $base = $username;
         $suffix = 1;
         while (User::where('username', $username)->exists()) {
@@ -86,7 +103,7 @@ Artisan::command('beznlink:make-admin {email} {--name=} {--password=}', function
         ]);
 
         if (! $user->biolink) {
-            $user->biolink()->create(['username' => $username, 'display_name' => $name]);
+            $user->biolink()->create(['display_name' => $name]);
         }
 
         $this->info("Akun admin baru dibuat: {$email} (username: {$username}).");
@@ -94,3 +111,45 @@ Artisan::command('beznlink:make-admin {email} {--name=} {--password=}', function
 
     return Command::SUCCESS;
 })->purpose('Angkat user menjadi admin atau buat akun admin baru (fallback tanpa env)');
+
+/*
+|--------------------------------------------------------------------------
+| beznlink:cleanup-orphaned-biolinks
+|--------------------------------------------------------------------------
+| Buang biolink yang user-nya sudah tidak ada (akun dihapus tapi biolink
+| tertinggal karena FK cascade hilang di database legacy / migrasi SQLite).
+| Ini yang membuat username "terpakai" padahal akunnya sudah dihapus.
+|   php artisan beznlink:cleanup-orphaned-biolinks
+|   php artisan beznlink:cleanup-orphaned-biolinks --dry-run
+*/
+Artisan::command('beznlink:cleanup-orphaned-biolinks {--dry-run : tampilkan saja tanpa menghapus}', function () {
+    $orphans = Biolink::query()
+        ->leftJoin('users', 'biolinks.user_id', '=', 'users.id')
+        ->whereNull('users.id')
+        ->select('biolinks.*')
+        ->get();
+
+    if ($orphans->isEmpty()) {
+        $this->info('Tidak ada biolink yatim. Semua username sudah aman.');
+
+        return Command::SUCCESS;
+    }
+
+    $this->info("Ditemukan {$orphans->count()} biolink yatim (user-nya sudah dihapus).");
+
+    foreach ($orphans as $biolink) {
+        $this->line("  - biolink {$biolink->id} (user_id: {$biolink->user_id})");
+    }
+
+    if ($this->option('dry-run')) {
+        $this->comment('Dry-run: tidak ada yang dihapus. Hapus --dry-run untuk membersihkan.');
+
+        return Command::SUCCESS;
+    }
+
+    $deleted = Biolink::whereIn('id', $orphans->pluck('id'))->delete();
+
+    $this->info("{$deleted} biolink yatim dihapus — username-nya bebas dipakai lagi.");
+
+    return Command::SUCCESS;
+})->purpose('Hapus biolink yang user-nya sudah dihapus agar username bisa dipakai lagi');

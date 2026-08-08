@@ -22,9 +22,12 @@
                         <select name="domain_id" class="input">
                             <option value="">{{ \App\Support\SiteSettings::baseHost() }} (default)</option>
                             @foreach ($domains as $domain)
-                                <option value="{{ $domain->id }}" @selected(old('domain_id', $shortlink->domain_id) == $domain->id)>{{ $domain->host }}</option>
+                                <option value="{{ $domain->id }}" @selected(old('domain_id', $shortlink->domain_id) == $domain->id)>
+                                    {{ $domain->host }}@if (! $domain->isSystem()) · domain kamu @endif
+                                </option>
                             @endforeach
                         </select>
+                        <p class="mt-1 text-xs text-gray-400">Pilih domain yang disediakan, atau biarkan default.</p>
                     </div>
                 @endif
 

@@ -1,0 +1,127 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Controllers\AdminController;
+use App\Models\SiteVisit;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AdminDocsAnalyticsBackupsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function admin(): User
+    {
+        return User::factory()->create(['role' => 'admin', 'username' => 'theadmin']);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Developer documentation
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_admin_can_view_docs_index(): void
+    {
+        $this->actingAs($this->admin())
+            ->get('/admin/docs')
+            ->assertStatus(200)
+            ->assertSee('Dokumentasi Developer');
+    }
+
+    public function test_admin_can_view_every_docs_page(): void
+    {
+        $slugs = array_keys(AdminController::DEV_DOCS);
+
+        $this->actingAs($this->admin());
+
+        foreach ($slugs as $slug) {
+            $this->get('/admin/docs/'.$slug)->assertStatus(200);
+        }
+    }
+
+    public function test_unknown_docs_page_returns_404(): void
+    {
+        $this->actingAs($this->admin())
+            ->get('/admin/docs/tidak-ada')
+            ->assertNotFound();
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Site analytics
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_public_page_visit_is_recorded_for_real_browser(): void
+    {
+        $this->get('/')->assertStatus(200);
+
+        $this->assertDatabaseCount('site_visits', 1);
+        $this->assertDatabaseHas('site_visits', ['path' => '/']);
+
+        $visit = SiteVisit::first();
+        $this->assertSame('desktop', $visit->device_type);
+        $this->assertNotNull($visit->ip_address);
+        $this->assertStringEndsWith('.0', $visit->ip_address);
+    }
+
+    public function test_bot_user_agent_is_skipped(): void
+    {
+        $this->get('/', ['User-Agent' => 'Googlebot/2.1 (+http://www.google.com/bot.html)']);
+
+        $this->assertDatabaseCount('site_visits', 0);
+    }
+
+    public function test_admin_pages_are_not_tracked(): void
+    {
+        $this->actingAs($this->admin())
+            ->get('/admin')
+            ->assertStatus(200);
+
+        $this->assertDatabaseCount('site_visits', 0);
+    }
+
+    public function test_admin_can_view_analytics_page(): void
+    {
+        $this->get('/');
+        $this->get('/pricing');
+
+        $this->actingAs($this->admin())
+            ->get('/admin/analytics')
+            ->assertStatus(200)
+            ->assertSee('Analitik Situs')
+            ->assertSee('Kunjungan Hari Ini');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Backup manager
+    |--------------------------------------------------------------------------
+    */
+
+    public function test_admin_can_view_backups_page(): void
+    {
+        $this->actingAs($this->admin())
+            ->get('/admin/backups')
+            ->assertStatus(200)
+            ->assertSee('Backup Database');
+    }
+
+    public function test_non_admin_cannot_access_new_admin_pages(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get('/admin/analytics')
+            ->assertForbidden();
+
+        $this->get('/admin/docs')
+            ->assertForbidden();
+
+        $this->get('/admin/backups')
+            ->assertForbidden();
+    }
+}

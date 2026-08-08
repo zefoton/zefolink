@@ -56,6 +56,120 @@ Alpine.data('codeChecker', (endpoint, open = false, initial = '') => ({
     },
 }));
 
+// =========================================================
+// Username availability — live check on the register form so a taken
+// username (user or biolink) is rejected before the form is submitted.
+// =========================================================
+Alpine.data('usernameChecker', (endpoint, open = false, initial = '') => ({
+    open,
+    username: initial || '',
+    status: 'idle',
+    message: '',
+
+    init() {
+        if (this.username) {
+            this.check();
+        }
+    },
+
+    async check() {
+        const username = this.username.trim();
+
+        if (! username) {
+            this.reset();
+            return;
+        }
+
+        this.status = 'checking';
+
+        try {
+            const { data } = await axios.get(endpoint, { params: { username } });
+            this.status = data.available ? 'available' : 'unavailable';
+            this.message = data.message || '';
+        } catch (e) {
+            // Network hiccup — let the server decide on submit.
+            this.reset();
+        }
+    },
+
+    reset() {
+        this.status = 'idle';
+        this.message = '';
+    },
+}));
+
+// =========================================================
+// Global confirmation dialog — replaces confirm()/prompt()
+// for every destructive action. Opened via window.confirmDialog().
+// =========================================================
+Alpine.store('confirm', {
+    open: false,
+    title: '',
+    message: '',
+    confirmText: 'Ya, lanjutkan',
+    cancelText: 'Batal',
+    danger: false,
+    inputLabel: null,
+    inputPlaceholder: '',
+    inputRequired: false,
+    callback: null,
+
+    ask({
+        title,
+        message = '',
+        confirmText,
+        cancelText,
+        danger = false,
+        inputLabel = null,
+        inputPlaceholder = '',
+        inputRequired = false,
+        callback,
+    }) {
+        this.title = title || 'Konfirmasi';
+        this.message = message;
+        this.confirmText = confirmText || (danger ? 'Hapus' : 'Ya, lanjutkan');
+        this.cancelText = cancelText || 'Batal';
+        this.danger = danger;
+        this.inputLabel = inputLabel;
+        this.inputPlaceholder = inputPlaceholder;
+        this.inputRequired = inputRequired;
+        this.callback = callback;
+        this.open = true;
+
+        if (inputLabel) {
+            setTimeout(() => {
+                const el = document.getElementById('confirm-input');
+                if (el) el.focus();
+            }, 50);
+        }
+    },
+
+    accept() {
+        let value;
+        if (this.inputLabel) {
+            const el = document.getElementById('confirm-input');
+            value = el ? el.value : '';
+            if (this.inputRequired && ! value.trim()) {
+                return;
+            }
+        }
+        const cb = this.callback;
+        this.close();
+        if (cb) cb(value);
+    },
+
+    cancel() {
+        this.close();
+    },
+
+    close() {
+        this.open = false;
+        this.callback = null;
+    },
+});
+
+window.confirmDialog = (opts) => Alpine.store('confirm').ask(opts);
+
 Alpine.start();
 
 window.beznChartColors = ['#6366f1', '#ec4899', '#95a35a', '#f59e0b', '#3b82f6', '#a78bfa', '#5e7059', '#ef4444', '#eab308', '#64748b'];

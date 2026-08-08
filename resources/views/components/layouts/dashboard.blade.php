@@ -4,6 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
     <title>{{ $title ?? 'Dashboard' }} · {{ $siteName }}</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -21,10 +25,7 @@
            @mouseenter="sidebarMorph = true" @mouseleave="sidebarMorph = false"
            :class="sidebarMorph ? 'w-80 shadow-morph-lg' : 'w-72'">
         <div class="flex h-16 items-center gap-3 border-b border-morph-200/40 px-6 dark:border-gray-700">
-            <div class="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-morph-500 to-brand-500 text-white font-bold shadow-morph animate-morph">
-                <span class="relative z-10 text-lg">B</span>
-                <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-white/20 to-transparent"></div>
-            </div>
+            <img src="{{ asset('img/logo.png') }}" alt="{{ $siteName }}" class="h-10 w-10 object-contain drop-shadow-lg animate-morph">
             <div class="flex flex-col transition-all duration-500" :class="sidebarMorph ? 'opacity-100 translate-x-0' : 'opacity-80'">
                 <span class="text-lg font-bold tracking-tight">Bezn<span class="text-gradient-morph">Link</span></span>
                 <span class="text-xs text-morph-500/70 dark:text-morph-400/70 font-medium">Morphic Dashboard</span>
@@ -93,11 +94,23 @@
                 </span>
                 <span class="font-medium">Laporan</span>
             </a>
+            <a href="{{ config('shortlink.donate_url') }}" target="_blank" rel="noopener noreferrer" class="sidebar-morph sidebar-link text-accent-500 dark:text-accent-400">
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-accent-100 dark:bg-accent-900/30">
+                    <x-icon name="heart" class="h-4 w-4 text-accent-500" />
+                </span>
+                <span class="font-medium">Donasi</span>
+            </a>
             <a href="{{ route('report') }}" class="sidebar-morph sidebar-link text-red-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20">
                 <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-red-100 dark:bg-red-900/30">
                     <x-icon name="flag" class="h-4 w-4 text-red-500" />
                 </span>
                 <span class="font-medium">Laporkan Penyalahgunaan</span>
+            </a>
+            <a href="{{ route('report.bug') }}" class="sidebar-morph sidebar-link text-morph-400 hover:bg-morph-50 dark:hover:bg-gray-800">
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-morph-100 dark:bg-morph-900/30">
+                    <x-icon name="bug" class="h-4 w-4 text-morph-500" />
+                </span>
+                <span class="font-medium">Laporkan Bug/Error</span>
             </a>
             @if (auth()->user()->isAdmin())
                 <p class="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wider text-red-500">Admin</p>
@@ -172,10 +185,14 @@
                     <a href="{{ route('report') }}" class="inline-flex items-center gap-1 text-red-400 hover:text-red-300 transition-colors">
                         <x-icon name="flag" class="h-3.5 w-3.5" /> Laporkan
                     </a>
+                    <a href="{{ route('report.bug') }}" class="inline-flex items-center gap-1 text-morph-400 hover:text-morph-300 transition-colors">
+                        <x-icon name="bug" class="h-3.5 w-3.5" /> Laporkan Bug
+                    </a>
                 </div>
             </div>
         </footer>
     </div>
 </div>
+<x-confirm-modal />
 </body>
 </html>
