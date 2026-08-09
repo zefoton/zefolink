@@ -414,7 +414,10 @@ class AdminController extends Controller
 
     public function domains(Request $request)
     {
+        // Halaman ini khusus domain sistem (dikelola admin). Domain milik user
+        // dikelola lewat /admin/domain-requests (Domain User).
         $domains = Domain::with('user')
+            ->whereNull('user_id')
             ->when(
                 $request->string('search')->toString(),
                 fn ($query, $search) => $query->whereLike('host', "%{$search}%")
@@ -423,16 +426,7 @@ class AdminController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        // Users that may own a custom domain (paid plan or admins).
-        $users = User::query()
-            ->where(function ($query) {
-                $query->whereIn('plan', config('shortlink.custom_domain_plans', []))
-                    ->orWhere('role', 'admin');
-            })
-            ->orderBy('name')
-            ->get(['id', 'name', 'email']);
-
-        return view('admin.domains', compact('domains', 'users'));
+        return view('admin.domains', compact('domains'));
     }
 
     public function storeDomain(Request $request)

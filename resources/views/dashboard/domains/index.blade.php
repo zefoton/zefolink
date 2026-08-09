@@ -12,7 +12,7 @@
                 <div>
                     <h1 class="text-xl font-medium tracking-tightest text-ink-50">Kelola Domain</h1>
                     <p class="mt-1 text-sm text-ink-400">
-                        Tambah dan kelola domain sistem (tersedia untuk semua user) maupun custom domain pengguna.
+                        Kelola domain sistem (tersedia untuk semua user). Domain milik user dikelola admin di menu Domain User.
                     </p>
                 </div>
             </div>
@@ -72,7 +72,7 @@
                                     @endif
                                 </p>
                                 <p class="mt-0.5 text-xs text-ink-400">
-                                    Pemilik: {{ $domain->user->name ?? 'Semua User (Sistem)' }} ({{ $domain->user->email ?? '—' }})
+                                    Tersedia untuk semua user.
                                 </p>
                                 @if ($domain->is_verified)
                                     <span class="badge bg-emerald-900/20 text-emerald-300 border border-emerald-700/60"><x-icon name="check" class="inline mr-1 h-3.5 w-3.5" /> Terverifikasi</span>

@@ -1,4 +1,4 @@
-<x-layouts.admin :title="'Req Domain — '.$request->requested_host">
+<x-layouts.admin :title="'Domain User — '.$request->requested_host">
     <div class="space-y-6">
         @if (session('status'))
             <div class="rounded-lg bg-green-900/40 p-3 text-sm text-green-300 border border-green-700">

@@ -13,7 +13,8 @@ class DomainController extends Controller
 {
     public function index()
     {
-        $domains = Domain::with('user')->latest()->get();
+        // Halaman ini khusus domain sistem; domain user dikelola di /admin/domain-requests.
+        $domains = Domain::with('user')->whereNull('user_id')->latest()->get();
 
         return view('dashboard.domains.index', compact('domains'));
     }

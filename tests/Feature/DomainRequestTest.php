@@ -159,6 +159,31 @@ class DomainRequestTest extends TestCase
             ->assertSee('sudah memiliki 1 custom domain');
     }
 
+    public function test_admin_domains_page_only_lists_system_domains(): void
+    {
+        $user = $this->user();
+        $this->domain('beznlink.xyz');
+        $this->domain('links.brand.com', $user);
+
+        $this->actingAs($this->admin())
+            ->get(route('admin.domains'))
+            ->assertOk()
+            ->assertSee('beznlink.xyz')
+            ->assertDontSee('links.brand.com');
+    }
+
+    public function test_admin_domain_user_page_lists_user_domains_with_owner(): void
+    {
+        $user = $this->user();
+        $this->domain('links.brand.com', $user, verified: true);
+
+        $this->actingAs($this->admin())
+            ->get(route('admin.domain-requests'))
+            ->assertOk()
+            ->assertSee('links.brand.com')
+            ->assertSee($user->username);
+    }
+
     public function test_admin_can_update_domain(): void
     {
         $user = $this->user();

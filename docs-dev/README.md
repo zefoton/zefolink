@@ -257,8 +257,10 @@ dengan prioritas:
 3. `settings` key `base_url` (edit di `/admin/settings`).
 4. `config('shortlink.base_url')` → `SHORTLINK_BASE_URL` env → `APP_URL`.
 
-Admin mengelola domain sistem di `/admin/domains`. Custom domain untuk user
-belum dirilis; `/dashboard/domains` admin-only.
+Admin mengelola **domain sistem** di `/admin/domains` (hanya `user_id IS NULL`).
+**Domain milik user** (hasil request yang disetujui) dikelola di `/admin/domain-requests`
+(sidebar admin "Domain User") — list domain user + edit inline + tombol Review request.
+`/dashboard/domains` admin-only (legacy, sama-sama khusus domain sistem).
 
 ## Database & Backup
 

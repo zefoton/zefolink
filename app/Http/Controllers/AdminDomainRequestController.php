@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Domain;
 use App\Models\DomainRequest;
+use App\Models\User;
 use App\Support\SiteSettings;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
@@ -34,7 +35,25 @@ class AdminDomainRequestController extends Controller
             $counts[$value] = DomainRequest::where('status', $value)->count();
         }
 
-        return view('admin.domain-requests.index', compact('requests', 'counts', 'status'));
+        // Domain milik user (hasil request yang disetujui) — dikelola di sini,
+        // bukan di halaman Domain (yang khusus domain sistem).
+        $userDomains = Domain::with('user')
+            ->whereNotNull('user_id')
+            ->latest()
+            ->get();
+
+        // Users yang boleh punya custom domain (plan berbayar, admin, atau yang
+        // sudah punya domain dari request) — untuk dropdown pemilik saat edit.
+        $users = User::query()
+            ->where(function ($query) {
+                $query->whereIn('plan', config('shortlink.custom_domain_plans', []))
+                    ->orWhere('role', 'admin')
+                    ->orWhereHas('domains');
+            })
+            ->orderBy('name')
+            ->get(['id', 'name', 'email']);
+
+        return view('admin.domain-requests.index', compact('requests', 'counts', 'status', 'userDomains', 'users'));
     }
 
     public function show(DomainRequest $domainRequest): View

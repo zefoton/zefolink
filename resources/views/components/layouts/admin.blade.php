@@ -31,7 +31,7 @@
             <a href="{{ route('admin.users.activity') }}" class="sidebar-link {{ request()->routeIs('admin.users.activity') ? 'sidebar-link-active' : '' }}"><x-icon name="activity" /> Aktivitas Pengguna</a>
             <a href="{{ route('admin.shortlinks') }}" class="sidebar-link {{ request()->routeIs('admin.shortlinks*') ? 'sidebar-link-active' : '' }}"><x-icon name="link" /> Semua Shortlink</a>
             <a href="{{ route('admin.domains') }}" class="sidebar-link {{ request()->routeIs('admin.domains*') ? 'sidebar-link-active' : '' }}"><x-icon name="globe" /> Domain</a>
-            <a href="{{ route('admin.domain-requests') }}" class="sidebar-link {{ request()->routeIs('admin.domain-requests*') ? 'sidebar-link-active' : '' }}"><x-icon name="globe" /> Req Domain</a>
+            <a href="{{ route('admin.domain-requests') }}" class="sidebar-link {{ request()->routeIs('admin.domain-requests*') ? 'sidebar-link-active' : '' }}"><x-icon name="globe" /> Domain User</a>
             <a href="{{ route('admin.reports') }}" class="sidebar-link {{ request()->routeIs('admin.reports*') ? 'sidebar-link-active' : '' }}"><x-icon name="shield" /> Laporan</a>
             <a href="{{ route('admin.settings') }}" class="sidebar-link {{ request()->routeIs('admin.settings*') ? 'sidebar-link-active' : '' }}"><x-icon name="cog" /> Pengaturan</a>
             <a href="{{ route('admin.backups') }}" class="sidebar-link {{ request()->routeIs('admin.backups*') ? 'sidebar-link-active' : '' }}"><x-icon name="download" /> Backup Database</a>
