@@ -111,7 +111,7 @@
 │       ├── dashboard/                    # area pengguna (shortlink, biolink, analitik)
 │       ├── errors/                        # halaman error berbranding
 │       ├── exports/                       # template PDF
-│       └── public/                        # landing, harga, self-hosting, laporan
+│       └── public/                        # landing, harga, laporan
 ├── routes/
 │   ├── auth.php                          # route Breeze
 │   ├── console.php                       # perintah artisan kustom BeznLink

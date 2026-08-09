@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Biolink;
 use App\Models\BiolinkItem;
+use App\Models\DomainRequest;
 use App\Services\AnalyticsExportService;
 use App\Services\AnalyticsService;
 use Illuminate\Http\Request;
@@ -22,7 +23,15 @@ class BiolinkController extends Controller
     {
         $biolink = $request->user()->biolink;
 
-        return view('dashboard.biolink.settings', compact('biolink'));
+        // Custom-domain status for the "Domain sendiri" info card.
+        $user = $request->user();
+        $domain = $user->domains()->first();
+        $hasOwnDomain = $domain !== null;
+        $latestRequest = $user->domainRequests()->latest()->first();
+        $hasPendingRequest = $latestRequest !== null
+            && $latestRequest->status === DomainRequest::STATUS_PENDING;
+
+        return view('dashboard.biolink.settings', compact('biolink', 'domain', 'hasOwnDomain', 'hasPendingRequest', 'latestRequest'));
     }
 
     public function update(Request $request)

@@ -70,14 +70,6 @@ class AdminDomainRequestController extends Controller
     {
         abort_unless($domainRequest->isPending(), 409, 'Request ini sudah direview.');
 
-        $data = $request->validate([
-            'subject' => ['required', 'string', 'max:255'],
-            'body' => ['required', 'string', 'max:5000'],
-        ], [
-            'subject.required' => 'Subjek email wajib diisi.',
-            'body.required' => 'Isi email wajib diisi.',
-        ]);
-
         if (Domain::where('user_id', $domainRequest->user_id)->exists()) {
             throw ValidationException::withMessages([
                 'host' => 'User ini sudah memiliki 1 domain. Hapus domain lama terlebih dahulu atau tolak request ini.',
@@ -105,8 +97,11 @@ class AdminDomainRequestController extends Controller
             'status' => DomainRequest::STATUS_ACCEPTED,
             'domain_id' => $domain->id,
             'reviewed_at' => now(),
-            'mail_subject' => $data['subject'],
-            'mail_body' => $data['body'],
+            'mail_subject' => "Domain {$host} disetujui",
+            'mail_body' => "Halo {$domainRequest->full_name},\n\n"
+                ."Permintaan custom domain kamu untuk {$host} sudah DISETUJUI.\n\n"
+                ."Langkah berikutnya: buka menu Req Domain di dashboard kamu untuk melihat panduan verifikasi DNS (CNAME + TXT), lalu verifikasi domain kamu dari halaman tersebut.\n\n"
+                ."Terima kasih sudah mendukung proyek ini.",
         ]);
 
         return redirect()->route('admin.domain-requests.show', $domainRequest)
@@ -117,19 +112,13 @@ class AdminDomainRequestController extends Controller
     {
         abort_unless($domainRequest->isPending(), 409, 'Request ini sudah direview.');
 
-        $data = $request->validate([
-            'subject' => ['required', 'string', 'max:255'],
-            'body' => ['required', 'string', 'max:5000'],
-        ], [
-            'subject.required' => 'Subjek email wajib diisi.',
-            'body.required' => 'Isi email wajib diisi.',
-        ]);
-
         $domainRequest->update([
             'status' => DomainRequest::STATUS_DECLINED,
             'reviewed_at' => now(),
-            'mail_subject' => $data['subject'],
-            'mail_body' => $data['body'],
+            'mail_subject' => 'Update request custom domain',
+            'mail_body' => "Halo {$domainRequest->full_name},\n\n"
+                ."Mohon maaf, permintaan custom domain kamu untuk {$domainRequest->requested_host} belum dapat disetujui saat ini.\n\n"
+                ."Terima kasih sudah menghubungi kami.",
         ]);
 
         return redirect()->route('admin.domain-requests.show', $domainRequest)

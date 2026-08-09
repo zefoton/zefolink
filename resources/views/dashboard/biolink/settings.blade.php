@@ -13,6 +13,98 @@
             </div>
         @endif
 
+{{-- Domain sendiri (custom domain, donation-gated) --}}
+        <div class="organic-card">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="font-semibold text-ink-100">Domain Sendiri</h2>
+                @if ($domain && $domain->is_verified)
+                    <span class="badge bg-emerald-900/20 border border-emerald-700/60 px-3 py-1.5 text-emerald-300">
+                        <x-icon name="check" class="h-3.5 w-3.5" /> Terverifikasi
+                    </span>
+                @elseif ($domain)
+                    <span class="badge bg-blue-900/20 border border-blue-700/60 px-3 py-1.5 text-blue-300">
+                        <x-icon name="clock" class="h-3.5 w-3.5" /> Menunggu Verifikasi DNS
+                    </span>
+                @elseif ($hasPendingRequest)
+                    <span class="badge bg-amber-900/20 border border-amber-700/60 px-3 py-1.5 text-amber-300">
+                        <x-icon name="clock" class="h-3.5 w-3.5" /> Diproses Admin
+                    </span>
+                @endif
+            </div>
+
+            <p class="mt-2 text-sm leading-relaxed text-ink-400">
+                Default biolink kamu:
+                <code class="code">{{ $biolink?->publicUrl() ?? \App\Support\SiteSettings::baseUrl().'/@'.auth()->user()->username }}</code>. Dengan domain sendiri, biolink
+                tampil tanpa <code class="code">/@username</code> — langsung di root domain milikmu.
+            </p>
+
+            @if ($domain && $domain->is_verified)
+                <div class="mt-4 flex items-center gap-3 rounded-input bg-ink-900 p-3">
+                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-chip bg-emerald-500/15 text-emerald-300">
+                        <x-icon name="globe" class="h-3.5 w-3.5" />
+                    </span>
+                    <div class="min-w-0">
+                        <p class="truncate font-mono text-sm text-ice-300">{{ $domain->baseUrl() }}</p>
+                        <p class="text-xs text-ink-400">
+                            {{ $domain->targetsBiolink() ? 'Biolink kamu tampil langsung di root domain.' : 'Domain siap dipakai untuk shortlink.' }}
+                        </p>
+                    </div>
+                </div>
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <a href="{{ route('shortlinks.create') }}" class="btn-secondary">
+                        <x-icon name="link" class="h-4 w-4" /> Buat Shortlink
+                    </a>
+                    @if ($latestRequest)
+                        <a href="{{ route('domain-requests.show', $latestRequest) }}" class="btn-ghost">
+                            <x-icon name="globe" class="h-4 w-4" /> Detail Domain
+                        </a>
+                    @endif
+                </div>
+            @elseif ($domain)
+                <div class="mt-4 rounded-input border border-blue-700/60 bg-blue-500/10 p-4 text-sm text-blue-200">
+                    <p class="flex items-start gap-2">
+                        <x-icon name="clock" class="mt-0.5 h-4 w-4 shrink-0" />
+                        <span>
+                            Domain <code class="font-mono">{{ $domain->host }}</code> sudah disetujui.
+                            Tambahkan dua record DNS lalu verifikasi supaya domain aktif.
+                        </span>
+                    </p>
+                </div>
+                @if ($latestRequest)
+                    <a href="{{ route('domain-requests.show', $latestRequest) }}" class="btn-primary mt-4">
+                        <x-icon name="globe" class="h-4 w-4" /> Verifikasi DNS Sekarang
+                    </a>
+                @endif
+            @elseif ($hasPendingRequest)
+                <div class="mt-4 rounded-input border border-amber-700/60 bg-amber-500/10 p-4 text-sm text-amber-200">
+                    <p class="flex items-start gap-2">
+                        <x-icon name="clock" class="mt-0.5 h-4 w-4 shrink-0" />
+                        <span>
+                            Request domain kamu sedang ditinjau admin. Begitu disetujui, langkah
+                            verifikasi DNS akan tersedia di menu Req Domain.
+                        </span>
+                    </p>
+                </div>
+                <a href="{{ route('domain-requests.index') }}" class="btn-secondary mt-4">
+                    <x-icon name="globe" class="h-4 w-4" /> Cek Status Request
+                </a>
+            @else
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-input border border-ink-700 bg-ink-900 p-4">
+                    <p class="max-w-md text-sm leading-relaxed text-ink-400">
+                        Custom domain adalah bentuk dukungan ke BeznLink. Ajukan request, donasi,
+                        lalu verifikasi DNS — domain langsung aktif untuk shortlink &amp; biolink.
+                    </p>
+                    <a href="{{ route('domain-requests.create') }}" class="btn-primary shrink-0">
+                        <x-icon name="globe" class="h-4 w-4" /> Ajukan Domain
+                    </a>
+                </div>
+                <a href="{{ config('shortlink.donate_url') }}" target="_blank" rel="noopener noreferrer"
+                   class="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-iris-200 transition-colors duration-fast hover:text-iris-100">
+                    <x-icon name="heart" class="h-3.5 w-3.5" /> Donasi &amp; dukung pengembangan
+                </a>
+            @endif
+        </div>
+
         <div class="organic-card">
             <form method="POST" action="{{ route('biolink.update') }}" class="space-y-5" enctype="multipart/form-data">
                 @csrf @method('PUT')

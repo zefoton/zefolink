@@ -8,12 +8,12 @@
             Simple, dan <span class="bg-gradient-ice bg-clip-text text-transparent">gratis selamanya</span>.
         </h1>
         <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-ink-400">
-            BeznLink gratis untuk semua orang. Kami hanya menawarkan dua pilihan tambahan:
-            donasi untuk mendukung pengembangan, atau self-hosting dengan akses ke source code.
+            BeznLink gratis untuk semua orang. Hanya ada satu pilihan tambahan: donasi untuk
+            mendukung pengembangan — dan sebagai ucapan terima kasih, kamu bisa memakai domain sendiri.
         </p>
     </div>
 
-    <div class="mt-12 grid grid-cols-1 gap-4 md:grid-cols-3">
+    <div class="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">
         {{-- Paket Gratis --}}
         <div class="organic-card flex flex-col shadow-[inset_0_0_0_1px_rgba(178,213,255,0.35)]">
             <div class="flex items-center justify-between">
@@ -48,15 +48,15 @@
             </div>
         </div>
 
-        {{-- Donasi --}}
-        <div class="organic-card flex flex-col">
+        {{-- Donasi (custom domain) --}}
+        <div class="organic-card flex flex-col shadow-[inset_0_0_0_1px_rgba(178,213,255,0.35)]">
             <div class="flex items-center justify-between">
                 <h2 class="text-xl font-medium tracking-tightest text-ink-50">Donasi</h2>
                 <span class="badge">
                     <x-icon name="heart" class="inline h-3 w-3" /> Terima kasih
                 </span>
             </div>
-            <p class="mt-2 text-sm text-ink-400">Bantu Komputasi dan Pengembangan.</p>
+            <p class="mt-2 text-sm text-ink-400">Dukung pengembangan — dan dapatkan custom domain.</p>
             <div class="mt-4 flex items-baseline gap-1">
                 <span class="text-4xl font-medium tracking-tightest text-ink-50">Berapapun</span>
                 <span class="text-sm text-ink-400">/ sekali</span>
@@ -64,10 +64,12 @@
 
             <ul class="mt-6 space-y-3 text-sm text-ink-200">
                 @foreach ([
-                    'Membantu menutup biaya server & komputasi',
-                    'Mendukung pengembangan fitur baru',
+                    'Custom domain untuk shortlink &amp; biolink kamu',
+                    'Biolink tampil langsung di root domain milikmu',
+                    'Shortlink ber-brand dengan domain sendiri',
+                    'Verifikasi DNS sendiri setelah disetujui',
+                    'Membantu menutup biaya server &amp; komputasi',
                     'Membantu aplikasi tetap gratis untuk semua',
-                    'Doa & dukungan kamu sangat berarti',
                 ] as $item)
                     <li class="flex items-start gap-2">
                         <x-icon name="heart" class="mt-0.5 h-4 w-4 shrink-0 text-iris-200" />
@@ -76,54 +78,15 @@
                 @endforeach
             </ul>
 
-            <div class="mt-8 flex flex-1 items-end">
-                <a href="{{ config('shortlink.donate_url') }}" target="_blank" rel="noopener noreferrer" class="btn-accent w-full">
+            <div class="mt-8 flex flex-1 flex-col items-end gap-2">
+                <a href="{{ route('domain-requests.create') }}" class="btn-primary w-full text-center">
+                    <x-icon name="globe" class="h-4 w-4" /> Ajukan Domain Kustom
+                </a>
+                <a href="{{ config('shortlink.donate_url') }}" target="_blank" rel="noopener noreferrer" class="btn-accent w-full text-center">
                     <x-icon name="heart" class="h-4 w-4" /> Donasi Sekarang
                 </a>
             </div>
-        </div>
-
-        {{-- Self-Hosting & Source Code --}}
-        <div class="organic-card flex flex-col shadow-[inset_0_0_0_1px_rgba(178,213,255,0.35)]">
-            <div class="flex items-center justify-between">
-                <h2 class="text-xl font-medium tracking-tightest text-ink-50">Self-Hosting &amp; Source Code</h2>
-                <span class="badge badge-accent">Promo</span>
-            </div>
-            <p class="mt-2 text-sm text-ink-400">
-                Deploy di server sendiri dengan setup gratis di VPS, plus akses penuh ke source code.
-            </p>
-            <div class="mt-4">
-                <div class="flex items-baseline gap-2">
-                    <span class="text-4xl font-medium tracking-tightest text-ink-50">Rp 1.499.999</span>
-                    <span class="text-sm text-ink-400">/ sekali</span>
-                </div>
-                <p class="mt-1 text-sm text-ink-500">
-                    <s class="text-ink-400">Rp 10.000.000</s>
-                    <span class="badge badge-success ml-1">Diskon 85%</span>
-                </p>
-            </div>
-
-            <ul class="mt-6 space-y-3 text-sm text-ink-200">
-                @foreach ([
-                    'Full source code aplikasi (Laravel + Blade + Tailwind)',
-                    'Free setup di VPS kamu — kami bantu instalasi sampai jalan',
-                    'Support langsung dengan tim kami',
-                    'Panduan & dukungan instalasi self-hosting (Docker)',
-                    'Kustomisasi fitur, desain, atau nama brand sendiri',
-                    'Kontrol penuh atas data & server kamu',
-                    'Domain sendiri bisa langsung dipakai',
-                ] as $item)
-                    <li class="flex items-start gap-2">
-                        <x-icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-ice-300" />
-                        {{ $item }}
-                    </li>
-                @endforeach
-            </ul>
-
-            <div class="mt-8 flex flex-1 flex-col items-end gap-2">
-                <a href="{{ route('selfhost') }}" class="btn-accent w-full text-center">Detail &amp; Info Lisensi</a>
-                <a href="mailto:support@beznproject.com?subject=Self-Hosting%20BeznLink" class="btn-secondary w-full text-center">Hubungi Support</a>
-            </div>
+            <p class="mt-3 text-center text-xs text-ink-500">Ajukan request dulu, lalu donasi &amp; verifikasi DNS.</p>
         </div>
     </div>
 
@@ -147,21 +110,6 @@
                 </a>
             </div>
         </div>
-    </div>
-
-    {{-- Lisensi self-hosting --}}
-    <div class="mx-auto mt-8 max-w-3xl rounded-card bg-amber-500/5 p-6 text-sm text-ink-200 shadow-[inset_0_0_0_1px_rgba(245,158,11,0.25)]">
-        <h3 class="flex items-center gap-2 font-semibold text-amber-300">
-            <x-icon name="file-text" class="h-4 w-4" /> Tentang lisensi &amp; kustomisasi
-        </h3>
-        <p class="mt-2 leading-relaxed">
-            Pembeli boleh <strong class="text-ink-50">mengkustomisasi source code penuh</strong> untuk kebutuhan
-            perusahaan mereka sendiri — fitur, desain, dan nama brand. Bezn Project
-            <strong class="text-ink-50">tetap memegang akses penuh</strong> ke source code aslinya dan
-            <strong class="text-ink-50">tidak menutup layanan BeznLink</strong> (bezn.me) — website publik tetap
-            berjalan dan dikembangkan. Penjualan bersifat non-eksklusif; source code tidak boleh dijual kembali.
-            <a href="{{ route('selfhost') }}" class="text-ice-300 underline decoration-ice-300/30 underline-offset-4 transition-colors duration-fast hover:text-ice-200">Baca detail lengkap</a>.
-        </p>
     </div>
 
     <div class="mt-10 text-center text-sm text-ink-400">

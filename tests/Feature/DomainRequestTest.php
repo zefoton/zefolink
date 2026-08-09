@@ -268,10 +268,7 @@ class DomainRequestTest extends TestCase
         $request = DomainRequest::factory()->for($user)->create(['requested_host' => 'links.brand.com']);
 
         $this->actingAs($this->admin())
-            ->post(route('admin.domain-requests.accept', $request), [
-                'subject' => 'Domain disetujui',
-                'body' => 'Silakan verifikasi DNS.',
-            ])
+            ->post(route('admin.domain-requests.accept', $request))
             ->assertRedirect(route('admin.domain-requests.show', $request));
 
         $this->assertDatabaseHas('domains', [
@@ -283,8 +280,7 @@ class DomainRequestTest extends TestCase
         $this->assertDatabaseHas('domain_requests', [
             'id' => $request->id,
             'status' => DomainRequest::STATUS_ACCEPTED,
-            'mail_subject' => 'Domain disetujui',
-            'mail_body' => 'Silakan verifikasi DNS.',
+            'mail_subject' => 'Domain links.brand.com disetujui',
         ]);
     }
 
@@ -295,10 +291,7 @@ class DomainRequestTest extends TestCase
         $request = DomainRequest::factory()->for($user)->create(['requested_host' => 'links.lain.com']);
 
         $this->actingAs($this->admin())
-            ->post(route('admin.domain-requests.accept', $request), [
-                'subject' => 'Domain disetujui',
-                'body' => 'Silakan verifikasi DNS.',
-            ])
+            ->post(route('admin.domain-requests.accept', $request))
             ->assertSessionHasErrors('host');
 
         $this->assertDatabaseHas('domain_requests', [
@@ -312,10 +305,7 @@ class DomainRequestTest extends TestCase
         $request = DomainRequest::factory()->for($this->user())->declined()->create();
 
         $this->actingAs($this->admin())
-            ->post(route('admin.domain-requests.accept', $request), [
-                'subject' => 'Domain disetujui',
-                'body' => 'Silakan verifikasi DNS.',
-            ])
+            ->post(route('admin.domain-requests.accept', $request))
             ->assertStatus(409);
     }
 
@@ -325,17 +315,13 @@ class DomainRequestTest extends TestCase
         $request = DomainRequest::factory()->for($user)->create(['requested_host' => 'links.brand.com']);
 
         $this->actingAs($this->admin())
-            ->post(route('admin.domain-requests.decline', $request), [
-                'subject' => 'Update request',
-                'body' => 'Mohon maaf, belum dapat disetujui.',
-            ])
+            ->post(route('admin.domain-requests.decline', $request))
             ->assertRedirect(route('admin.domain-requests.show', $request));
 
         $this->assertDatabaseHas('domain_requests', [
             'id' => $request->id,
             'status' => DomainRequest::STATUS_DECLINED,
-            'mail_subject' => 'Update request',
-            'mail_body' => 'Mohon maaf, belum dapat disetujui.',
+            'mail_subject' => 'Update request custom domain',
         ]);
     }
 
@@ -348,6 +334,30 @@ class DomainRequestTest extends TestCase
             ->assertRedirect(route('admin.domain-requests'));
 
         $this->assertDatabaseMissing('domain_requests', ['id' => $request->id]);
+    }
+
+    public function test_admin_show_page_renders_ready_to_copy_message_after_review(): void
+    {
+        $user = $this->user();
+        $admin = $this->admin();
+        $request = DomainRequest::factory()->for($user)->create(['requested_host' => 'links.brand.com']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.domain-requests.show', $request))
+            ->assertOk()
+            ->assertSee('Setujui Request')
+            ->assertSee('Tolak Request')
+            ->assertDontSee('Isi email');
+
+        $this->actingAs($admin)
+            ->post(route('admin.domain-requests.accept', $request));
+
+        $this->actingAs($admin)
+            ->get(route('admin.domain-requests.show', $request))
+            ->assertOk()
+            ->assertSee('Domain links.brand.com disetujui')
+            ->assertSee('Kirim via Email')
+            ->assertSee('Salin Teks');
     }
 
     public function test_user_can_verify_dns_after_acceptance(): void

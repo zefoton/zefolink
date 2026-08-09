@@ -358,3 +358,63 @@
 .dev-docs-prose a:hover {
     color: #C1DDFF;
 }
+
+/* =========================================================
+ * Cetak / Simpan PDF — hanya panduan verifikasi DNS
+ * ========================================================= */
+@media print {
+    body {
+        background: #ffffff !important;
+    }
+    body * {
+        visibility: hidden;
+    }
+    .dns-guide,
+    .dns-guide * {
+        visibility: visible;
+    }
+    .dns-guide {
+        position: absolute;
+        inset: 0 auto auto 0;
+        width: 100%;
+        max-width: none;
+        background: #ffffff !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        color: #111827 !important;
+        padding: 0;
+    }
+    .dns-guide h3,
+    .dns-guide p,
+    .dns-guide span,
+    .dns-guide label,
+    .dns-guide strong,
+    .dns-guide .text-ink-50,
+    .dns-guide .text-ink-100,
+    .dns-guide .text-ink-200,
+    .dns-guide .text-ink-300,
+    .dns-guide .text-ink-400,
+    .dns-guide .text-ink-500,
+    .dns-guide .text-ice-100,
+    .dns-guide .text-ice-200,
+    .dns-guide .text-ice-300 {
+        color: #111827 !important;
+    }
+    .dns-guide code,
+    .dns-guide .code,
+    .dns-guide .rounded-input {
+        background: #f3f4f6 !important;
+        color: #111827 !important;
+        border: 1px solid #d1d5db !important;
+    }
+    .dns-guide .rounded-full {
+        background: #111827 !important;
+        color: #ffffff !important;
+    }
+    .dns-guide .btn-secondary,
+    .dns-guide button[type="button"],
+    .dns-guide a,
+    .dns-guide svg {
+        display: none !important;
+    }
+}

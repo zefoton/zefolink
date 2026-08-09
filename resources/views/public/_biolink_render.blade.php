@@ -204,7 +204,12 @@
             @endforelse
         </div>
 
-        <a href="{{ url('/') }}" class="mt-10 text-xs {{ $dark ? 'text-gray-400' : 'text-gray-400' }}">
+        <a href="{{ config('shortlink.donate_url') }}" target="_blank" rel="noopener noreferrer"
+           class="mt-8 inline-flex items-center gap-1.5 text-xs font-medium {{ $dark ? 'text-gray-400 hover:text-gray-200' : 'text-gray-500 hover:text-gray-700' }} transition-colors duration-fast">
+            <x-icon name="heart" class="h-3.5 w-3.5" /> Dukung BeznLink
+        </a>
+
+        <a href="{{ url('/') }}" class="mt-2 text-xs text-gray-400">
             <img src="{{ asset('img/logo.png') }}" alt="BeznLink" class="inline h-4 w-4 object-contain -mt-0.5" /> Powered by BeznLink
         </a>
     </div>

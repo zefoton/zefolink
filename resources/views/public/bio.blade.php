@@ -189,6 +189,64 @@
     </div>
 </section>
 
+{{-- Custom domain --}}
+<section class="mx-auto max-w-6xl px-4 pb-16">
+    <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
+        <div>
+            <span class="badge badge-accent">Custom Domain</span>
+            <h2 class="mt-4 text-title text-ink-50">Biolink tampil di domain sendiri</h2>
+            <p class="mt-3 text-sm leading-relaxed text-ink-400">
+                Daripada <code class="code">{{ \App\Support\SiteSettings::baseHost() }}/@username</code>,
+                biolink kamu bisa tampil langsung di root domain milikmu — misalnya
+                <code class="code">https://namakamu.id</code>. Terlihat jauh lebih profesional untuk brand.
+            </p>
+            <ul class="mt-6 space-y-3 text-sm text-ink-200">
+                @foreach ([
+                    ['globe', 'Biolink langsung di root domain tanpa /@username'],
+                    ['link', 'Shortlink ber-brand memakai domain yang sama'],
+                    ['heart', 'Cara mendapatkannya: ajukan request &amp; donasi'],
+                ] as [$icon, $label])
+                    <li class="flex items-start gap-3">
+                        <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-chip bg-ice-300/12 text-ice-300">
+                            <x-icon :name="$icon" class="h-3.5 w-3.5" />
+                        </span>
+                        {{ $label }}
+                    </li>
+                @endforeach
+            </ul>
+            <a href="{{ route('domain-requests.create') }}" class="btn-primary mt-8">
+                <x-icon name="globe" class="h-4 w-4" /> Ajukan Domain Kustom
+            </a>
+        </div>
+        <div class="organic-card">
+            <div class="flex items-center justify-between">
+                <h3 class="text-subhead text-ink-50">Contoh hasil</h3>
+                <span class="badge bg-ice-300 text-ink-950 text-[10px]">VERIFIED</span>
+            </div>
+            <div class="mt-4 space-y-2">
+                <div class="flex items-center gap-3 rounded-input bg-ink-900 p-3">
+                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-chip text-ink-400"><x-icon name="user" class="h-3.5 w-3.5" /></span>
+                    <div class="min-w-0">
+                        <p class="truncate font-mono text-sm text-ice-300">https://namakamu.id</p>
+                        <p class="text-xs text-ink-500">Biolink tampil langsung di root domain</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 rounded-input bg-ink-900 p-3">
+                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-chip text-ink-400"><x-icon name="link" class="h-3.5 w-3.5" /></span>
+                    <div class="min-w-0">
+                        <p class="truncate font-mono text-sm text-ice-300">https://namakamu.id/toko</p>
+                        <p class="text-xs text-ink-500">Shortlink ber-brand dari domain yang sama</p>
+                    </div>
+                </div>
+            </div>
+            <p class="mt-4 text-xs leading-relaxed text-ink-500">
+                Custom domain adalah bentuk dukungan ke BeznLink: ajukan request, donasi,
+                lalu verifikasi DNS — domain langsung aktif.
+            </p>
+        </div>
+    </div>
+</section>
+
 {{-- FAQ --}}
 <section class="mx-auto max-w-3xl px-4 pb-16">
     <h2 class="text-center text-title text-ink-50">Pertanyaan umum</h2>
@@ -198,6 +256,7 @@
             ['Apakah perlu kartu kredit?', 'Tidak. Cukup daftar dengan nama, username, dan email.'],
             ['Bisakah memakai username sendiri?', 'Bisa. Username kamu menjadi alamat halaman: '. \App\Support\SiteSettings::baseHost() .'/@kamu. Username juga dipakai untuk login.'],
             ['Bagaimana dengan shortlink?', 'Satu akun untuk semua: shortlink dengan analytics, QR code, password, dan kadaluarsa, plus halaman biolink.'],
+            ['Bisakah memakai domain sendiri untuk biolink?', 'Bisa. Domain kustom tersedia lewat donasi: ajukan request di halaman Req Domain, lalu verifikasi DNS — biolink kamu tampil langsung di root domain milikmu.'],
         ] as [$q, $a])
             <details class="group rounded-card bg-ink-800 p-4 shadow-hairline transition-colors duration-fast hover:bg-ink-700/40">
                 <summary class="cursor-pointer font-semibold text-ink-50 transition-colors duration-fast group-hover:text-ice-300">{{ $q }}</summary>

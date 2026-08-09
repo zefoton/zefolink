@@ -34,8 +34,6 @@ Route::view('/docs', 'public.docs')->middleware(['resolve-custom-domain', 'track
 Route::view('/contact', 'public.contact')->middleware(['resolve-custom-domain', 'track-visit'])->name('contact');
 Route::view('/pricing', 'public.pricing')->middleware(['resolve-custom-domain', 'track-visit'])->name('pricing');
 Route::view('/bio', 'public.bio')->middleware(['resolve-custom-domain', 'track-visit'])->name('bio');
-Route::view('/self-hosting', 'public.selfhost')->middleware(['resolve-custom-domain', 'track-visit'])->name('selfhost');
-Route::view('/self-hosting/docs', 'public.selfhost-docs')->middleware(['resolve-custom-domain', 'track-visit'])->name('selfhost.docs');
 Route::get('/report', [ReportController::class, 'create'])->middleware(['resolve-custom-domain', 'track-visit'])->name('report');
 Route::post('/report', [ReportController::class, 'store'])->name('report.store')
     ->middleware('throttle:30,1');
@@ -46,7 +44,7 @@ Route::post('/report/bug', [ReportController::class, 'storeBug'])->name('report.
 // XML sitemap of public marketing pages (shortlinks/biolinks are excluded on purpose).
 Route::get('/sitemap.xml', function () {
     $base = rtrim(SiteSettings::baseUrl(), '/');
-    $pages = ['/', '/pricing', '/self-hosting', '/self-hosting/docs', '/docs', '/contact', '/report', '/privacy', '/terms'];
+    $pages = ['/', '/pricing', '/docs', '/contact', '/report', '/privacy', '/terms'];
     $loc = fn (string $path) => $base.$path;
 
     return response()

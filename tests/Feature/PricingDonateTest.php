@@ -15,19 +15,29 @@ class PricingDonateTest extends TestCase
         $this->get(route('pricing'))
             ->assertOk()
             ->assertSee('Donasi')
-            ->assertSee('Bantu Komputasi dan Pengembangan')
-            ->assertSee('teer.id/beznproject');
+            ->assertSee('custom domain')
+            ->assertSee('Ajukan Domain Kustom')
+            ->assertSee('teer.id/beznproject')
+            ->assertSee('Donasi Sekarang');
     }
 
-    public function test_pricing_page_shows_selfhost_discount(): void
+    public function test_pricing_page_lists_gratis_tier(): void
     {
         $this->get(route('pricing'))
             ->assertOk()
-            ->assertSee('Rp 1.499.999')
-            ->assertSee('Rp 10.000.000')
-            ->assertSee('Diskon 85%')
-            ->assertSee('Free setup di VPS')
-            ->assertSee('Support langsung');
+            ->assertSee('Gratis')
+            ->assertSee('Rp 0')
+            ->assertSee('Mulai Gratis Sekarang');
+    }
+
+    public function test_pricing_page_no_longer_mentions_selfhosting(): void
+    {
+        $this->get(route('pricing'))
+            ->assertOk()
+            ->assertDontSee('Self-Hosting')
+            ->assertDontSee('Rp 1.499.999')
+            ->assertDontSee('Rp 10.000.000')
+            ->assertDontSee('Free setup di VPS');
     }
 
     public function test_public_navbar_and_footer_link_to_donation(): void
@@ -56,11 +66,6 @@ class PricingDonateTest extends TestCase
     public function test_dashboard_sidebar_links_to_donation(): void
     {
         $user = User::factory()->create(['username' => 'sidb']);
-        $user->shortlinks()->create([
-            'original_url' => 'https://example.com',
-            'short_code' => 'sidbar',
-            'is_active' => true,
-        ]);
 
         $this->actingAs($user)
             ->get(route('dashboard'))

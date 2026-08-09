@@ -810,7 +810,6 @@ class AdminController extends Controller
         'backup' => ['title' => 'Database, Backup & Restore', 'desc' => 'PostgreSQL, skrip cadangan, dan pemulihan.'],
         'deploy' => ['title' => 'Deploy: start.sh & Docker', 'desc' => 'Menjalankan produksi di VPS.'],
         'publik' => ['title' => 'Mode Publik (PORT=80, Cloudflare, Reverse Proxy)', 'desc' => 'Menembus port 80/443 dan di belakang proxy.'],
-        'selfhosting' => ['title' => 'Self-Hosting untuk Pembeli Source Code', 'desc' => 'Spesifikasi VPS, port, dan catatan penting.'],
         'pindah-server' => ['title' => 'Pindah Server (Migrasi)', 'desc' => 'Memindahkan seluruh data ke server baru.'],
         'testing' => ['title' => 'Testing', 'desc' => 'Menjalankan suite pengujian.'],
         'troubleshooting' => ['title' => 'Troubleshooting', 'desc' => 'Masalah umum dan solusinya.'],

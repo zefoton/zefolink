@@ -1,10 +1,28 @@
 @php
     $name = $domain->dnsName();
     $target = $mainDomain;
+    $txt = $domain->expectedTxt();
+    $guideText = "PANDUAN VERIFIKASI DNS — {$domain->host}\n"
+        . "CNAME + TXT untuk {$domain->host} menuju {$target}\n"
+        . "\n"
+        . "1. Masuk ke akun penyedia DNS domain {$domain->host} (mis. Cloudflare, Niagahoster, Namecheap, Hostinger), lalu login dengan akun pemilik domain.\n"
+        . "2. Pilih domain {$domain->host}, lalu buka menu DNS Management / DNS Records / Zone DNS.\n"
+        . "3. Tambahkan record CNAME:\n"
+        . "   Name / Host : {$name}\n"
+        . "   Value / Target : {$target}\n"
+        . "4. Tambahkan record TXT (bukti kepemilikan):\n"
+        . "   Name / Host : {$name}\n"
+        . "   Value / Content : {$txt}\n"
+        . "5. Tunggu DNS menyebar (beberapa menit sampai 24 jam), lalu kembali ke halaman Req Domain di dashboard dan klik tombol verifikasi.\n"
+        . "\n"
+        . "Ringkasan:\n"
+        . "   Domain : {$domain->host}\n"
+        . "   Target : {$target}\n"
+        . "   TXT    : {$txt}";
 @endphp
 
-<div class="space-y-4 rounded-card border border-ink-700 bg-ink-900 p-5">
-    <div class="flex items-start justify-between gap-3">
+<div class="dns-guide space-y-4 rounded-card border border-ink-700 bg-ink-900 p-5">
+    <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
             <h3 class="font-semibold text-ink-50">Panduan Verifikasi DNS</h3>
             <p class="mt-1 text-xs leading-relaxed text-ink-400">
@@ -12,10 +30,18 @@
                 menyebar (beberapa menit sampai 24 jam) sebelum bisa diverifikasi.
             </p>
         </div>
-        <button type="button" onclick="window.print()"
-                class="btn-secondary shrink-0 text-sm">
-            <x-icon name="file-down" class="h-4 w-4" /> Cetak / Simpan PDF
-        </button>
+        <div class="flex flex-wrap items-center gap-2" x-data="{ copied: '' }">
+            <button type="button"
+                    @click="copyToClipboard(@js($guideText)); copied = 'guide'; setTimeout(() => copied = '', 2000)"
+                    class="btn-secondary shrink-0 text-sm">
+                <span x-show="copied !== 'guide'"><x-icon name="copy" class="h-4 w-4" /> Salin Teks</span>
+                <span x-show="copied === 'guide'" x-cloak class="text-emerald-300"><x-icon name="check" class="h-4 w-4" /> Tersalin</span>
+            </button>
+            <button type="button" onclick="window.print()"
+                    class="btn-secondary shrink-0 text-sm print:hidden">
+                <x-icon name="file-down" class="h-4 w-4" /> Cetak / Simpan PDF
+            </button>
+        </div>
     </div>
 
     {{-- Step 1 — login provider --}}

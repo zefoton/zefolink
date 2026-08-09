@@ -275,13 +275,16 @@
                 <a href="{{ route('domain-requests.create') }}" class="btn-primary">
                     <x-icon name="globe" class="h-4 w-4" /> Ajukan Domain
                 </a>
+                <a href="{{ config('shortlink.donate_url') }}" target="_blank" rel="noopener noreferrer" class="btn-accent">
+                    <x-icon name="heart" class="h-4 w-4" /> Donasi &amp; Aktifkan
+                </a>
                 <a href="{{ route('contact') }}" class="btn-ghost">
-                    <x-icon name="mail" class="h-4 w-4" /> Butuh custom domain? Hubungi admin
+                    <x-icon name="mail" class="h-4 w-4" /> Hubungi admin
                 </a>
             </div>
             <p class="mt-4 text-xs leading-relaxed text-ink-500">
-                Domain kustom dikelola bersama admin. Ajukan request, lakukan donasi, lalu verifikasi DNS — setelah
-                terverifikasi, domain langsung bisa dipakai.
+                Custom domain adalah bentuk dukungan ke BeznLink. Ajukan request, lakukan donasi, lalu
+                verifikasi DNS — setelah terverifikasi, domain langsung bisa dipakai untuk shortlink &amp; biolink.
             </p>
         </div>
     </div>

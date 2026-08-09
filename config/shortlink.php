@@ -8,9 +8,9 @@ return [
     |--------------------------------------------------------------------------
     |
     | The default domain used to build short links, e.g. "https://bezn.me" or,
-    | in a self-hosted setup, "http://123.45.67.89:8000". Falls back to APP_URL
-    | when SHORTLINK_BASE_URL is not set. Paying users can attach their own
-    | verified domains which override this value per-link.
+    | in a local setup, "http://localhost:8000". Falls back to APP_URL
+    | when SHORTLINK_BASE_URL is not set. Users with a verified custom
+    | domain can attach it to override this value per-link.
     |
     */
     'base_url' => rtrim(env('SHORTLINK_BASE_URL') ?: env('APP_URL', 'http://localhost'), '/'),
