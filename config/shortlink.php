@@ -13,7 +13,7 @@ return [
     | verified domains which override this value per-link.
     |
     */
-    'base_url' => rtrim(env('SHORTLINK_BASE_URL', env('APP_URL', 'http://localhost')), '/'),
+    'base_url' => rtrim(env('SHORTLINK_BASE_URL') ?: env('APP_URL', 'http://localhost'), '/'),
 
     /*
     |--------------------------------------------------------------------------

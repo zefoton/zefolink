@@ -13,7 +13,8 @@
                 Kosongkan <strong class="text-gray-300">Pemilik</strong> untuk menambahkan sebagai
                 <strong class="text-gray-300">domain sistem</strong> (tersedia untuk semua user).
                 Centang <strong class="text-gray-300">Utama</strong> untuk menjadikannya domain default
-                pembuatan shortlink.
+                pembuatan shortlink. <span class="text-amber-300">Domain baru selalu dimulai belum terverifikasi</span> —
+                verifikasi DNS dulu sebelum dipakai.
             </p>
             <form method="POST" action="{{ route('admin.domains.store') }}" class="space-y-3">
                 @csrf
@@ -36,7 +37,7 @@
                         <input type="checkbox" name="is_primary" value="1" @checked(old('is_primary')) class="rounded border-gray-600 text-morph-500 bg-gray-700">
                         Utama
                     </label>
-                    <button type="submit" class="btn-morph whitespace-nowrap">Tambah</button>
+                    <button type="submit" class="btn-primary whitespace-nowrap">Tambah</button>
                 </div>
                 <x-input-error :messages="$errors->get('host')" />
             </form>
@@ -79,7 +80,7 @@
                             @if (! $domain->is_verified)
                                 <form method="POST" action="{{ route('admin.domains.verify', $domain) }}">
                                     @csrf
-                                    <button class="btn-nature text-sm">Verifikasi</button>
+                                    <button class="btn-secondary text-sm">Verifikasi</button>
                                 </form>
                             @endif
                             <form method="POST" action="{{ route('admin.domains.toggle-verify', $domain) }}">
@@ -105,15 +106,11 @@
                     </div>
 
                     @unless ($domain->is_verified)
-                        <div class="mt-3 rounded-lg bg-gray-900/60 p-3 text-xs border border-gray-700">
-                            <p class="font-semibold text-gray-200">Cara verifikasi:</p>
-                            <ol class="mt-1 list-decimal space-y-1 pl-4 text-gray-400">
-                                <li>Buat DNS record <code class="font-mono text-morph-300">A</code> / <code class="font-mono text-morph-300">CNAME</code> untuk <code class="font-mono text-morph-300">{{ $domain->host }}</code> ke server ini.</li>
-                                <li>Tambahkan DNS <code class="font-mono text-morph-300">TXT</code> record dengan nilai:
-                                    <code class="mt-1 block break-all rounded bg-gray-700 px-2 py-1 font-mono text-morph-300">{{ $domain->expectedTxt() }}</code>
-                                </li>
-                                <li>Klik <strong class="text-gray-200">Verifikasi</strong> setelah DNS menyebar, atau tandai manual.</li>
-                            </ol>
+                        <div class="mt-4">
+                            @include('dashboard.domain-requests._dns-guide', [
+                                'domain' => $domain,
+                                'mainDomain' => \App\Support\SiteSettings::baseUrl(),
+                            ])
                         </div>
                     @endunless
                 </div>

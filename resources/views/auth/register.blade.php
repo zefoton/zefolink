@@ -13,15 +13,15 @@
         <div class="mt-4" x-data="usernameChecker(@js(route('username.check')), {{ $errors->has('username') ? 'true' : 'false' }}, @js(old('username')))">
             <x-input-label for="username" value="Username" />
             <div class="mt-1 flex items-stretch">
-                <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-50 px-3 font-mono text-sm text-gray-500 dark:border-gray-600 dark:bg-gray-700">{{ \App\Support\SiteSettings::baseHost() }}/@</span>
+                <span class="inline-flex items-center rounded-l-input bg-ink-700 px-3 font-mono text-sm text-ink-300">{{ \App\Support\SiteSettings::baseHost() }}/@</span>
                 <x-text-input id="username" x-model="username" @input="check()" class="block w-full rounded-l-none font-mono" type="text" name="username" required autocomplete="off" placeholder="username" />
             </div>
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Dipakai untuk halaman biolink kamu. Huruf, angka, titik, underscore.</p>
-            <div x-show="status === 'checking'" class="mt-2 text-xs text-gray-500 dark:text-gray-400">Memeriksa ketersediaan…</div>
-            <div x-show="status === 'available'" class="mt-2 flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
+            <p class="mt-1 text-xs text-ink-400">Dipakai untuk halaman biolink kamu. Huruf, angka, titik, underscore.</p>
+            <div x-show="status === 'checking'" class="mt-2 text-xs text-ink-400">Memeriksa ketersediaan…</div>
+            <div x-show="status === 'available'" class="mt-2 flex items-center gap-1 text-xs text-emerald-400">
                 <x-icon name="check" class="h-4 w-4" /><span x-text="message"></span>
             </div>
-            <div x-show="status === 'unavailable'" class="mt-2 flex items-center gap-1 text-xs text-rose-600 dark:text-rose-400">
+            <div x-show="status === 'unavailable'" class="mt-2 flex items-center gap-1 text-xs text-rose-400">
                 <x-icon name="x" class="h-4 w-4" /><span x-text="message"></span>
             </div>
             <x-input-error :messages="$errors->get('username')" class="mt-2" />
@@ -52,10 +52,10 @@
             <x-turnstile />
         </div>
 
-        <p class="mt-4 text-xs text-gray-500 dark:text-gray-400">
+        <p class="mt-4 text-xs text-ink-400">
             Dengan mendaftar, kamu menyetujui
-            <a href="{{ route('terms') }}" target="_blank" class="underline hover:text-brand-600">Ketentuan Layanan</a> dan
-            <a href="{{ route('privacy') }}" target="_blank" class="underline hover:text-brand-600">Kebijakan Privasi</a> kami.
+            <a href="{{ route('terms') }}" target="_blank" class="text-ice-300 underline hover:text-ice-200">Ketentuan Layanan</a> dan
+            <a href="{{ route('privacy') }}" target="_blank" class="text-ice-300 underline hover:text-ice-200">Kebijakan Privasi</a> kami.
         </p>
 
         <div class="flex items-center justify-end mt-4">

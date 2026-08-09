@@ -30,9 +30,9 @@
 
         <!-- Submit row -->
         <div class="mt-4 flex items-center justify-between gap-3">
-            <p class="text-xs text-gray-500 dark:text-gray-400">
+            <p class="text-xs text-ink-400">
                 Lupa password? Baca
-                <a href="{{ route('docs') }}#bantuan" class="font-medium text-morph-500 hover:text-morph-400 transition-colors underline underline-offset-4">panduan bantuan</a>.
+                <a href="{{ route('docs') }}#bantuan" class="font-medium text-ice-300 transition-colors duration-fast hover:text-ice-200 underline underline-offset-4">panduan bantuan</a>.
             </p>
 
             <x-primary-button>
@@ -41,9 +41,9 @@
         </div>
     </form>
 
-    <div class="mt-6 border-t border-gray-200 pt-6 dark:border-gray-700">
-        <p class="text-center text-sm text-gray-500 dark:text-gray-400">Belum punya akun?</p>
-        <a href="{{ route('register') }}" class="btn-morph mt-3 flex w-full items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold ring-2 ring-morph-400 shadow-morph-lg">
+    <div class="mt-6 border-t border-ink-700 pt-6">
+        <p class="text-center text-sm text-ink-400">Belum punya akun?</p>
+        <a href="{{ route('register') }}" class="btn-primary mt-3 flex w-full items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold">
             Daftar Gratis
         </a>
     </div>

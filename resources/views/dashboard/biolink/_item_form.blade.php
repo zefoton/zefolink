@@ -35,31 +35,31 @@
             <input type="hidden" name="icon" x-model="icon" :value="icon">
             <div class="relative">
                 <button type="button" @click="iconPickerOpen = !iconPickerOpen"
-                        class="flex w-full items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-800">
-                    <span x-show="!icon" class="text-sm text-gray-400"><x-icon name="search" class="h-4 w-4 inline" /> Pilih icon…</span>
+                        class="flex w-full items-center gap-2 rounded-lg border border-ink-700 bg-ink-900 px-3 py-2">
+                    <span x-show="!icon" class="text-sm text-ink-400"><x-icon name="search" class="inline h-4 w-4" /> Pilih icon…</span>
                     @foreach ($iconGroups as $group => $icons)
                         @foreach ($icons as $name)
                             <span x-show="icon === '{{ $name }}'" class="text-xl">
-                                <x-icon :name="$name" class="h-5 w-5 inline" />
+                                <x-icon :name="$name" class="inline h-5 w-5" />
                             </span>
                         @endforeach
                     @endforeach
-                    <span class="ml-auto text-gray-400"><x-icon name="chevron-down" class="h-4 w-4" /></span>
+                    <span class="ml-auto text-ink-400"><x-icon name="chevron-down" class="h-4 w-4" /></span>
                 </button>
 
                 <div x-show="iconPickerOpen" @click.outside="iconPickerOpen = false"
-                     class="absolute z-20 mt-2 w-72 rounded-xl border border-gray-200 bg-white p-3 shadow-xl dark:border-gray-700 dark:bg-gray-900">
+                     class="absolute z-20 mt-2 w-72 rounded-xl border border-ink-700 bg-ink-900 p-3 shadow-soft">
                     <input type="search" x-model="iconSearch" placeholder="Cari icon…" class="input mb-3">
                     <div class="max-h-56 space-y-3 overflow-y-auto pr-1">
                         @foreach ($iconGroups as $group => $icons)
                             <div>
-                                <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-400">{{ $group }}</p>
+                                <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-400">{{ $group }}</p>
                                 <div class="grid grid-cols-6 gap-1">
                                     @foreach ($icons as $name)
                                         <button type="button" title="{{ $name }}" @click="selectIcon('{{ $name }}')"
                                                 x-show="iconSearch === '' || '{{ $name }}'.includes(iconSearch.toLowerCase())"
-                                                class="flex h-9 w-9 items-center justify-center rounded-lg p-1 text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 dark:text-gray-300 dark:hover:bg-indigo-500/10"
-                                                :class="icon === '{{ $name }}' ? 'bg-indigo-50 text-indigo-600 ring-2 ring-indigo-400 dark:bg-indigo-500/10 dark:text-indigo-400' : ''">
+                                                class="flex h-9 w-9 items-center justify-center rounded-lg p-1 text-ink-200 hover:bg-ice-400/10 hover:text-ice-300"
+                                                :class="icon === '{{ $name }}' ? 'bg-ice-400/10 text-ice-300 ring-2 ring-ice-300/40' : ''">
                                             <x-icon :name="$name" class="h-5 w-5" />
                                         </button>
                                     @endforeach
@@ -72,7 +72,7 @@
         </div>
         <div>
             <label class="label">Warna Icon</label>
-            <input type="color" name="icon_color" value="{{ old('icon_color', $item->icon_color ?? '#6366f1') }}" class="h-10 w-full rounded-lg border-gray-300 dark:border-gray-600">
+            <input type="color" name="icon_color" value="{{ old('icon_color', $item->icon_color ?? '#6366f1') }}" class="h-10 w-full rounded-lg border-ink-600 bg-ink-900">
         </div>
     </div>
 
@@ -96,7 +96,7 @@
     <div x-show="type === 'video'">
         <label class="label">URL Video (YouTube / Vimeo / TikTok)</label>
         <input type="url" name="url" value="{{ old('url', $item->url ?? '') }}" placeholder="https://www.youtube.com/watch?v=…" class="input">
-        <p class="mt-1 text-xs text-gray-400">Ditampilkan sebagai embed (iframe) di halaman biolink kamu.</p>
+        <p class="mt-1 text-xs text-ink-400">Ditampilkan sebagai embed (iframe) di halaman biolink kamu.</p>
     </div>
 
     {{-- Image gallery --}}

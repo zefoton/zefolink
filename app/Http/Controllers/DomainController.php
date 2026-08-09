@@ -78,12 +78,12 @@ class DomainController extends Controller
             'host' => $host,
             'scheme' => $scheme,
             'user_id' => $ownerId,
-            'is_verified' => $isSystem, // System domains are auto-verified
+            'is_verified' => false, // domain baru selalu butuh verifikasi DNS
             'is_primary' => $isPrimary,
         ]);
 
         $ownerName = $ownerId ? User::findOrFail($ownerId)->name : 'Semua User';
-        $message = "Domain {$host} ditambahkan".($isSystem ? ' sebagai domain sistem' : " untuk akun {$ownerName}").'.';
+        $message = "Domain {$host} ditambahkan".($isSystem ? ' sebagai domain sistem' : " untuk akun {$ownerName}").'. Belum terverifikasi — ikuti langkah verifikasi di bawah.';
 
         return redirect()->route('domains.index')->with('status', $message);
     }

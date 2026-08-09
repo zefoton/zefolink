@@ -8,7 +8,7 @@
             <a href="{{ route('admin.backup') }}" class="btn-secondary text-sm"><x-icon name="download" class="h-4 w-4" /> Unduh Dump Segar</a>
             <form method="POST" action="{{ route('admin.backups.create') }}">
                 @csrf
-                <button type="submit" class="btn-nature text-sm"><x-icon name="plus" class="h-4 w-4" /> Buat Backup Sekarang</button>
+                <button type="submit" class="btn-secondary text-sm"><x-icon name="plus" class="h-4 w-4" /> Buat Backup Sekarang</button>
             </form>
         </div>
     </div>

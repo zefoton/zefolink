@@ -45,7 +45,7 @@
     $base = 'flex w-full items-center gap-3 px-5 py-3.5 text-sm font-semibold transition hover:scale-[1.02] hover:shadow-md';
     $style = match ($biolink->button_style) {
         'outline' => ($dark ? 'border border-white/40 text-white' : 'border-2 border-gray-900 text-gray-900').' rounded-xl bg-transparent',
-        'gradient' => 'rounded-xl bg-gradient-to-r from-morph-500 to-brand-500 text-white shadow',
+        'gradient' => 'rounded-xl bg-gradient-to-r from-ice-400 to-iris-300 text-ink-950 shadow',
         'rounded' => ($dark ? 'bg-white text-gray-900' : 'bg-gray-900 text-white').' rounded-full shadow',
         default => ($dark ? 'bg-white/10 text-white backdrop-blur' : 'bg-white text-gray-900 shadow').' rounded-xl',
     };
@@ -59,7 +59,7 @@
 @endif
 <div class="min-h-screen w-full px-4 py-12" style="background: {{ $bg }}; font-family: {{ $fontFamily }};">
     <div class="mx-auto flex max-w-md flex-col items-center text-center">
-        <div class="mb-4 flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-morph-500 to-brand-500 text-3xl font-bold text-white shadow-lg ring-4 ring-white/40">
+        <div class="mb-4 flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-ice-400 to-iris-300 text-3xl font-bold text-ink-950 shadow-lg ring-4 ring-white/40">
             @if ($biolink->profile_image)
                 <img src="{{ asset('storage/'.$biolink->profile_image) }}" alt="{{ $biolink->display_name ?? $biolink->username }}" loading="lazy" class="h-full w-full rounded-full object-cover">
             @else
@@ -174,7 +174,7 @@
                                     <p class="text-sm font-semibold {{ $dark ? 'text-gray-300' : 'text-gray-600' }}">{{ $priceLabel }}</p>
                                 @endif
                             </div>
-                            <span class="shrink-0 rounded-lg bg-gradient-to-r from-morph-500 to-brand-500 px-3 py-1.5 text-xs font-semibold text-white">Beli</span>
+                            <span class="shrink-0 rounded-lg bg-gradient-to-r from-ice-400 to-iris-300 px-3 py-1.5 text-xs font-semibold text-ink-950">Beli</span>
                         </div>
                     </a>
                     @continue
@@ -183,7 +183,7 @@
                 {{-- Donate button --}}
                 @if ($item->type === 'donate')
                     <a href="{{ $target($item) }}" target="_blank" rel="noopener"
-                       class="{{ $base }} mb-3 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow hover:scale-[1.02]">
+                       class="{{ $base }} mb-3 rounded-2xl bg-gradient-to-r from-ice-400 to-iris-300 text-ink-950 shadow hover:scale-[1.02]">
                         <span class="text-lg"><x-icon name="heart" class="h-5 w-5 inline" /></span>
                         <span class="flex-1">{{ $item->title }}</span>
                     </a>

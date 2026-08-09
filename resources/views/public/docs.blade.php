@@ -9,8 +9,8 @@
 
         {{-- Sidebar TOC --}}
         <aside class="lg:sticky lg:top-24 lg:self-start">
-            <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-nature-400">Daftar Isi</p>
-            <nav class="space-y-1 text-sm">
+            <p class="mb-2 text-[11px] font-medium uppercase tracking-wider text-ink-500">Daftar Isi</p>
+            <nav class="space-y-0.5 text-sm">
                 @foreach ([
                     'apa-itu' => 'Apa itu BeznLink',
                     'tanpa-login' => 'Pakai tanpa login',
@@ -24,7 +24,7 @@
                     'bantuan' => 'Bantuan & lupa password',
                     'faq' => 'FAQ',
                 ] as $id => $label)
-                    <a href="#{{ $id }}" class="block rounded-lg px-3 py-1.5 text-nature-600 hover:bg-nature-50 hover:text-nature-800 dark:text-bio-200 dark:hover:bg-gray-800 transition-colors">{{ $label }}</a>
+                    <a href="#{{ $id }}" class="block rounded-input px-3 py-1.5 text-ink-300 transition-colors duration-fast hover:bg-ink-700/50 hover:text-ink-50">{{ $label }}</a>
                 @endforeach
             </nav>
         </aside>
@@ -32,44 +32,44 @@
         {{-- Content --}}
         <div class="space-y-12">
             <div>
-                <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Dokumentasi</h1>
-                <p class="mt-3 text-lg text-nature-600 dark:text-bio-200">
+                <h1 class="text-3xl font-medium tracking-tightest text-ink-50 sm:text-4xl">Dokumentasi</h1>
+                <p class="mt-3 text-lg text-ink-300">
                     Panduan lengkap memakai BeznLink — memperpendek URL, biolink, analytics, custom domain, dan lainnya.
                 </p>
             </div>
 
             <section id="apa-itu">
-                <h2 class="text-2xl font-bold">Apa itu BeznLink?</h2>
-                <p class="mt-3 text-nature-700 dark:text-bio-100">
+                <h2 class="text-2xl font-medium tracking-tightest text-ink-50">Apa itu BeznLink?</h2>
+                <p class="mt-3 leading-relaxed text-ink-200">
                     BeznLink adalah platform <strong>shortlink</strong> (memperpendek URL) sekaligus <strong>biolink</strong>
                     (satu halaman berisi semua link kamu) dengan <strong>analytics mendalam</strong>. Kamu bisa mengubah
-                    URL panjang menjadi ringkas seperti <code class="font-mono text-nature-600">{{ $base }}/promo</code>,
+                    URL panjang menjadi ringkas seperti <code class="code">{{ $base }}/promo</code>,
                     lalu memantau setiap klik: perangkat, browser, OS, negara, dan referrer.
                 </p>
             </section>
 
             <section id="tanpa-login">
-                <h2 class="text-2xl font-bold">Pakai tanpa login</h2>
-                <p class="mt-3 text-nature-700 dark:text-bio-100">
+                <h2 class="text-2xl font-medium tracking-tightest text-ink-50">Pakai tanpa login</h2>
+                <p class="mt-3 leading-relaxed text-ink-200">
                     Kamu <strong>tidak wajib mendaftar</strong> untuk memperpendek link. Langsung dari
-                    <a href="{{ route('home') }}" class="text-nature-600 hover:text-nature-800 dark:text-bio-300 dark:hover:text-white font-medium transition-colors">halaman utama</a>:
+                    <a href="{{ route('home') }}" class="font-medium text-ice-300 underline decoration-ice-300/30 underline-offset-4 transition-colors duration-fast hover:text-ice-200">halaman utama</a>:
                 </p>
-                <ol class="mt-3 list-decimal space-y-2 pl-5 text-nature-700 dark:text-bio-100">
+                <ol class="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-ink-200">
                     <li>Tempel URL panjang di kolom "Tempel URL panjang di sini".</li>
-                    <li>(Opsional) klik <em>+ Custom code</em> untuk memilih kode sendiri, mis. <code class="font-mono">{{ $base }}/tokoku</code>.</li>
+                    <li>(Opsional) klik <em>+ Custom code</em> untuk memilih kode sendiri, mis. <code class="code">{{ $base }}/tokoku</code>.</li>
                     <li>Klik <strong>Perpendek</strong>. Link + QR code langsung siap disalin.</li>
                 </ol>
-                <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-amber-800 dark:border-amber-800/50 dark:bg-amber-900/20 dark:text-amber-300 backdrop-blur-sm">
+                <div class="mt-4 rounded-card bg-amber-500/5 p-4 text-sm leading-relaxed text-amber-200 shadow-[inset_0_0_0_1px_rgba(245,158,11,0.25)]">
                     <strong>Batasan tanpa login:</strong> kamu hanya bisa mengatur <em>custom code</em>. Link otomatis
                     <strong>kadaluarsa setelah {{ $anonMonths }} bulan</strong>, dan tidak ada password, pengaturan
                     kadaluarsa manual, maupun analytics. Untuk semua itu, cukup
-                    <a href="{{ route('register') }}" class="font-semibold underline underline-offset-4 decoration-amber-300 hover:decoration-amber-500">daftar gratis</a>.
+                    <a href="{{ route('register') }}" class="font-semibold text-amber-300 underline decoration-amber-300/30 underline-offset-4">daftar gratis</a>.
                 </div>
             </section>
 
             <section id="dengan-akun">
-                <h2 class="text-2xl font-bold">Fitur setelah login</h2>
-                <p class="mt-3 text-nature-700 dark:text-bio-100">Dengan akun (gratis), kamu mendapat:</p>
+                <h2 class="text-2xl font-medium tracking-tightest text-ink-50">Fitur setelah login</h2>
+                <p class="mt-3 leading-relaxed text-ink-200">Dengan akun (gratis), kamu mendapat:</p>
                 <ul class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                     @foreach ([
                         ['infinity', 'Link permanen', 'Tidak kadaluarsa otomatis.'],
@@ -79,108 +79,108 @@
                         ['edit', 'Kelola & edit', 'Ubah, nonaktifkan, hapus kapan saja.'],
                         ['star', 'Biolink', 'Halaman {{ $base }}/@kamu ala Linktree.'],
                     ] as [$icon, $t, $d])
-                        <li class="flex gap-3 rounded-lg border border-nature-200/50 bg-white/60 p-3 dark:border-gray-800 dark:bg-gray-800/60 backdrop-blur-sm transition-all duration-300 hover:shadow-nature hover:scale-[1.01]">
-                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-nature-100 dark:bg-gray-700 text-nature-600 dark:text-bio-300">
+                        <li class="flex gap-3 rounded-input bg-ink-800 p-3 shadow-hairline transition-colors duration-fast hover:bg-ink-700/40">
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-chip bg-ice-300/12 text-ice-300">
                                 <x-icon :name="$icon" class="h-4 w-4" />
                             </span>
-                            <span><strong class="block">{{ $t }}</strong><span class="text-sm text-nature-600 dark:text-bio-300">{{ $d }}</span></span>
+                            <span><strong class="block text-ink-50">{{ $t }}</strong><span class="text-sm text-ink-400">{{ $d }}</span></span>
                         </li>
                     @endforeach
                 </ul>
             </section>
 
             <section id="shortlink">
-                <h2 class="text-2xl font-bold">Membuat shortlink (dashboard)</h2>
-                <ol class="mt-3 list-decimal space-y-2 pl-5 text-nature-700 dark:text-bio-100">
-                    <li>Masuk ke <a href="{{ route('dashboard') }}" class="text-nature-600 hover:text-nature-800 dark:text-bio-300 dark:hover:text-white font-medium transition-colors">Dashboard</a> → <strong class="text-nature-800 dark:text-bio-100">Shortlinks</strong> → <strong class="text-nature-800 dark:text-bio-100">Buat Shortlink</strong>.</li>
-                    <li>Isi <strong class="text-nature-800 dark:text-bio-100">URL Tujuan</strong> (wajib).</li>
-                    <li>(Opsional) isi <strong class="text-nature-800 dark:text-bio-100">Custom Code</strong> — ketersediaan dicek realtime; jika terpakai, sistem menyarankan alternatif.</li>
+                <h2 class="text-2xl font-medium tracking-tightest text-ink-50">Membuat shortlink (dashboard)</h2>
+                <ol class="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-ink-200">
+                    <li>Masuk ke <a href="{{ route('dashboard') }}" class="font-medium text-ice-300 underline decoration-ice-300/30 underline-offset-4 transition-colors duration-fast hover:text-ice-200">Dashboard</a> → <strong class="text-ink-50">Shortlinks</strong> → <strong class="text-ink-50">Buat Shortlink</strong>.</li>
+                    <li>Isi <strong class="text-ink-50">URL Tujuan</strong> (wajib).</li>
+                    <li>(Opsional) isi <strong class="text-ink-50">Custom Code</strong> — ketersediaan dicek realtime; jika terpakai, sistem menyarankan alternatif.</li>
                     <li>(Opsional) atur nama/deskripsi, kadaluarsa, password, dan custom domain.</li>
-                    <li>Klik <strong class="text-nature-800 dark:text-bio-100">Buat Shortlink</strong>. QR code dibuat otomatis.</li>
+                    <li>Klik <strong class="text-ink-50">Buat Shortlink</strong>. QR code dibuat otomatis.</li>
                 </ol>
             </section>
 
             <section id="password">
-                <h2 class="text-2xl font-bold">Password & kadaluarsa</h2>
-                <p class="mt-3 text-nature-700 dark:text-bio-100">
-                    <strong class="text-nature-800 dark:text-bio-100">Password:</strong> pengunjung harus memasukkan password sebelum diarahkan ke tujuan.
+                <h2 class="text-2xl font-medium tracking-tightest text-ink-50">Password & kadaluarsa</h2>
+                <p class="mt-3 leading-relaxed text-ink-200">
+                    <strong class="text-ink-50">Password:</strong> pengunjung harus memasukkan password sebelum diarahkan ke tujuan.
                     Isi kolom Password saat membuat/mengedit link; hapus proteksi kapan saja lewat halaman edit.
                 </p>
-                <p class="mt-3 text-nature-700 dark:text-bio-100">
-                    <strong class="text-nature-800 dark:text-bio-100">Kadaluarsa:</strong> pilih tanggal & jam. Setelah lewat, link menampilkan halaman
+                <p class="mt-3 leading-relaxed text-ink-200">
+                    <strong class="text-ink-50">Kadaluarsa:</strong> pilih tanggal & jam. Setelah lewat, link menampilkan halaman
                     "link kadaluarsa" alih-alih redirect. Kosongkan agar permanen (khusus pengguna login).
                 </p>
             </section>
 
             <section id="analytics">
-                <h2 class="text-2xl font-bold">Analytics</h2>
-                <p class="mt-3 text-nature-700 dark:text-bio-100">
+                <h2 class="text-2xl font-medium tracking-tightest text-ink-50">Analytics</h2>
+                <p class="mt-3 leading-relaxed text-ink-200">
                     Tiap klik direkam (IP dianonimkan demi privasi). Lihat total & tren harian, breakdown
                     perangkat/browser/OS/negara/referrer, dan distribusi per jam — semuanya dalam grafik interaktif
-                    di menu <strong class="text-nature-800 dark:text-bio-100">Analytics</strong> atau per-link lewat ikon grafik.
+                    di menu <strong class="text-ink-50">Analytics</strong> atau per-link lewat ikon grafik.
                 </p>
             </section>
 
             <section id="biolink">
-                <h2 class="text-2xl font-bold">Biolink</h2>
-                <p class="mt-3 text-nature-700 dark:text-bio-100">
-                    Halaman <code class="font-mono text-nature-600">{{ $base }}/@username</code> berisi banyak link
-                    sekaligus — cocok untuk bio Instagram/TikTok. Atur di Dashboard → <strong class="text-nature-800 dark:text-bio-100">Biolink</strong>:
+                <h2 class="text-2xl font-medium tracking-tightest text-ink-50">Biolink</h2>
+                <p class="mt-3 leading-relaxed text-ink-200">
+                    Halaman <code class="code">{{ $base }}/@username</code> berisi banyak link
+                    sekaligus — cocok untuk bio Instagram/TikTok. Atur di Dashboard → <strong class="text-ink-50">Biolink</strong>:
                     tambah link, drag & drop untuk mengurutkan, toggle visibility, pilih tema gelap, gaya tombol,
                     dan warna/gradient background.
                 </p>
             </section>
 
             <section id="domain">
-                <h2 class="text-2xl font-bold">Domain</h2>
-                <p class="mt-3 text-nature-700 dark:text-bio-100">
+                <h2 class="text-2xl font-medium tracking-tightest text-ink-50">Domain</h2>
+                <p class="mt-3 leading-relaxed text-ink-200">
                     Saat membuat shortlink di dashboard, kamu bisa memilih domain yang disediakan
-                    (mis. <code class="font-mono text-nature-600">{{ $base }}</code> atau domain lain
-                    yang dikonfigurasi tim {{ $siteName }}). Pilih di dropdown <strong class="text-nature-800 dark:text-bio-100">Domain</strong>
+                    (mis. <code class="code">{{ $base }}</code> atau domain lain
+                    yang dikonfigurasi tim {{ $siteName }}). Pilih di dropdown <strong class="text-ink-50">Domain</strong>
                     saat membuat/mengedit link.
                 </p>
-                <p class="mt-3 text-nature-700 dark:text-bio-100">
-                    <strong class="text-nature-800 dark:text-bio-100">Custom domain milik sendiri</strong>
-                    (mis. <code class="font-mono text-nature-600">links.brand.com</code>) dapat dihubungkan
+                <p class="mt-3 leading-relaxed text-ink-200">
+                    <strong class="text-ink-50">Custom domain milik sendiri</strong>
+                    (mis. <code class="code">links.brand.com</code>) dapat dihubungkan
                     ke akunmu untuk rencana yang mendukung custom domain — hubungi
-                    <a href="{{ route('contact') }}" class="text-nature-600 hover:text-nature-800 dark:text-bio-300 dark:hover:text-white font-medium transition-colors">tim kami</a>
+                    <a href="{{ route('contact') }}" class="font-medium text-ice-300 underline decoration-ice-300/30 underline-offset-4 transition-colors duration-fast hover:text-ice-200">tim kami</a>
                     untuk informasi lebih lanjut.
                 </p>
             </section>
 
             <section id="qr">
-                <h2 class="text-2xl font-bold">QR code</h2>
-                <p class="mt-3 text-nature-700 dark:text-bio-100">
+                <h2 class="text-2xl font-medium tracking-tightest text-ink-50">QR code</h2>
+                <p class="mt-3 leading-relaxed text-ink-200">
                     Setiap shortlink otomatis punya QR code (format SVG, tajam di segala ukuran). Salin dari halaman
                     hasil, atau unduh dari halaman edit link.
                 </p>
             </section>
 
             <section id="bantuan">
-                <h2 class="text-2xl font-bold">Bantuan &amp; lupa password</h2>
-                <p class="mt-3 text-nature-700 dark:text-bio-100">
+                <h2 class="text-2xl font-medium tracking-tightest text-ink-50">Bantuan &amp; lupa password</h2>
+                <p class="mt-3 leading-relaxed text-ink-200">
                     Fitur reset password otomatis sengaja tidak disediakan. Jika kamu lupa password, ikuti langkah berikut:
                 </p>
-                <ol class="mt-3 list-decimal space-y-2 pl-5 text-nature-700 dark:text-bio-100">
+                <ol class="mt-3 list-decimal space-y-2 pl-5 leading-relaxed text-ink-200">
                     <li>
                         Hubungi admin melalui
-                        <a href="{{ route('contact') }}" class="text-nature-600 hover:text-nature-800 dark:text-bio-300 dark:hover:text-white font-medium transition-colors">halaman kontak</a>
+                        <a href="{{ route('contact') }}" class="font-medium text-ice-300 underline decoration-ice-300/30 underline-offset-4 transition-colors duration-fast hover:text-ice-200">halaman kontak</a>
                         atau email
-                        <code class="font-mono text-nature-600">support@beznproject.com</code>.
+                        <code class="code">support@beznproject.com</code>.
                     </li>
-                    <li>Sebutkan <strong class="text-nature-800 dark:text-bio-100">email</strong> (dan kalau bisa username) akun kamu.</li>
-                    <li>Admin akan <strong class="text-nature-800 dark:text-bio-100">mereset password</strong> dan mengirimkan <strong class="text-nature-800 dark:text-bio-100">password baru</strong> kepadamu.</li>
+                    <li>Sebutkan <strong class="text-ink-50">email</strong> (dan kalau bisa username) akun kamu.</li>
+                    <li>Admin akan <strong class="text-ink-50">mereset password</strong> dan mengirimkan <strong class="text-ink-50">password baru</strong> kepadamu.</li>
                     <li>Masuk dengan email + password baru tersebut.</li>
-                    <li>Setelah masuk, segera <strong class="text-nature-800 dark:text-bio-100">ganti password</strong> lewat
-                        <strong class="text-nature-800 dark:text-bio-100">Dashboard → Profil → Ubah Password</strong>.</li>
+                    <li>Setelah masuk, segera <strong class="text-ink-50">ganti password</strong> lewat
+                        <strong class="text-ink-50">Dashboard → Profil → Ubah Password</strong>.</li>
                 </ol>
-                <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-amber-800 dark:border-amber-800/50 dark:bg-amber-900/20 dark:text-amber-300 backdrop-blur-sm">
+                <div class="mt-4 rounded-card bg-amber-500/5 p-4 text-sm leading-relaxed text-amber-200 shadow-[inset_0_0_0_1px_rgba(245,158,11,0.25)]">
                     <strong>Kapan saja kamu bisa ganti password sendiri</strong> setelah login — tidak perlu menunggu bantuan admin.
                 </div>
             </section>
 
             <section id="faq">
-                <h2 class="text-2xl font-bold">FAQ</h2>
+                <h2 class="text-2xl font-medium tracking-tightest text-ink-50">FAQ</h2>
                 <div class="mt-4 space-y-3">
                     @foreach ([
                         ['Berapa lama link anonim bertahan?', $anonMonths.' bulan sejak dibuat. Login untuk link permanen.'],
@@ -189,20 +189,20 @@
                         ['Bagaimana privasi pengunjung?', 'IP dianonimkan (oktet terakhir dinolkan) sebelum disimpan.'],
                         ['Bisa lapor link berbahaya?', 'Bisa, lewat halaman Laporkan Penyalahgunaan di footer.'],
                     ] as [$q, $a])
-                        <details class="rounded-lg border border-nature-200/60 bg-white/60 p-4 dark:border-gray-800 dark:bg-gray-800/60 backdrop-blur-sm transition-all duration-300 hover:shadow-nature group">
-                            <summary class="cursor-pointer font-semibold text-nature-800 dark:text-bio-100 group-hover:text-nature-900 dark:group-hover:text-white transition-colors">{{ $q }}</summary>
-                            <p class="mt-2 text-sm text-nature-600 dark:text-bio-300">{{ $a }}</p>
+                        <details class="group rounded-card bg-ink-800 p-4 shadow-hairline transition-colors duration-fast hover:bg-ink-700/40">
+                            <summary class="cursor-pointer font-semibold text-ink-50 transition-colors duration-fast group-hover:text-ice-300">{{ $q }}</summary>
+                            <p class="mt-2 text-sm leading-relaxed text-ink-400">{{ $a }}</p>
                         </details>
                     @endforeach
                 </div>
             </section>
 
-            <div class="rounded-2xl bg-gradient-to-br from-nature-600 to-bio-700 p-8 text-center text-white shadow-nature-lg">
-                <h2 class="text-xl font-bold">Siap mencoba?</h2>
-                <p class="mt-1 text-white/80">Perpendek link pertamamu sekarang — tanpa login.</p>
+            <div class="rounded-card bg-gradient-ice p-8 text-center">
+                <h2 class="text-xl font-medium tracking-tightest text-ink-950">Siap mencoba?</h2>
+                <p class="mt-1 text-ink-800">Perpendek link pertamamu sekarang — tanpa login.</p>
                 <div class="mt-4 flex justify-center gap-3">
-                    <a href="{{ route('home') }}" class="rounded-xl bg-white px-5 py-2.5 font-semibold text-nature-700 hover:bg-white/90 transition-colors">Coba Sekarang</a>
-                    <a href="{{ route('register') }}" class="rounded-xl border border-white/40 px-5 py-2.5 font-semibold hover:bg-white/10 transition-colors">Daftar Gratis</a>
+                    <a href="{{ route('home') }}" class="btn rounded-xl bg-ink-950 px-5 py-2.5 text-ink-50 hover:bg-black">Coba Sekarang</a>
+                    <a href="{{ route('register') }}" class="btn rounded-xl bg-white/20 px-5 py-2.5 text-ink-950 hover:bg-white/40">Daftar Gratis</a>
                 </div>
             </div>
         </div>

@@ -14,21 +14,21 @@
          x-init="let t = setInterval(() => { seconds--; if (seconds <= 0) { clearInterval(t); window.location.href = url; } }, 1000)"
          class="mx-auto flex min-h-[70vh] max-w-md items-center px-4">
     <div class="card w-full text-center">
-        <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-morph-100 text-morph-600 animate-morph dark:bg-morph-900/40 dark:text-morph-300">
-            <x-icon name="external" class="h-7 w-7" />
+        <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-input bg-ice-300/12 text-ice-300">
+            <x-icon name="external" class="h-6 w-6" />
         </div>
-        <h1 class="text-xl font-bold">Mengalihkan Anda…</h1>
-        <p class="mt-3 text-sm text-gray-500 dark:text-gray-400">Anda akan dialihkan ke</p>
-        <div class="mt-3 break-all rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 font-mono text-sm text-morph-700 dark:border-gray-700 dark:bg-gray-900 dark:text-morph-300">
+        <h1 class="text-xl font-medium tracking-tightest text-ink-50">Mengalihkan Anda…</h1>
+        <p class="mt-3 text-sm text-ink-400">Anda akan dialihkan ke</p>
+        <div class="mt-3 break-all rounded-input bg-ink-900 px-4 py-3 font-mono text-sm text-ice-300 shadow-hairline">
             {{ $url }}
         </div>
-        <p class="mt-6 text-5xl font-extrabold text-brand-500" x-text="seconds">3</p>
-        <p class="mt-1 text-xs text-gray-400">detik</p>
+        <p class="mt-6 text-5xl font-medium tracking-tightest text-ice-300" x-text="seconds">3</p>
+        <p class="mt-1 text-xs text-ink-400">detik</p>
         <a href="{{ $url }}" rel="noopener noreferrer nofollow" class="btn-primary mt-6 w-full">Buka Sekarang</a>
-        <a href="{{ config('shortlink.donate_url') }}" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center justify-center gap-1.5 text-xs text-gray-400 hover:text-accent-500 transition-colors">
+        <a href="{{ config('shortlink.donate_url') }}" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center justify-center gap-1.5 text-xs text-ink-400 transition-colors duration-fast hover:text-ink-200">
             <x-icon name="heart" class="h-3.5 w-3.5" /> Dukung BeznLink
         </a>
-        <a href="{{ route('report') }}" class="mt-2 inline-flex items-center justify-center gap-1.5 text-xs text-gray-400 hover:text-red-500 transition-colors">
+        <a href="{{ route('report') }}" class="mt-2 inline-flex items-center justify-center gap-1.5 text-xs text-ink-400 transition-colors duration-fast hover:text-red-300">
             <x-icon name="flag" class="h-3.5 w-3.5" /> Laporkan tautan ini
         </a>
     </div>

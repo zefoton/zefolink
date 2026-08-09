@@ -3,13 +3,13 @@
         {{-- Form buat laporan --}}
         <div class="lg:col-span-2">
             <div class="organic-card">
-                <h2 class="mb-1 font-semibold text-nature-800 dark:text-bio-100">Buat Laporan</h2>
-                <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">
+                <h2 class="mb-1 font-semibold text-ink-100">Buat Laporan</h2>
+                <p class="mb-4 text-sm text-ink-400">
                     Laporkan tautan yang mencurigakan atau melanggar ketentuan. Status laporan akan diproses tim kami.
                 </p>
 
                 @if (session('status'))
-                    <div class="mb-4 rounded-xl border border-green-700 bg-green-900/40 px-4 py-3 text-sm text-green-300">
+                    <div class="mb-4 rounded-xl border border-emerald-700/60 bg-emerald-900/20 px-4 py-3 text-sm text-emerald-300">
                         {{ session('status') }}
                     </div>
                 @endif
@@ -53,10 +53,10 @@
         {{-- Daftar laporan + progres --}}
         <div class="lg:col-span-3">
             <div class="mb-4 flex flex-wrap items-center gap-2">
-                <span class="badge bg-gray-700 px-3 py-1.5 text-gray-300">Semua ({{ $reports->total() }})</span>
-                <span class="badge bg-amber-900/40 px-3 py-1.5 text-amber-300 border border-amber-700">Open ({{ $counts['open'] }})</span>
-                <span class="badge bg-blue-900/40 px-3 py-1.5 text-blue-300 border border-blue-700">Review ({{ $counts['reviewing'] }})</span>
-                <span class="badge bg-green-900/40 px-3 py-1.5 text-green-300 border border-green-700">Solved ({{ $counts['resolved'] }})</span>
+                <span class="badge bg-ink-700 px-3 py-1.5 text-ink-200">Semua ({{ $reports->total() }})</span>
+                <span class="badge bg-amber-900/20 px-3 py-1.5 text-amber-300 border border-amber-700/60">Open ({{ $counts['open'] }})</span>
+                <span class="badge bg-blue-900/20 px-3 py-1.5 text-blue-300 border border-blue-700/60">Review ({{ $counts['reviewing'] }})</span>
+                <span class="badge bg-emerald-900/20 px-3 py-1.5 text-emerald-300 border border-emerald-700/60">Solved ({{ $counts['resolved'] }})</span>
             </div>
 
             <div class="space-y-4">
@@ -65,28 +65,28 @@
                         $steps = ['open', 'reviewing', 'resolved'];
                         $index = array_search($report->status, $steps);
                         $labels = ['open' => 'Open', 'reviewing' => 'Review', 'resolved' => 'Solved'];
-                        $colors = ['open' => 'bg-amber-500', 'reviewing' => 'bg-blue-500', 'resolved' => 'bg-green-500'];
+                        $colors = ['open' => 'bg-amber-500', 'reviewing' => 'bg-blue-500', 'resolved' => 'bg-emerald-500'];
                     @endphp
                     <div class="organic-card">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="badge bg-gray-700 font-mono text-gray-300">#{{ $report->id }}</span>
+                                <span class="badge bg-ink-700 font-mono text-ink-200">#{{ $report->id }}</span>
                                 @if ($report->type === 'bug')
-                                    <span class="badge bg-blue-900/40 text-blue-300 border border-blue-700 uppercase">
+                                    <span class="badge bg-blue-900/20 text-blue-300 border border-blue-700/60 uppercase">
                                         <x-icon name="bug" class="inline h-3 w-3" /> Bug
                                     </span>
                                 @endif
-                                <span class="badge {{ in_array($report->category, ['phishing', 'malware']) ? 'bg-red-900/40 text-red-300 border border-red-700' : 'bg-amber-900/40 text-amber-300 border border-amber-700' }} uppercase">
+                                <span class="badge {{ in_array($report->category, ['phishing', 'malware']) ? 'bg-red-900/20 text-red-300 border border-red-700/60' : 'bg-amber-900/20 text-amber-300 border border-amber-700/60' }} uppercase">
                                     {{ $report->category }}
                                 </span>
                             </div>
-                            <span class="text-xs text-gray-400">
+                            <span class="text-xs text-ink-400">
                                 Diajukan {{ $report->created_at->diffForHumans() }}
                             </span>
                         </div>
 
-                        <p class="mt-3 truncate font-mono text-sm text-morph-300">{{ $report->reported_url }}</p>
-                        <p class="mt-2 whitespace-pre-wrap text-sm text-gray-300">{{ $report->message }}</p>
+                        <p class="mt-3 truncate font-mono text-sm text-ice-300">{{ $report->reported_url }}</p>
+                        <p class="mt-2 whitespace-pre-wrap text-sm text-ink-200">{{ $report->message }}</p>
 
                         {{-- Progres status: Open → Review → Solved --}}
                         <div class="mt-5">
@@ -97,18 +97,18 @@
                                     @endphp
                                     <div class="flex flex-1 flex-col items-center">
                                         <div class="flex w-full items-center">
-                                            <div class="h-1 flex-1 rounded-full {{ $i === 0 ? 'bg-transparent' : ($i <= $index ? 'bg-green-500' : 'bg-gray-700') }}"></div>
-                                            <div class="flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-bold transition-all
-                                                {{ $state === 'done' ? 'border-green-500 bg-green-500 text-white' : ($state === 'current' ? 'border-blue-500 bg-blue-500 text-white shadow-morph' : 'border-gray-600 bg-gray-800 text-gray-500') }}">
+                                            <div class="h-1 flex-1 rounded-full {{ $i === 0 ? 'bg-transparent' : ($i <= $index ? 'bg-emerald-500' : 'bg-ink-700') }}"></div>
+                                            <div class="flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-bold transition-all duration-fast
+                                                {{ $state === 'done' ? 'border-emerald-500 bg-emerald-500 text-white' : ($state === 'current' ? 'border-blue-500 bg-blue-500 text-white shadow-morph' : 'border-ink-600 bg-ink-800 text-ink-400') }}">
                                                 @if ($state === 'done')
                                                     <x-icon name="check" class="h-4 w-4" />
                                                 @else
                                                     {{ $i + 1 }}
                                                 @endif
                                             </div>
-                                            <div class="h-1 flex-1 rounded-full {{ $i === count($steps) - 1 ? 'bg-transparent' : ($i < $index ? 'bg-green-500' : 'bg-gray-700') }}"></div>
+                                            <div class="h-1 flex-1 rounded-full {{ $i === count($steps) - 1 ? 'bg-transparent' : ($i < $index ? 'bg-emerald-500' : 'bg-ink-700') }}"></div>
                                         </div>
-                                        <span class="mt-1.5 text-xs font-medium {{ $state === 'current' ? 'text-blue-400' : ($state === 'done' ? 'text-green-400' : 'text-gray-500') }}">
+                                        <span class="mt-1.5 text-xs font-medium {{ $state === 'current' ? 'text-blue-400' : ($state === 'done' ? 'text-emerald-400' : 'text-ink-400') }}">
                                             {{ $labels[$step] }}
                                         </span>
                                     </div>
@@ -117,8 +117,8 @@
                         </div>
                     </div>
                 @empty
-                    <div class="organic-card text-center text-sm text-gray-400">
-                        <x-icon name="flag" class="mx-auto h-8 w-8 text-gray-600" />
+                    <div class="organic-card text-center text-sm text-ink-400">
+                        <x-icon name="flag" class="mx-auto h-8 w-8 text-ink-600" />
                         <p class="mt-2">Belum ada laporan. Buat laporan pertama kamu di kolom sebelah kiri.</p>
                     </div>
                 @endforelse

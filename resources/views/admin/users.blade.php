@@ -12,11 +12,11 @@
                     <option value="stale_login" @selected($sort === 'stale_login')>Paling lama tidak login</option>
                     <option value="most_links" @selected($sort === 'most_links')>Link terbanyak</option>
                 </select>
-                <button class="btn-morph">Cari</button>
+                <button class="btn-primary">Cari</button>
             </form>
             <div class="flex gap-2">
                 <a href="{{ route('admin.users.activity') }}" class="btn-secondary"><x-icon name="activity" /> Aktivitas</a>
-                <a href="{{ route('admin.users.create') }}" class="btn-morph"><x-icon name="user-plus" /> Tambah</a>
+                <a href="{{ route('admin.users.create') }}" class="btn-primary"><x-icon name="user-plus" /> Tambah</a>
             </div>
         </div>
 

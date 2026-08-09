@@ -2,18 +2,18 @@
 
 @section('content')
 <section class="mx-auto max-w-xl px-4 py-16">
-    <h1 class="text-3xl font-extrabold">Laporkan Penyalahgunaan</h1>
-    <p class="mt-2 text-gray-500 dark:text-gray-400">
-        Menemukan tautan yang melanggar <a href="{{ route('terms') }}" class="text-brand-600 hover:underline">Ketentuan Layanan</a>?
-        Laporkan di sini. Laporan dikirim ke tim kami di <a href="mailto:support@beznproject.com" class="text-brand-600 hover:underline">support@beznproject.com</a>.
+    <h1 class="text-3xl font-medium tracking-tightest text-ink-50">Laporkan Penyalahgunaan</h1>
+    <p class="mt-2 text-ink-400">
+        Menemukan tautan yang melanggar <a href="{{ route('terms') }}" class="text-ice-300 hover:underline">Ketentuan Layanan</a>?
+        Laporkan di sini. Laporan dikirim ke tim kami di <a href="mailto:support@beznproject.com" class="text-ice-300 hover:underline">support@beznproject.com</a>.
     </p>
-    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+    <p class="mt-1 text-xs text-ink-400">
         Mengalami masalah teknis / error? Gunakan halaman
-        <a href="{{ route('report.bug') }}" class="text-brand-600 hover:underline">Laporkan Bug/Error</a>.
+        <a href="{{ route('report.bug') }}" class="text-ice-300 hover:underline">Laporkan Bug/Error</a>.
     </p>
 
     @if (session('status'))
-        <div class="mt-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-900/30 dark:text-green-200">
+        <div class="mt-6 rounded-xl border border-emerald-700/60 bg-emerald-900/20 px-4 py-3 text-sm text-emerald-300">
             {{ session('status') }}
         </div>
     @endif
@@ -38,7 +38,7 @@
             </div>
 
             <div>
-                <label class="label">Email kamu <span class="text-xs font-normal text-gray-400">(opsional, untuk tindak lanjut)</span></label>
+                <label class="label">Email kamu <span class="text-xs font-normal text-ink-400">(opsional, untuk tindak lanjut)</span></label>
                 <input type="email" name="reporter_email" value="{{ old('reporter_email', auth()->user()?->email) }}" placeholder="kamu@email.com" class="input">
                 <x-input-error :messages="$errors->get('reporter_email')" class="mt-1" />
             </div>

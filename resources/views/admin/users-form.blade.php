@@ -51,7 +51,7 @@
 
                 <div class="flex items-center justify-end gap-2 pt-2">
                     <a href="{{ route('admin.users') }}" class="btn-secondary">Batal</a>
-                    <button type="submit" class="btn-morph">{{ $user ? 'Simpan Perubahan' : 'Tambah Pengguna' }}</button>
+                    <button type="submit" class="btn-primary">{{ $user ? 'Simpan Perubahan' : 'Tambah Pengguna' }}</button>
                 </div>
             </form>
         </div>

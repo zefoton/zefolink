@@ -2,19 +2,19 @@
 
 @section('content')
 <section class="mx-auto max-w-xl px-4 py-16">
-    <h1 class="text-3xl font-extrabold">Laporkan Bug / Error</h1>
-    <p class="mt-2 text-gray-500 dark:text-gray-400">
+    <h1 class="text-3xl font-medium tracking-tightest text-ink-50">Laporkan Bug / Error</h1>
+    <p class="mt-2 text-ink-400">
         Menemukan masalah teknis di {{ $siteName }}? Ceritakan di sini. Laporan dikirim ke tim kami di
-        <a href="mailto:support@beznproject.com" class="text-brand-600 hover:underline">support@beznproject.com</a>
+        <a href="mailto:support@beznproject.com" class="text-ice-300 hover:underline">support@beznproject.com</a>
         dan ditindaklanjuti dari panel admin.
     </p>
-    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+    <p class="mt-1 text-xs text-ink-400">
         Mencari tautan berbahaya / pelanggaran? Gunakan halaman
-        <a href="{{ route('report') }}" class="text-brand-600 hover:underline">Laporkan Penyalahgunaan</a>.
+        <a href="{{ route('report') }}" class="text-ice-300 hover:underline">Laporkan Penyalahgunaan</a>.
     </p>
 
     @if (session('status'))
-        <div class="mt-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-900/30 dark:text-green-200">
+        <div class="mt-6 rounded-xl border border-emerald-700/60 bg-emerald-900/20 px-4 py-3 text-sm text-emerald-300">
             {{ session('status') }}
         </div>
     @endif
@@ -23,7 +23,7 @@
         <form method="POST" action="{{ route('report.bug.store') }}" class="space-y-4">
             @csrf
             <div>
-                <label class="label">Halaman / URL bermasalah <span class="text-xs font-normal text-gray-400">(opsional)</span></label>
+                <label class="label">Halaman / URL bermasalah <span class="text-xs font-normal text-ink-400">(opsional)</span></label>
                 <input type="text" name="reported_url" value="{{ old('reported_url') }}" placeholder="bezn.me/xxxx, /@username, dashboard/analytics…" class="input font-mono">
                 <x-input-error :messages="$errors->get('reported_url')" class="mt-1" />
             </div>
@@ -39,7 +39,7 @@
             </div>
 
             <div>
-                <label class="label">Email kamu <span class="text-xs font-normal text-gray-400">(opsional, untuk tindak lanjut)</span></label>
+                <label class="label">Email kamu <span class="text-xs font-normal text-ink-400">(opsional, untuk tindak lanjut)</span></label>
                 <input type="email" name="reporter_email" value="{{ old('reporter_email', auth()->user()?->email) }}" placeholder="kamu@email.com" class="input">
                 <x-input-error :messages="$errors->get('reporter_email')" class="mt-1" />
             </div>

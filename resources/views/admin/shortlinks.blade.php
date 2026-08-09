@@ -3,9 +3,9 @@
         <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <form method="GET" class="flex flex-1 gap-2">
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kode atau URL…" class="input flex-1">
-                <button class="btn-morph">Cari</button>
+                <button class="btn-primary">Cari</button>
             </form>
-            <a href="{{ route('admin.shortlinks.create') }}" class="btn-nature whitespace-nowrap">Tambah Shortlink</a>
+            <a href="{{ route('admin.shortlinks.create') }}" class="btn-secondary whitespace-nowrap">Tambah Shortlink</a>
         </div>
 
         <div class="overflow-x-auto">

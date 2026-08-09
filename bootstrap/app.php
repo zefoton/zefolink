@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureAdminConfigured;
 use App\Http\Middleware\EnsureUserDashboard;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\ResolveCustomDomain;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\TrackSiteVisit;
 use Illuminate\Foundation\Application;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureUserIsAdmin::class,
             'track-visit' => TrackSiteVisit::class,
             'user-dashboard' => EnsureUserDashboard::class,
+            'resolve-custom-domain' => ResolveCustomDomain::class,
         ]);
 
         // Authenticated users hitting guest-only pages (login/register) go to

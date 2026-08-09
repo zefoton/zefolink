@@ -67,6 +67,11 @@ class User extends Authenticatable
         return $this->hasMany(Domain::class);
     }
 
+    public function domainRequests(): HasMany
+    {
+        return $this->hasMany(DomainRequest::class);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

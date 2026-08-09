@@ -71,7 +71,7 @@
                 </label>
 
                 <div class="flex justify-end pt-2">
-                    <button type="submit" class="btn-morph">Simpan</button>
+                    <button type="submit" class="btn-primary">Simpan</button>
                 </div>
             </form>
         </div>

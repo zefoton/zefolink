@@ -172,7 +172,7 @@ window.confirmDialog = (opts) => Alpine.store('confirm').ask(opts);
 
 Alpine.start();
 
-window.beznChartColors = ['#6366f1', '#ec4899', '#95a35a', '#f59e0b', '#3b82f6', '#a78bfa', '#5e7059', '#ef4444', '#eab308', '#64748b'];
+window.beznChartColors = ['#B2D5FF', '#DFD1FF', '#8FBFF7', '#C1DDFF', '#6BA5E8', '#C9B6F5', '#4E86C9', '#AE97E4', '#F7F8F8', '#8A8F98'];
 
 // =========================================================
 // Clipboard helper — Clipboard API with execCommand fallback

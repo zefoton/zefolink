@@ -19,9 +19,16 @@ class Domain extends Model
         'scheme',
         'is_verified',
         'is_primary',
+        'target_type',
         'verification_token',
         'verified_at',
     ];
+
+    /**
+     * What the bare domain (root path) does for user-owned custom domains.
+     */
+    public const TARGET_BIOLINK = 'biolink';
+    public const TARGET_REDIRECT = 'redirect';
 
     protected function casts(): array
     {
@@ -68,6 +75,23 @@ class Domain extends Model
     public function isSystem(): bool
     {
         return $this->user_id === null;
+    }
+
+    /**
+     * Whether the bare domain should serve the owner's biolink.
+     */
+    public function targetsBiolink(): bool
+    {
+        return $this->target_type === self::TARGET_BIOLINK;
+    }
+
+    /**
+     * The leftmost DNS label of the host, e.g. "links" from "links.brand.com".
+     * Bare apex hosts ("brand.com") are represented as "@".
+     */
+    public function dnsName(): string
+    {
+        return substr_count($this->host, '.') === 1 ? '@' : Str::before($this->host, '.');
     }
 
     /**

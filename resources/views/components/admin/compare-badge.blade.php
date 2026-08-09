@@ -4,8 +4,8 @@
     $dir = $c['dir'] ?? 'flat';
     $pct = $c['pct'] ?? 0;
     $classes = $dir === 'up'
-        ? 'bg-green-900/40 text-green-300 border border-green-700'
-        : ($dir === 'down' ? 'bg-red-900/40 text-red-300 border border-red-700' : 'bg-gray-700 text-gray-300');
+        ? 'badge-success'
+        : ($dir === 'down' ? 'badge-danger' : '');
     $arrow = $dir === 'up' ? '↑' : ($dir === 'down' ? '↓' : '—');
 @endphp
 

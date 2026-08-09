@@ -17,28 +17,24 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased bg-gray-900 text-gray-100">
+    <body class="bg-ink-900 font-sans text-ink-50 antialiased">
         <div class="relative flex min-h-screen flex-col items-center justify-center px-4 py-12 sm:px-6">
-            {{-- Ambient background --}}
-            <div class="pointer-events-none absolute inset-0 overflow-hidden">
-                <div class="absolute -right-32 top-20 h-80 w-80 animate-blob-morph bg-gradient-to-br from-morph-500/20 to-brand-500/10 blur-3xl"></div>
-                <div class="absolute -left-32 bottom-20 h-96 w-96 animate-morph-grow bg-gradient-to-tr from-brand-500/20 to-morph-500/10 blur-3xl" style="animation-delay: -7s;"></div>
-                <div class="absolute left-1/2 top-1/2 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br from-nature-500/10 to-bio-500/10 blur-3xl"></div>
-            </div>
+            {{-- Faint grid, fading out toward the edges --}}
+            <div class="surface-grid pointer-events-none absolute inset-0 opacity-40"
+                 style="mask-image: radial-gradient(ellipse 70% 55% at 50% 40%, #000 20%, transparent 100%);
+                        -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 40%, #000 20%, transparent 100%);"></div>
 
-            <div class="relative z-10 w-full max-w-md">
-                <a href="{{ route('home') }}" class="mb-8 flex flex-col items-center gap-4 transition-transform duration-500 hover:scale-[1.02]">
-                    <img src="{{ asset('img/logo.png') }}" alt="{{ $siteName }}" class="h-16 w-16 object-contain drop-shadow-lg animate-morph">
-                    <span class="text-2xl font-bold tracking-tight">Bezn<span class="text-gradient-morph">Link</span></span>
+            <div class="relative z-10 w-full max-w-[400px]">
+                <a href="{{ route('home') }}" class="mb-8 flex flex-col items-center gap-3">
+                    <img src="{{ asset('img/logo.png') }}" alt="{{ $siteName }}" class="h-12 w-12 object-contain">
+                    <span class="text-xl font-semibold tracking-tightest text-ink-50">{{ $siteName }}</span>
                 </a>
 
-                <div class="organic-card">
-                    <div class="relative z-10">
-                        {{ $slot }}
-                    </div>
+                <div class="rounded-card bg-ink-800 p-6 shadow-hairline sm:p-8">
+                    {{ $slot }}
                 </div>
 
-                <p class="mt-8 text-center text-xs text-gray-500">
+                <p class="mt-8 text-center text-xs text-ink-500">
                     &copy; {{ date('Y') }} {{ $siteName }} &mdash; URL shortener &amp; biolink.
                 </p>
             </div>

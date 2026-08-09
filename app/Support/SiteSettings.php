@@ -89,7 +89,7 @@ class SiteSettings
             return (string) $setting;
         }
 
-        return config('shortlink.base_url');
+        return config('shortlink.base_url') ?: config('app.url', 'http://localhost');
     }
 
     /**

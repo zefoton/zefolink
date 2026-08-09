@@ -55,7 +55,7 @@
                 </div>
 
                 <div class="flex justify-end pt-2">
-                    <button type="submit" class="btn-morph">Simpan Pengaturan</button>
+                    <button type="submit" class="btn-primary">Simpan Pengaturan</button>
                 </div>
             </form>
         </div>

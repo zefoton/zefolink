@@ -31,7 +31,7 @@
                 <p class="font-mono text-base font-semibold text-nature-300">Kelola backup otomatis & manual</p>
             </div>
         </div>
-        <a href="{{ route('admin.backups') }}" class="btn-nature text-sm"><x-icon name="download" class="h-4 w-4" /> Kelola Backup</a>
+        <a href="{{ route('admin.backups') }}" class="btn-secondary text-sm"><x-icon name="download" class="h-4 w-4" /> Kelola Backup</a>
     </div>
 
     <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">

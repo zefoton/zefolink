@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminDomainRequestController;
 use App\Http\Controllers\BiolinkController;
 use App\Http\Controllers\BiolinkPageController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DomainController;
+use App\Http\Controllers\DomainRequestController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicShortlinkController;
 use App\Http\Controllers\RedirectController;
@@ -20,19 +22,24 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 // Landing page with the public shortener — the first page visitors see.
-Route::view('/', 'public.home')->middleware('track-visit')->name('home');
+// Public marketing pages carry `resolve-custom-domain` so custom/foreign hosts
+// never serve the site: verified biolink-target domains render the biolink at
+// the root, everything else bounces to the primary domain.
+Route::view('/', 'public.home')
+    ->middleware(['resolve-custom-domain', 'track-visit'])->name('home');
 Route::redirect('/home', '/');
-Route::view('/privacy', 'public.privacy')->middleware('track-visit')->name('privacy');
-Route::view('/terms', 'public.terms')->middleware('track-visit')->name('terms');
-Route::view('/docs', 'public.docs')->middleware('track-visit')->name('docs');
-Route::view('/contact', 'public.contact')->middleware('track-visit')->name('contact');
-Route::view('/pricing', 'public.pricing')->middleware('track-visit')->name('pricing');
-Route::view('/self-hosting', 'public.selfhost')->middleware('track-visit')->name('selfhost');
-Route::view('/self-hosting/docs', 'public.selfhost-docs')->middleware('track-visit')->name('selfhost.docs');
-Route::get('/report', [ReportController::class, 'create'])->middleware('track-visit')->name('report');
+Route::view('/privacy', 'public.privacy')->middleware(['resolve-custom-domain', 'track-visit'])->name('privacy');
+Route::view('/terms', 'public.terms')->middleware(['resolve-custom-domain', 'track-visit'])->name('terms');
+Route::view('/docs', 'public.docs')->middleware(['resolve-custom-domain', 'track-visit'])->name('docs');
+Route::view('/contact', 'public.contact')->middleware(['resolve-custom-domain', 'track-visit'])->name('contact');
+Route::view('/pricing', 'public.pricing')->middleware(['resolve-custom-domain', 'track-visit'])->name('pricing');
+Route::view('/bio', 'public.bio')->middleware(['resolve-custom-domain', 'track-visit'])->name('bio');
+Route::view('/self-hosting', 'public.selfhost')->middleware(['resolve-custom-domain', 'track-visit'])->name('selfhost');
+Route::view('/self-hosting/docs', 'public.selfhost-docs')->middleware(['resolve-custom-domain', 'track-visit'])->name('selfhost.docs');
+Route::get('/report', [ReportController::class, 'create'])->middleware(['resolve-custom-domain', 'track-visit'])->name('report');
 Route::post('/report', [ReportController::class, 'store'])->name('report.store')
     ->middleware('throttle:30,1');
-Route::get('/report/bug', [ReportController::class, 'createBug'])->middleware('track-visit')->name('report.bug');
+Route::get('/report/bug', [ReportController::class, 'createBug'])->middleware(['resolve-custom-domain', 'track-visit'])->name('report.bug');
 Route::post('/report/bug', [ReportController::class, 'storeBug'])->name('report.bug.store')
     ->middleware('throttle:30,1');
 
@@ -71,6 +78,13 @@ Route::middleware(['auth', 'user-dashboard'])->group(function () {
     // Reports (user's own reports + progress tracking)
     Route::get('/dashboard/reports', [DashboardController::class, 'reports'])->name('reports.index');
     Route::post('/dashboard/reports', [DashboardController::class, 'storeReport'])->name('reports.store');
+
+    // Custom domain requests (Req Domain)
+    Route::get('/dashboard/domain-requests', [DomainRequestController::class, 'index'])->name('domain-requests.index');
+    Route::get('/dashboard/domain-requests/create', [DomainRequestController::class, 'create'])->name('domain-requests.create');
+    Route::post('/dashboard/domain-requests', [DomainRequestController::class, 'store'])->name('domain-requests.store');
+    Route::get('/dashboard/domain-requests/{domainRequest}', [DomainRequestController::class, 'show'])->name('domain-requests.show');
+    Route::post('/dashboard/domain-requests/{domainRequest}/verify', [DomainRequestController::class, 'verify'])->name('domain-requests.verify');
 
     // Shortlinks
     Route::get('/dashboard/shortlinks', [ShortlinkController::class, 'index'])->name('shortlinks.index');
@@ -155,6 +169,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/reports', [AdminController::class, 'reports'])->name('reports');
     Route::put('/reports/{report}', [AdminController::class, 'updateReport'])->name('reports.update');
     Route::delete('/reports/{report}', [AdminController::class, 'destroyReport'])->name('reports.destroy');
+
+    // Custom domain requests (Req Domain) — accept/decline + email
+    Route::get('/domain-requests', [AdminDomainRequestController::class, 'index'])->name('domain-requests');
+    Route::get('/domain-requests/{domainRequest}', [AdminDomainRequestController::class, 'show'])->name('domain-requests.show');
+    Route::post('/domain-requests/{domainRequest}/accept', [AdminDomainRequestController::class, 'accept'])->name('domain-requests.accept');
+    Route::post('/domain-requests/{domainRequest}/decline', [AdminDomainRequestController::class, 'decline'])->name('domain-requests.decline');
+    Route::delete('/domain-requests/{domainRequest}', [AdminDomainRequestController::class, 'destroy'])->name('domain-requests.destroy');
 
     // Settings
     Route::get('/settings', [AdminController::class, 'settings'])->name('settings');

@@ -3,12 +3,12 @@
         @if ($biolink)
             <div class="organic-card mb-6 flex items-center justify-between">
                 <div>
-                    <p class="text-sm text-gray-400">Biolink kamu aktif di:</p>
-                    <a href="{{ $biolink->publicUrl() }}" target="_blank" class="font-mono font-semibold text-morph-400 hover:text-morph-300 transition-colors">{{ $biolink->publicUrl() }}</a>
+                    <p class="text-sm text-ink-400">Biolink kamu aktif di:</p>
+                    <a href="{{ $biolink->publicUrl() }}" target="_blank" class="font-mono font-semibold text-ice-300 transition-colors duration-fast hover:text-ice-200">{{ $biolink->publicUrl() }}</a>
                 </div>
                 <div class="flex gap-2">
                     <a href="{{ route('biolink.preview') }}" class="btn-secondary"><x-icon name="eye" /> Preview</a>
-                    <a href="{{ route('biolink.links') }}" class="btn-morph"><x-icon name="list" /> Kelola Link</a>
+                    <a href="{{ route('biolink.links') }}" class="btn-primary"><x-icon name="list" /> Kelola Link</a>
                 </div>
             </div>
         @endif
@@ -20,21 +20,21 @@
                 <div>
                     <label class="label">Username</label>
                     <div class="flex items-stretch">
-                        <span class="inline-flex items-center rounded-l-lg border border-r-0 border-gray-600 bg-gray-700 px-3 font-mono text-sm text-gray-300">{{ \App\Support\SiteSettings::baseHost() }}/@</span>
+                        <span class="inline-flex items-center rounded-l-input bg-ink-700 px-3 font-mono text-sm text-ink-300">{{ \App\Support\SiteSettings::baseHost() }}/@</span>
                         <input type="text" value="{{ auth()->user()->username }}" readonly disabled class="input rounded-l-none font-mono opacity-70">
                     </div>
-                    <p class="mt-1 text-xs text-gray-400">Mengikuti username akun kamu — satu username untuk login dan halaman biolink.</p>
+                    <p class="mt-1 text-xs text-ink-400">Mengikuti username akun kamu — satu username untuk login dan halaman biolink.</p>
                 </div>
 
                 <div>
                     <label class="label">Foto Profil (PNG, max 3MB)</label>
                     <input type="file" name="profile_image" accept="image/png" class="input">
-                    <p class="mt-1 text-xs text-gray-400">Format PNG saja. Maksimal ukuran 3MB. Foto lama akan otomatis diganti.</p>
+                    <p class="mt-1 text-xs text-ink-400">Format PNG saja. Maksimal ukuran 3MB. Foto lama akan otomatis diganti.</p>
                     <x-input-error :messages="$errors->get('profile_image')" class="mt-1" />
                     @if ($biolink && $biolink->profile_image)
                         <div class="mt-2">
-                            <p class="text-xs text-gray-400 mb-1">Foto saat ini:</p>
-                            <img src="{{ asset('storage/'.$biolink->profile_image) }}" alt="Profile" class="h-16 w-16 rounded-full object-cover border border-gray-600">
+                            <p class="mb-1 text-xs text-ink-400">Foto saat ini:</p>
+                            <img src="{{ asset('storage/'.$biolink->profile_image) }}" alt="Profile" class="h-16 w-16 rounded-full border border-ink-600 object-cover">
                         </div>
                     @endif
                 </div>
@@ -52,7 +52,7 @@
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                         <label class="label">Warna Background</label>
-                        <input type="color" name="background_color" value="{{ old('background_color', $biolink->background_color ?? '#ffffff') }}" class="h-10 w-full rounded-lg border-gray-300 dark:border-gray-600">
+                        <input type="color" name="background_color" value="{{ old('background_color', $biolink->background_color ?? '#ffffff') }}" class="h-10 w-full rounded-lg border-ink-600 bg-ink-900">
                     </div>
                     <div>
                         <label class="label">Gradient (CSS, opsional)</label>
@@ -87,7 +87,7 @@
                 </div>
 
                 <div class="flex justify-end pt-2">
-                    <button type="submit" class="btn-morph">{{ $biolink ? 'Simpan' : 'Buat Biolink' }}</button>
+                    <button type="submit" class="btn-primary">{{ $biolink ? 'Simpan' : 'Buat Biolink' }}</button>
                 </div>
             </form>
         </div>

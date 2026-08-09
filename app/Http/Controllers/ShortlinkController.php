@@ -130,8 +130,8 @@ class ShortlinkController extends Controller
 
     /**
      * Verified domains the current user may choose from when building a link:
-     * every verified system domain (configured by the admin) plus, for users
-     * whose plan allows it, their own verified custom domains.
+     * every verified system domain (configured by the admin) plus their own
+     * verified custom domains (paid plan, or an approved domain request).
      */
     protected function verifiedDomains(Request $request)
     {
@@ -139,7 +139,7 @@ class ShortlinkController extends Controller
             ->where('is_verified', true)
             ->where(function ($query) use ($request) {
                 $query->whereNull('user_id'); // system domains — available to everyone
-                if ($request->user()->canUseCustomDomains()) {
+                if ($this->userMayUseOwnDomains($request->user())) {
                     $query->orWhere('user_id', $request->user()->id);
                 }
             })
@@ -163,13 +163,28 @@ class ShortlinkController extends Controller
             ->where('is_verified', true)
             ->where(function ($query) use ($request) {
                 $query->whereNull('user_id');
-                if ($request->user()->canUseCustomDomains()) {
+                if ($this->userMayUseOwnDomains($request->user())) {
                     $query->orWhere('user_id', $request->user()->id);
                 }
             })
             ->first();
 
         return $domain?->id;
+    }
+
+    /**
+     * A user may attach their own domains when the plan allows it, or when an
+     * approved (accepted/verified) domain request already exists.
+     */
+    protected function userMayUseOwnDomains(\App\Models\User $user): bool
+    {
+        if ($user->canUseCustomDomains()) {
+            return true;
+        }
+
+        return $user->domainRequests()
+            ->whereIn('status', [\App\Models\DomainRequest::STATUS_ACCEPTED, \App\Models\DomainRequest::STATUS_VERIFIED])
+            ->exists();
     }
 
     public function destroy(Shortlink $shortlink)
