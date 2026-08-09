@@ -446,9 +446,11 @@ class AdminController extends Controller
             'scheme' => ['nullable', Rule::in(['http', 'https'])],
             'user_id' => ['nullable', 'exists:users,id'],
             'is_primary' => ['nullable', 'boolean'],
+            'target_type' => ['nullable', Rule::in(Domain::TARGETS)],
         ], [
             'host.regex' => 'Masukkan domain valid tanpa http:// atau path, mis. links.brand.com.',
             'host.unique' => 'Domain ini sudah terdaftar.',
+            'target_type.in' => 'Pilih salah satu opsi tujuan domain.',
         ]);
 
         $host = Str::lower($data['host']);
@@ -456,6 +458,13 @@ class AdminController extends Controller
         $ownerId = $data['user_id'] ?? null;
         $isSystem = $ownerId === null;
         $isPrimary = $request->boolean('is_primary');
+        $targetType = $data['target_type'] ?? Domain::TARGET_REDIRECT;
+
+        if ($ownerId && Domain::where('user_id', $ownerId)->exists()) {
+            throw ValidationException::withMessages([
+                'user_id' => 'User tersebut sudah memiliki 1 domain. Tiap user maksimal 1 domain — hapus domain lamanya dulu atau gunakan user lain.',
+            ]);
+        }
 
         if ($isPrimary) {
             Domain::clearPrimary();
@@ -467,11 +476,60 @@ class AdminController extends Controller
             'user_id' => $ownerId,
             'is_verified' => false, // domain baru selalu butuh verifikasi DNS
             'is_primary' => $isPrimary,
+            'target_type' => $targetType,
         ]);
 
         $message = "Domain {$host} ditambahkan".($isSystem ? ' sebagai domain sistem.' : '.').' Belum terverifikasi — ikuti langkah verifikasi di bawah.';
 
         return back()->with('status', $message);
+    }
+
+    /**
+     * Edit a domain in full: host, scheme, owner, primary flag and the
+     * target_type (biolink vs redirect to the main domain) for user domains.
+     */
+    public function updateDomain(Request $request, Domain $domain)
+    {
+        $data = $request->validate([
+            'host' => [
+                'required', 'string', 'max:255',
+                'regex:/^(?!-)[A-Za-z0-9-]{1,63}(?<!-)(\.[A-Za-z0-9-]{1,63})+$/',
+                Rule::unique('domains', 'host')->ignore($domain->id),
+            ],
+            'scheme' => ['nullable', Rule::in(['http', 'https'])],
+            'user_id' => ['nullable', 'exists:users,id'],
+            'is_primary' => ['nullable', 'boolean'],
+            'target_type' => ['nullable', Rule::in(Domain::TARGETS)],
+        ], [
+            'host.regex' => 'Masukkan domain valid tanpa http:// atau path, mis. links.brand.com.',
+            'host.unique' => 'Domain ini sudah terdaftar.',
+            'target_type.in' => 'Pilih salah satu opsi tujuan domain.',
+        ]);
+
+        $host = Str::lower($data['host']);
+        $ownerId = $data['user_id'] ?? null;
+        $isPrimary = $request->boolean('is_primary');
+        $targetType = $data['target_type'] ?? $domain->target_type ?? Domain::TARGET_REDIRECT;
+
+        if ($ownerId && Domain::where('user_id', $ownerId)->where('id', '!=', $domain->id)->exists()) {
+            throw ValidationException::withMessages([
+                'user_id' => 'User tersebut sudah memiliki 1 domain. Tiap user maksimal 1 domain — hapus domain lamanya dulu atau gunakan user lain.',
+            ]);
+        }
+
+        if ($isPrimary) {
+            Domain::clearPrimary();
+        }
+
+        $domain->update([
+            'host' => $host,
+            'scheme' => $data['scheme'] ?? $domain->scheme,
+            'user_id' => $ownerId,
+            'is_primary' => $isPrimary,
+            'target_type' => $targetType,
+        ]);
+
+        return back()->with('status', "Domain {$host} diperbarui.");
     }
 
     public function setPrimaryDomain(Domain $domain)

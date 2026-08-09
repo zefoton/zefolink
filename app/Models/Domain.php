@@ -30,6 +30,11 @@ class Domain extends Model
     public const TARGET_BIOLINK = 'biolink';
     public const TARGET_REDIRECT = 'redirect';
 
+    public const TARGETS = [
+        self::TARGET_BIOLINK,
+        self::TARGET_REDIRECT,
+    ];
+
     protected function casts(): array
     {
         return [

@@ -2,12 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Mail\DomainRequestMail;
 use App\Models\Domain;
 use App\Models\DomainRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class DomainRequestTest extends TestCase
@@ -125,6 +123,80 @@ class DomainRequestTest extends TestCase
             ->assertSessionHasErrors('requested_host');
     }
 
+    public function test_user_already_owning_a_domain_cannot_request_another(): void
+    {
+        $user = $this->user();
+        $this->domain('links.brand.com', $user);
+
+        $this->actingAs($user)
+            ->post(route('domain-requests.store'), $this->validPayload(['requested_host' => 'links.lain.com']))
+            ->assertSessionHasErrors('requested_host');
+
+        $this->assertDatabaseCount('domain_requests', 0);
+    }
+
+    public function test_user_with_pending_request_cannot_submit_another(): void
+    {
+        $user = $this->user();
+        DomainRequest::factory()->for($user)->create(['requested_host' => 'links.brand.com']);
+
+        $this->actingAs($user)
+            ->post(route('domain-requests.store'), $this->validPayload(['requested_host' => 'links.lain.com']))
+            ->assertSessionHasErrors('requested_host');
+
+        $this->assertDatabaseCount('domain_requests', 1);
+    }
+
+    public function test_create_page_is_blocked_when_user_owns_a_domain(): void
+    {
+        $user = $this->user();
+        $this->domain('links.brand.com', $user);
+
+        $this->actingAs($user)
+            ->get(route('domain-requests.create'))
+            ->assertOk()
+            ->assertDontSee('Kirim Request')
+            ->assertSee('sudah memiliki 1 custom domain');
+    }
+
+    public function test_admin_can_update_domain(): void
+    {
+        $user = $this->user();
+        $domain = $this->domain('links.brand.com', $user);
+
+        $this->actingAs($this->admin())
+            ->put(route('admin.domains.update', $domain), [
+                'host' => 'bio.brand.com',
+                'scheme' => 'https',
+                'user_id' => $user->id,
+                'is_primary' => '0',
+                'target_type' => 'biolink',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('domains', [
+            'id' => $domain->id,
+            'host' => 'bio.brand.com',
+            'target_type' => 'biolink',
+        ]);
+    }
+
+    public function test_admin_cannot_assign_a_second_domain_to_same_user(): void
+    {
+        $user = $this->user();
+        $this->domain('links.brand.com', $user);
+
+        $this->actingAs($this->admin())
+            ->post(route('admin.domains.store'), [
+                'host' => 'bio.brand.com',
+                'scheme' => 'https',
+                'user_id' => $user->id,
+            ])
+            ->assertSessionHasErrors('user_id');
+
+        $this->assertDatabaseMissing('domains', ['host' => 'bio.brand.com']);
+    }
+
     public function test_user_sees_only_their_own_requests(): void
     {
         $user = $this->user();
@@ -165,9 +237,8 @@ class DomainRequestTest extends TestCase
             ->assertSee('links.review.com');
     }
 
-    public function test_admin_accept_creates_domain_and_sends_email(): void
+    public function test_admin_accept_creates_domain_and_stores_message(): void
     {
-        Mail::fake();
         $user = $this->user();
         $request = DomainRequest::factory()->for($user)->create(['requested_host' => 'links.brand.com']);
 
@@ -187,11 +258,28 @@ class DomainRequestTest extends TestCase
         $this->assertDatabaseHas('domain_requests', [
             'id' => $request->id,
             'status' => DomainRequest::STATUS_ACCEPTED,
+            'mail_subject' => 'Domain disetujui',
+            'mail_body' => 'Silakan verifikasi DNS.',
         ]);
+    }
 
-        Mail::assertSent(DomainRequestMail::class, function ($mail) {
-            return $mail->subject === 'Domain disetujui';
-        });
+    public function test_admin_accept_is_blocked_when_user_already_owns_a_domain(): void
+    {
+        $user = $this->user();
+        $this->domain('links.brand.com', $user);
+        $request = DomainRequest::factory()->for($user)->create(['requested_host' => 'links.lain.com']);
+
+        $this->actingAs($this->admin())
+            ->post(route('admin.domain-requests.accept', $request), [
+                'subject' => 'Domain disetujui',
+                'body' => 'Silakan verifikasi DNS.',
+            ])
+            ->assertSessionHasErrors('host');
+
+        $this->assertDatabaseHas('domain_requests', [
+            'id' => $request->id,
+            'status' => DomainRequest::STATUS_PENDING,
+        ]);
     }
 
     public function test_admin_cannot_review_an_already_reviewed_request(): void
@@ -206,9 +294,8 @@ class DomainRequestTest extends TestCase
             ->assertStatus(409);
     }
 
-    public function test_admin_decline_marks_request_and_sends_email(): void
+    public function test_admin_decline_marks_request_and_stores_message(): void
     {
-        Mail::fake();
         $user = $this->user();
         $request = DomainRequest::factory()->for($user)->create(['requested_host' => 'links.brand.com']);
 
@@ -222,9 +309,9 @@ class DomainRequestTest extends TestCase
         $this->assertDatabaseHas('domain_requests', [
             'id' => $request->id,
             'status' => DomainRequest::STATUS_DECLINED,
+            'mail_subject' => 'Update request',
+            'mail_body' => 'Mohon maaf, belum dapat disetujui.',
         ]);
-
-        Mail::assertSent(DomainRequestMail::class);
     }
 
     public function test_admin_can_delete_a_request(): void

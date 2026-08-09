@@ -14,7 +14,7 @@
                 <strong class="text-gray-300">domain sistem</strong> (tersedia untuk semua user).
                 Centang <strong class="text-gray-300">Utama</strong> untuk menjadikannya domain default
                 pembuatan shortlink. <span class="text-amber-300">Domain baru selalu dimulai belum terverifikasi</span> —
-                verifikasi DNS dulu sebelum dipakai.
+                verifikasi DNS dulu sebelum dipakai. <span class="text-amber-300">Tiap user maksimal 1 domain.</span>
             </p>
             <form method="POST" action="{{ route('admin.domains.store') }}" class="space-y-3">
                 @csrf
@@ -25,7 +25,7 @@
                     </select>
                     <input type="text" name="host" value="{{ old('host') }}" required
                            placeholder="beznlink.xyz" class="input flex-1 font-mono">
-                    <select name="user_id" class="input sm:w-56">
+                    <select name="user_id" class="input sm:w-52">
                         <option value="">Semua User (Sistem)</option>
                         @foreach ($users as $user)
                             <option value="{{ $user->id }}" @selected(old('user_id') == $user->id)>
@@ -33,13 +33,24 @@
                             </option>
                         @endforeach
                     </select>
+                    <select name="target_type" class="input sm:w-48">
+                        <option value="redirect" @selected(old('target_type', 'redirect') === 'redirect')>Tujuan: Redirect utama</option>
+                        <option value="biolink" @selected(old('target_type') === 'biolink')>Tujuan: Biolink user</option>
+                    </select>
                     <label class="flex items-center gap-2 text-sm text-gray-300 whitespace-nowrap">
                         <input type="checkbox" name="is_primary" value="1" @checked(old('is_primary')) class="rounded border-gray-600 text-morph-500 bg-gray-700">
                         Utama
                     </label>
                     <button type="submit" class="btn-primary whitespace-nowrap">Tambah</button>
                 </div>
+                <p class="text-xs text-gray-500">
+                    Tujuan hanya berlaku untuk domain milik user: <strong class="text-gray-400">Biolink user</strong>
+                    menampilkan biolink di root domain, <strong class="text-gray-400">Redirect utama</strong> mengarahkan
+                    ke domain utama. Domain sistem selalu redirect ke domain utama.
+                </p>
                 <x-input-error :messages="$errors->get('host')" />
+                <x-input-error :messages="$errors->get('user_id')" />
+                <x-input-error :messages="$errors->get('target_type')" />
             </form>
         </div>
 
@@ -55,7 +66,7 @@
         {{-- Domain list --}}
         <div class="space-y-3">
             @forelse ($domains as $domain)
-                <div class="organic-card">
+                <div class="organic-card" x-data="{ editing: false }">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div class="min-w-0">
                             <p class="font-mono font-medium text-morph-300 flex flex-wrap items-center gap-2">
@@ -70,13 +81,24 @@
                             <p class="mt-0.5 text-xs text-gray-400">
                                 Pemilik: {{ $domain->user->name ?? 'Semua User (Sistem)' }} ({{ $domain->user->email ?? '—' }})
                             </p>
-                            @if ($domain->is_verified)
-                                <span class="badge bg-green-900/40 text-green-300 border border-green-700 mt-1"><x-icon name="check" class="h-3.5 w-3.5 inline mr-1" /> Terverifikasi</span>
-                            @else
-                                <span class="badge bg-amber-900/40 text-amber-300 border border-amber-700 mt-1">Menunggu verifikasi</span>
-                            @endif
+                            <div class="mt-1 flex flex-wrap items-center gap-2">
+                                @if ($domain->is_verified)
+                                    <span class="badge bg-green-900/40 text-green-300 border border-green-700"><x-icon name="check" class="h-3.5 w-3.5 inline mr-1" /> Terverifikasi</span>
+                                @else
+                                    <span class="badge bg-amber-900/40 text-amber-300 border border-amber-700">Menunggu verifikasi</span>
+                                @endif
+                                @unless ($domain->isSystem())
+                                    <span class="badge bg-morph-900/40 text-morph-300 border border-morph-700">
+                                        Tujuan: {{ $domain->targetsBiolink() ? 'Biolink user' : 'Redirect utama' }}
+                                    </span>
+                                @endunless
+                            </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" class="rounded-lg p-1.5 text-gray-400 hover:bg-morph-600/20 hover:text-morph-300 transition-colors"
+                                    title="Edit" @click="editing = !editing">
+                                <x-icon name="edit" class="h-4 w-4" />
+                            </button>
                             @if (! $domain->is_verified)
                                 <form method="POST" action="{{ route('admin.domains.verify', $domain) }}">
                                     @csrf
@@ -103,6 +125,46 @@
                                 </button>
                             </form>
                         </div>
+                    </div>
+
+                    {{-- Inline edit --}}
+                    <div x-show="editing" x-cloak class="mt-4 rounded-card border border-morph-700/60 bg-ink-900 p-4">
+                        <h3 class="mb-3 text-sm font-semibold text-gray-200">Edit Domain</h3>
+                        <form method="POST" action="{{ route('admin.domains.update', $domain) }}" class="space-y-3">
+                            @csrf
+                            @method('PUT')
+                            <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                                <select name="scheme" class="input sm:w-32">
+                                    <option value="https" @selected($domain->scheme === 'https')>https://</option>
+                                    <option value="http" @selected($domain->scheme === 'http')>http://</option>
+                                </select>
+                                <input type="text" name="host" value="{{ old('host', $domain->host) }}" required
+                                       placeholder="beznlink.xyz" class="input flex-1 font-mono">
+                                <select name="user_id" class="input sm:w-52">
+                                    <option value="">Semua User (Sistem)</option>
+                                    @foreach ($users as $user)
+                                        <option value="{{ $user->id }}" @selected(old('user_id', $domain->user_id) == $user->id)>
+                                            {{ $user->name }} — {{ $user->email }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <select name="target_type" class="input sm:w-48">
+                                    <option value="redirect" @selected(old('target_type', $domain->target_type) === 'redirect')>Tujuan: Redirect utama</option>
+                                    <option value="biolink" @selected(old('target_type', $domain->target_type) === 'biolink')>Tujuan: Biolink user</option>
+                                </select>
+                                <label class="flex items-center gap-2 text-sm text-gray-300 whitespace-nowrap">
+                                    <input type="checkbox" name="is_primary" value="1" @checked(old('is_primary', $domain->is_primary)) class="rounded border-gray-600 text-morph-500 bg-gray-700">
+                                    Utama
+                                </label>
+                            </div>
+                            <x-input-error :messages="$errors->get('host')" />
+                            <x-input-error :messages="$errors->get('user_id')" />
+                            <x-input-error :messages="$errors->get('target_type')" />
+                            <div class="flex items-center gap-2">
+                                <button type="submit" class="btn-primary text-sm">Simpan</button>
+                                <button type="button" class="btn-secondary text-sm" @click="editing = false">Batal</button>
+                            </div>
+                        </form>
                     </div>
 
                     @unless ($domain->is_verified)

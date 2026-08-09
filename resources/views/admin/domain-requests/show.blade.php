@@ -36,14 +36,16 @@
             </dl>
         </div>
 
-        {{-- Pending: accept / decline + email --}}
+        {{-- Pending: accept / decline + pesan (dikirim manual via mailto) --}}
         @if ($request->isPending())
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <div class="organic-card border-green-800/60">
-                    <h2 class="mb-1 font-semibold text-green-300">Setujui + Kirim Email</h2>
+                    <h2 class="mb-1 font-semibold text-green-300">Setujui Request</h2>
                     <p class="mb-4 text-xs text-gray-400">
                         Membuat domain <code class="font-mono text-morph-300">{{ $request->requested_host }}</code>
                         untuk user (belum terverifikasi). User akan melihat panduan DNS di halamannya.
+                        Email <strong class="text-gray-300">tidak</strong> dikirim otomatis — tulis pesan lalu kirim
+                        lewat tombol <strong class="text-gray-300">Kirim via Email</strong> setelah ini.
                     </p>
                     <form method="POST" action="{{ route('admin.domain-requests.accept', $request) }}" class="space-y-3">
                         @csrf
@@ -60,15 +62,17 @@
                             <x-input-error :messages="$errors->get('body')" class="mt-1" />
                         </div>
                         <button type="submit" class="btn-primary w-full">
-                            <x-icon name="check" class="h-4 w-4" /> Setujui &amp; Kirim Email
+                            <x-icon name="check" class="h-4 w-4" /> Setujui
                         </button>
                     </form>
                 </div>
 
                 <div class="organic-card border-red-800/60">
-                    <h2 class="mb-1 font-semibold text-red-300">Tolak + Kirim Email</h2>
+                    <h2 class="mb-1 font-semibold text-red-300">Tolak Request</h2>
                     <p class="mb-4 text-xs text-gray-400">
                         Menandai request sebagai ditolak tanpa membuat domain.
+                        Email <strong class="text-gray-300">tidak</strong> dikirim otomatis — tulis pesan lalu kirim
+                        lewat tombol <strong class="text-gray-300">Kirim via Email</strong> setelah ini.
                     </p>
                     <form method="POST" action="{{ route('admin.domain-requests.decline', $request) }}" class="space-y-3">
                         @csrf
@@ -85,9 +89,36 @@
                             <x-input-error :messages="$errors->get('body')" class="mt-1" />
                         </div>
                         <button type="submit" class="btn-secondary w-full text-red-300 hover:text-red-200">
-                            <x-icon name="x" class="h-4 w-4" /> Tolak &amp; Kirim Email
+                            <x-icon name="x" class="h-4 w-4" /> Tolak
                         </button>
                     </form>
+                </div>
+            </div>
+        @endif
+
+        {{-- Reviewed: pesan yang tersimpan + kirim manual via mailto --}}
+        @if (! $request->isPending() && $request->mail_subject)
+            @php
+                $mailto = 'mailto:'.$request->email
+                    .'?subject='.rawurlencode($request->mail_subject)
+                    .'&body='.rawurlencode($request->mail_body ?? '');
+            @endphp
+            <div class="organic-card">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-semibold text-gray-100">Pesan untuk {{ $request->full_name }}</h2>
+                        <p class="text-xs text-gray-400">
+                            Email tidak dikirim otomatis. Tekan tombol untuk membuka aplikasi email kamu dengan
+                            pesan di bawah sudah terisi (mailto) — kirim ke {{ $request->email }}.
+                        </p>
+                    </div>
+                    <a href="{{ $mailto }}" class="btn-primary text-sm">
+                        <x-icon name="mail" class="h-4 w-4" /> Kirim via Email
+                    </a>
+                </div>
+                <div class="mt-3 rounded-card border border-ink-700 bg-ink-900 p-4">
+                    <p class="text-sm font-semibold text-gray-100">{{ $request->mail_subject }}</p>
+                    <p class="mt-2 whitespace-pre-wrap text-sm text-gray-300">{{ $request->mail_body }}</p>
                 </div>
             </div>
         @endif
@@ -130,7 +161,8 @@
         {{-- Declined --}}
         @if ($request->isDeclined())
             <div class="rounded-lg bg-red-900/40 p-4 text-sm text-red-300 border border-red-700">
-                Request ini ditolak pada {{ $request->reviewed_at?->translatedFormat('d F Y H:i') }} dan email sudah dikirim.
+                Request ini ditolak pada {{ $request->reviewed_at?->translatedFormat('d F Y H:i') }}.
+                Pesan tersimpan di atas — kirim lewat tombol <strong>Kirim via Email</strong> bila belum terkirim.
             </div>
         @endif
 

@@ -160,6 +160,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // System domains (base URL / custom domains for users)
     Route::get('/domains', [AdminController::class, 'domains'])->name('domains');
     Route::post('/domains', [AdminController::class, 'storeDomain'])->name('domains.store');
+    Route::put('/domains/{domain}', [AdminController::class, 'updateDomain'])->name('domains.update');
     Route::post('/domains/{domain}/set-primary', [AdminController::class, 'setPrimaryDomain'])->name('domains.set-primary');
     Route::post('/domains/{domain}/verify', [AdminController::class, 'verifyDomain'])->name('domains.verify');
     Route::post('/domains/{domain}/toggle-verify', [AdminController::class, 'toggleVerifyDomain'])->name('domains.toggle-verify');

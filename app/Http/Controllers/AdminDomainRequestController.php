@@ -2,14 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\DomainRequestMail;
 use App\Models\Domain;
 use App\Models\DomainRequest;
 use App\Support\SiteSettings;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -61,6 +59,12 @@ class AdminDomainRequestController extends Controller
             'body.required' => 'Isi email wajib diisi.',
         ]);
 
+        if (Domain::where('user_id', $domainRequest->user_id)->exists()) {
+            throw ValidationException::withMessages([
+                'host' => 'User ini sudah memiliki 1 domain. Hapus domain lama terlebih dahulu atau tolak request ini.',
+            ]);
+        }
+
         $host = strtolower($domainRequest->requested_host);
 
         try {
@@ -82,13 +86,12 @@ class AdminDomainRequestController extends Controller
             'status' => DomainRequest::STATUS_ACCEPTED,
             'domain_id' => $domain->id,
             'reviewed_at' => now(),
+            'mail_subject' => $data['subject'],
+            'mail_body' => $data['body'],
         ]);
 
-        Mail::to($domainRequest->email)
-            ->send(new DomainRequestMail($domainRequest, $data['subject'], $data['body']));
-
         return redirect()->route('admin.domain-requests.show', $domainRequest)
-            ->with('status', "Request {$host} disetujui. Domain dibuat dan email terkirim.");
+            ->with('status', "Request {$host} disetujui. Domain dibuat. Email tidak dikirim otomatis — gunakan tombol 'Kirim via Email' di bawah.");
     }
 
     public function decline(Request $request, DomainRequest $domainRequest): RedirectResponse
@@ -106,13 +109,12 @@ class AdminDomainRequestController extends Controller
         $domainRequest->update([
             'status' => DomainRequest::STATUS_DECLINED,
             'reviewed_at' => now(),
+            'mail_subject' => $data['subject'],
+            'mail_body' => $data['body'],
         ]);
 
-        Mail::to($domainRequest->email)
-            ->send(new DomainRequestMail($domainRequest, $data['subject'], $data['body']));
-
         return redirect()->route('admin.domain-requests.show', $domainRequest)
-            ->with('status', "Request {$domainRequest->requested_host} ditolak dan email terkirim.");
+            ->with('status', "Request {$domainRequest->requested_host} ditolak. Email tidak dikirim otomatis — gunakan tombol 'Kirim via Email' di bawah.");
     }
 
     public function destroy(DomainRequest $domainRequest): RedirectResponse

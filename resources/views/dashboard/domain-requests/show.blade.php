@@ -54,6 +54,17 @@
             </dl>
         </div>
 
+        {{-- Pesan dari admin (email dikirim manual lewat mailto, text tersimpan di sini) --}}
+        @if (! $request->isPending() && $request->mail_subject)
+            <div class="organic-card">
+                <h2 class="mb-3 font-semibold text-ink-100">Pesan dari admin</h2>
+                <div class="rounded-card border border-ink-700 bg-ink-900 p-4 text-sm">
+                    <p class="font-semibold text-ink-100">{{ $request->mail_subject }}</p>
+                    <p class="mt-2 whitespace-pre-wrap text-ink-300">{{ $request->mail_body }}</p>
+                </div>
+            </div>
+        @endif
+
         {{-- Pending --}}
         @if ($request->isPending())
             <div class="rounded-card border border-amber-700/60 bg-amber-500/5 p-5 text-sm text-amber-200">
@@ -63,7 +74,7 @@
                         <p class="font-medium">Menunggu review admin</p>
                         <p class="mt-1 text-xs leading-relaxed text-amber-100/70">
                             Request kamu sedang ditinjau. Setelah disetujui, halaman ini akan menampilkan
-                            langkah verifikasi DNS yang perlu kamu lakukan. Kamu juga akan menerima email dari admin.
+                            langkah verifikasi DNS yang perlu kamu lakukan serta pesan dari admin.
                         </p>
                     </div>
                 </div>
@@ -132,7 +143,7 @@
                     <div>
                         <p class="font-medium">Request ditolak</p>
                         <p class="mt-1 text-xs leading-relaxed text-red-100/70">
-                            Admin menolak request ini. Alasan dan informasi lanjutan dikirim ke email kamu.
+                            Admin menolak request ini. Baca pesan dari admin di atas.
                             Jika ada pertanyaan, hubungi kami lewat halaman <a href="{{ route('contact') }}" class="font-medium text-ice-300 underline decoration-ice-300/30 underline-offset-4">kontak</a>.
                         </p>
                     </div>

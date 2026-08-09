@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Domain;
 use App\Models\DomainRequest;
 use App\Support\SiteSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class DomainRequestController extends Controller
@@ -26,15 +28,35 @@ class DomainRequestController extends Controller
         return view('dashboard.domain-requests.index', compact('requests', 'counts'));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
+        $hasOwnDomain = Domain::where('user_id', $request->user()->id)->exists();
+        $hasPendingRequest = $request->user()->domainRequests()
+            ->where('status', DomainRequest::STATUS_PENDING)
+            ->exists();
+
         return view('dashboard.domain-requests.create', [
             'mainDomain' => SiteSettings::baseUrl(),
+            'hasOwnDomain' => $hasOwnDomain,
+            'hasPendingRequest' => $hasPendingRequest,
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
+        // Tiap user hanya boleh memiliki 1 custom domain. Ganti domain via admin.
+        if (Domain::where('user_id', $request->user()->id)->exists()) {
+            throw ValidationException::withMessages([
+                'requested_host' => 'Kamu sudah memiliki 1 custom domain. Untuk mengganti domain, hubungi admin lewat halaman kontak.',
+            ]);
+        }
+
+        if ($request->user()->domainRequests()->where('status', DomainRequest::STATUS_PENDING)->exists()) {
+            throw ValidationException::withMessages([
+                'requested_host' => 'Kamu masih memiliki request yang sedang diproses admin.',
+            ]);
+        }
+
         $request->merge(['requested_host' => Str::lower(trim($request->input('requested_host', '')))]);
 
         $data = $request->validate([

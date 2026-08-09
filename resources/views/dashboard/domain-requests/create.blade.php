@@ -8,6 +8,34 @@
             </p>
         </div>
 
+        @if ($hasOwnDomain)
+            <div class="rounded-card border border-amber-700/60 bg-amber-500/5 p-5 text-sm text-amber-200">
+                <div class="flex items-start gap-3">
+                    <x-icon name="globe" class="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />
+                    <div>
+                        <p class="font-medium">Kamu sudah memiliki 1 custom domain</p>
+                        <p class="mt-1 text-xs leading-relaxed text-amber-100/70">
+                            Setiap user hanya diperbolehkan memiliki 1 domain. Untuk mengganti domain
+                            (misalnya pindah ke domain lain), hubungi admin lewat halaman
+                            <a href="{{ route('contact') }}" class="font-medium text-amber-300 underline decoration-amber-300/30 underline-offset-4">kontak</a>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        @elseif ($hasPendingRequest)
+            <div class="rounded-card border border-amber-700/60 bg-amber-500/5 p-5 text-sm text-amber-200">
+                <div class="flex items-start gap-3">
+                    <x-icon name="clock" class="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />
+                    <div>
+                        <p class="font-medium">Request kamu masih diproses admin</p>
+                        <p class="mt-1 text-xs leading-relaxed text-amber-100/70">
+                            Kamu masih memiliki request yang sedang ditinjau. Cek statusnya di
+                            <a href="{{ route('domain-requests.index') }}" class="font-medium text-amber-300 underline decoration-amber-300/30 underline-offset-4">halaman Req Domain</a>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        @else
         <div class="organic-card">
             <form method="POST" action="{{ route('domain-requests.store') }}"
                   x-data="{
@@ -146,5 +174,6 @@
                 </div>
             </form>
         </div>
+        @endif
     </div>
 </x-layouts.dashboard>

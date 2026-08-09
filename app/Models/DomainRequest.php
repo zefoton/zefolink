@@ -53,6 +53,8 @@ class DomainRequest extends Model
         'accept_notifications',
         'domain_id',
         'reviewed_at',
+        'mail_subject',
+        'mail_body',
     ];
 
     protected function casts(): array
