@@ -115,6 +115,7 @@ Daftar lengkap ada di `.env.example`. Variabel penting:
 | `ADMIN_PASSWORD` | (rahasia) | Password admin awal; **kosong = seeder di-skip + login/register 503** |
 | `MAIL_MAILER` | `log` / `smtp` | Pengiriman email; `log` untuk dev |
 | `SHORTLINK_AUTO_VERIFY_DOMAINS` | `true` | Auto-verifikasi custom domain tanpa DNS TXT |
+| `SHORTLINK_CNAME_TARGET` | `origin.bezn.me` | Host target CNAME custom domain user (tanpa skema). Isi bila domain utama di belakang Cloudflare/CDN (lihat *Custom Domain & Error 1014*) — kosong = host dari base URL |
 | *(hardcoded)* | `90` | TTL tautan anonim (hari) — dikunci di `config/shortlink.php`, tidak bisa diubah runtime |
 | `BACKUP_AT` | `02:00` | Jadwal autobackup harian (jam container) |
 | `BACKUP_KEEP` | `14` | Jumlah dump terakhir yang dipertahankan |
@@ -262,6 +263,65 @@ Admin mengelola **domain sistem** di `/admin/domains` (hanya `user_id IS NULL`).
 (sidebar admin "Domain User") — list domain user + edit inline + tombol Review request.
 `/dashboard/domains` admin-only (legacy, sama-sama khusus domain sistem).
 
+### Verifikasi DNS custom domain user (CNAME + TXT)
+
+Domain milik user (hasil Req Domain yang disetujui) diverifikasi lewat dua record
+DNS yang dicek **langsung ke DNS publik** (`Domain::dnsStatus()` /
+`allDnsRecordsValid()` — `dns_get_record`), jadi tidak bisa dipalsukan:
+
+1. **CNAME** — `host` → `Domain::cnameTarget()` (host polos, tanpa skema). Prioritas: setting admin
+   **"Domain Verifikasi"** (`cname_target`, diedit di `/admin/domains`) → `SHORTLINK_CNAME_TARGET`
+   env → host dari base URL.
+2. **TXT** — `host` → token kepemilikan `Domain::expectedTxt()`, format
+   `beznlink-verify-` + 40 karakter acak huruf kecil.
+
+Panduan lengkap untuk user ada di halaman detail request (`/dashboard/domain-requests/{r}`,
+view `_dns-guide.blade.php`), termasuk langkah per-langkah untuk Cloudflare.
+
+### Custom Domain & Error 1014 (CNAME Cross-User Banned)
+
+Error **1014 "CNAME Cross-User Banned"** muncul dari Cloudflare ketika sebuah
+hostname di-proxy (Cloudflare **Proxied / awan oranye**) dan CNAME-nya menunjuk
+ke hostname milik **akun Cloudflare lain**. Karena `bezn.me` di-proxy Cloudflare
+(akun Bezn Project), maka CNAME `links.brand.com → bezn.me` yang di-*proxy* di
+akun Cloudflare milik user akan langsung diblokir Cloudflare.
+
+Aturan yang benar (sudah dipandu di halaman Req Domain):
+
+- **Record CNAME & TXT di Cloudflare harus mode "DNS only" (awan abu-abu),
+  BUKAN "Proxied" (awan oranye).** DNS only hanya meneruskan pencarian DNS —
+  tidak memakai proxy Cloudflare, sehingga larangan CNAME lintas akun tidak
+  berlaku. CNAME yang di-proxy = Error 1014.
+- **Target CNAME = hostname polos** (`bezn.me`), **tanpa `http://`/`https://`,
+  tanpa garis miring.** Record TXT tidak pernah di-proxy: tidak ada pilihan
+  awan, tidak ada protokol.
+- **Pilihan "HTTP / HTTPS" di panel DNS:** beberapa penyedia menampilkan
+  pilihan HTTP/HTTPS saat menyimpan record — itu khusus record bertipe
+  *URL Redirect / Forward*, bukan untuk CNAME/TXT. Untuk CNAME cukup isi
+  target polos; jangan memilih/menambahkan protokol.
+
+**Penting — chain DNS harus berakhir di origin, bukan di edge CDN.** Bila
+`bezn.me` di-proxy Cloudflare, bahkan CNAME DNS-only `→ bezn.me` pun ter-resolve
+ke IP edge Cloudflare (bukan ke origin), sehingga request dengan `Host` custom
+domain berhenti di Cloudflare dan tidak sampai ke aplikasi. Solusi yang
+disarankan:
+
+1. Tambahkan alias DNS-only di zona `bezn.me`, misal record A
+   `origin.bezn.me → IP-ORIGIN` dengan **awan abu-abu** (DNS only).
+2. Isi **"Domain Verifikasi"** di `/admin/domains` (atau `SHORTLINK_CNAME_TARGET=origin.bezn.me`
+   lalu `config:clear`). User lalu CNAME ke `origin.bezn.me`, dan chain-nya berakhir langsung
+   di origin server — request custom domain masuk aplikasi normal, tanpa Error 1014.
+3. Pastikan nginx origin menerima `Host` apa pun: Docker sudah `server_name _`
+   (catch-all). Di belakang reverse proxy panel (mis. aaPanel), buat **default
+   vhost** (`server_name _`) yang mem-proxy semua host ke `127.0.0.1:9090`,
+   supaya host custom domain mana pun diteruskan ke aplikasi (lihat *Mode
+   Publik*).
+
+**HTTPS untuk custom domain:** aplikasi melayani HTTP di origin (port 80/9090).
+HTTPS di custom domain bukan urusan BeznLink — itu dikelola pemilik domain
+sendiri (mis. proxy Cloudflare sendiri dengan record A ke IP origin, atau
+registrar lain). Untuk CNAME ke BeznLink cukup HTTP / tanpa skema.
+
 ## Database & Backup
 
 Produksi: PostgreSQL 17 di Docker (volume `beznlink_pgdata`). Dev/test juga
@@ -283,6 +343,14 @@ Autobackup harian (service `backup` di compose):
 
 Restore: `./restore.sh <file.dump.gz>` (bikin backup pengaman dulu, stop
 app/worker/scheduler, `pg_restore --clean --if-exists`, lalu start lagi).
+
+**Unggah & restore via panel** (`/admin/backups`): form unggah dibatasi format
+`.gz` (sesuai file yang diunduh); file diverifikasi magic bytes `PGDMP`
+(format custom `pg_dump`) sebelum disimpan. **CLI**
+`php artisan beznlink:restore <file>` menerima **semua nama file** (.dump,
+.dump.gz, atau bebas) asal isinya dump BeznLink yang valid — pembuatan backup
+pengaman, dekompresi gzip, dan `pg_restore --clean --if-exists` dipakai bersama
+oleh web & CLI lewat `App\Services\DatabaseRestoreService`.
 
 Catatan: IP dianonimkan sebelum disimpan (`ClickTracker::anonymizeIp()`);
 GeoIP hanya memetakan localhost/private → "ID / Localhost" (privacy-first).

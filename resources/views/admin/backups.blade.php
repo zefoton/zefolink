@@ -57,6 +57,20 @@
 
         <div class="space-y-4">
             <div class="organic-card">
+                <h3 class="font-semibold text-bio-100"><x-icon name="upload" class="inline h-4 w-4" /> Unggah Backup</h3>
+                <p class="mt-1 text-xs leading-relaxed text-gray-400">
+                    Unggah file backup yang kamu unduh sebelumnya. Di panel web hanya boleh format
+                    <code class="font-mono">.gz</code> (sesuai yang diunduh). Format lain gunakan CLI:
+                    <code class="font-mono">php artisan beznlink:restore &lt;file&gt;</code>.
+                </p>
+                <form method="POST" action="{{ route('admin.backups.upload') }}" enctype="multipart/form-data" class="mt-3 space-y-2">
+                    @csrf
+                    <input type="file" name="backup" accept=".gz" required class="block w-full text-xs text-gray-400 file:mr-3 file:rounded-lg file:border-0 file:bg-morph-600 file:px-3 file:py-2 file:text-xs file:font-medium file:text-white hover:file:bg-morph-500">
+                    <x-input-error :messages="$errors->get('backup')" class="mt-1" />
+                    <button type="submit" class="btn-secondary w-full text-sm"><x-icon name="upload" class="h-4 w-4" /> Unggah</button>
+                </form>
+            </div>
+            <div class="organic-card">
                 <h3 class="font-semibold text-bio-100"><x-icon name="shield" class="inline h-4 w-4" /> Informasi</h3>
                 <ul class="mt-3 space-y-2 text-sm text-gray-400">
                     <li class="flex gap-2"><x-icon name="clock" class="mt-0.5 h-4 w-4 shrink-0" /> Backup otomatis harian berjalan di container <code class="font-mono">backup</code> (setiap 02:00) dan tersimpan di direktori ini.</li>
@@ -68,7 +82,12 @@
             <div class="organic-card">
                 <h3 class="font-semibold text-bio-100"><x-icon name="terminal" class="inline h-4 w-4" /> Lewat CLI</h3>
                 <pre class="mt-3 overflow-x-auto rounded-lg bg-gray-900 p-3 text-xs text-gray-300 font-mono">./backup.sh          # buat dump
-./restore.sh file.dump.gz</pre>
+./restore.sh file.dump.gz
+php artisan beznlink:restore /path/bebas.dump.gz   # CLI: semua format</pre>
+                <p class="mt-2 text-xs text-gray-500">
+                    CLI menerima format apa pun (nama file bebas) asal isinya dump database BeznLink yang valid
+                    (format custom <code class="font-mono">pg_dump</code>) — diverifikasi otomatis sebelum restore.
+                </p>
             </div>
         </div>
     </div>

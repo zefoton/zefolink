@@ -2,6 +2,7 @@
 
 use App\Models\Biolink;
 use App\Models\User;
+use App\Services\DatabaseRestoreService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
@@ -153,3 +154,56 @@ Artisan::command('beznlink:cleanup-orphaned-biolinks {--dry-run : tampilkan saja
 
     return Command::SUCCESS;
 })->purpose('Hapus biolink yang user-nya sudah dihapus agar username bisa dipakai lagi');
+
+/*
+|--------------------------------------------------------------------------
+| beznlink:restore
+|--------------------------------------------------------------------------
+| Pulihkan database dari dump BeznLink (format custom pg_dump "PGDMP").
+| Berbeda dengan upload web yang dibatasi .gz, perintah CLI ini menerima
+| SEMUA nama file (.dump, .dump.gz, atau nama lain) selama isinya benar-benar
+| dump database BeznLink yang valid. File diverifikasi via magic bytes PGDMP
+| (setelah membuka gzip bila perlu) sebelum restore dijalankan.
+|   php artisan beznlink:restore backups/beznlink-20260806-020000.dump.gz
+|   php artisan beznlink:restore /tmp/bebas.dump --yes
+*/
+Artisan::command('beznlink:restore {file : path file dump (.dump / .dump.gz / format lain)} {--yes : langsung tanpa konfirmasi}', function (string $file) {
+    $path = realpath($file) ?: $file;
+
+    if (! is_file($path)) {
+        $this->error("File tidak ditemukan: {$file}");
+
+        return Command::FAILURE;
+    }
+
+    $service = new DatabaseRestoreService;
+
+    if (! $service->isValidDump($path)) {
+        $this->error('File bukan dump database BeznLink yang valid (format custom pg_dump "PGDMP").');
+
+        return Command::FAILURE;
+    }
+
+    $size = number_format(filesize($path) / 1024, 1);
+
+    if (! $this->option('yes')
+        && ! $this->confirm("Pulihkan database dari {$file} ({$size} KB)? Seluruh data saat ini akan DIGANTI. Backup pengaman dibuat otomatis.")) {
+        $this->info('Dibatalkan.');
+
+        return Command::SUCCESS;
+    }
+
+    $this->line('Memulihkan… (bisa memakan waktu beberapa menit)');
+
+    $error = $service->restore($path);
+
+    if ($error !== null) {
+        $this->error($error);
+
+        return Command::FAILURE;
+    }
+
+    $this->info("Database berhasil dipulihkan dari {$file}. Backup pengaman tersimpan sebelum restore.");
+
+    return Command::SUCCESS;
+})->purpose('Pulihkan database dari dump BeznLink (format custom pg_dump)');

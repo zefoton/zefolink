@@ -47,7 +47,7 @@ class Domain extends Model
     protected static function booted(): void
     {
         static::creating(function (Domain $domain) {
-            $domain->verification_token ??= 'bezn-verify-'.Str::lower(Str::random(24));
+            $domain->verification_token ??= 'beznlink-verify-'.Str::lower(Str::random(40));
         });
     }
 
@@ -118,12 +118,18 @@ class Domain extends Model
     /**
      * The bare hostname (no scheme) a custom domain must be pointed at with a
      * CNAME record, e.g. "https://bezn.me" → "bezn.me".
+     *
+     * Resolution (see SiteSettings::cnameTarget): admin "cname_target"
+     * setting → SHORTLINK_CNAME_TARGET env → host of the effective base URL.
+     * When the main domain sits behind a CDN like Cloudflare, the admin should
+     * set a DNS-only alias host (e.g. "origin.bezn.me" → origin IP) so a user
+     * CNAME chain terminates on the origin server instead of the CDN edge —
+     * a proxied cross-account CNAME would be blocked (Cloudflare Error 1014
+     * "CNAME Cross-User Banned").
      */
     public function cnameTarget(): string
     {
-        $base = \App\Support\SiteSettings::baseUrl();
-
-        return parse_url($base, PHP_URL_HOST) ?: (string) preg_replace('#^https?://#', '', $base);
+        return \App\Support\SiteSettings::cnameTarget();
     }
 
     /**

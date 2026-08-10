@@ -105,9 +105,6 @@
                 <a href="{{ route('domain-requests.create') }}" class="btn-primary">
                     <x-icon name="globe" class="h-4 w-4" /> Ajukan Domain
                 </a>
-                <a href="{{ route('contact') }}" class="btn-ghost">
-                    <x-icon name="mail" class="h-4 w-4" /> Butuh custom domain? Hubungi admin
-                </a>
             </div>
         </div>
     </div>

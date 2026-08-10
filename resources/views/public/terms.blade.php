@@ -41,7 +41,13 @@
         <h2>7. Perubahan Ketentuan</h2>
         <p>Kami dapat memperbarui ketentuan ini sewaktu-waktu. Penggunaan layanan yang berlanjut setelah perubahan berarti kamu menyetujui ketentuan yang baru.</p>
 
-        <h2>8. Kontak</h2>
+        <h2>8. Akurasi Data &amp; Usia Minimum</h2>
+        <p>Kamu menjamin informasi yang kamu berikan benar dan mutakhir, dan layanan ini hanya boleh digunakan oleh pengguna berusia minimal 13 tahun. Dengan mendaftar, kamu menyatakan setuju terhadap <a href="{{ route('privacy') }}">Kebijakan Privasi</a> kami.</p>
+
+        <h2>9. Hukum yang Berlaku</h2>
+        <p>Ketentuan ini diatur oleh hukum Republik Indonesia (termasuk UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi). Sengketa diselesaikan terlebih dahulu secara musyawarah, dan bila tidak tercapai, melalui pengadilan yang berwenang di Indonesia.</p>
+
+        <h2>10. Kontak</h2>
         <p>Ada pertanyaan? Hubungi kami di <a href="mailto:support@beznproject.com">support@beznproject.com</a>.</p>
     </div>
 

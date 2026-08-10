@@ -5,6 +5,10 @@
 <h3 class="mb-2 mt-6 font-semibold text-bio-100">Restore</h3>
 <p class="mb-2"><code class="code">./restore.sh &lt;file.dump.gz&gt;</code> — membuat backup pengaman dulu, stop app/worker/scheduler, <code class="code">pg_restore --clean --if-exists</code>, lalu start lagi. Dari panel admin, restore juga membuat backup pengaman <code class="code">pre-restore-*.dump</code> otomatis.</p>
 
+<h3 class="mb-2 mt-6 font-semibold text-bio-100">Unggah backup</h3>
+<p class="mb-2"><strong class="text-gray-200">Web</strong> (<code class="code">/admin/backups</code>): form unggah terbatas pada format <code class="code">.gz</code> (sesuai file yang diunduh dari panel). File diverifikasi magic bytes <code class="code">PGDMP</code> sebelum disimpan.</p>
+<p class="mb-2"><strong class="text-gray-200">CLI</strong> (<code class="code">php artisan beznlink:restore &lt;file&gt;</code>): menerima <strong class="text-gray-200">semua nama file</strong> (.dump, .dump.gz, atau bebas) selama isinya benar-benar dump database BeznLink yang valid (format custom <code class="code">pg_dump</code>, magic <code class="code">PGDMP</code> — dicek setelah membuka gzip bila perlu). Membuat backup pengaman otomatis, lalu <code class="code">pg_restore --clean --if-exists</code>. Opsi <code class="code">--yes</code> untuk tanpa konfirmasi. Logika yang sama dipakai web &amp; CLI (<code class="code">App\Services\DatabaseRestoreService</code>).</p>
+
 <h3 class="mb-2 mt-6 font-semibold text-bio-100">Primary Keys UUID (ordered, UUIDv7-style)</h3>
 <p class="mb-2">Semua tabel aplikasi (<code class="code">users</code>, <code class="code">shortlinks</code>, <code class="code">biolinks</code>, <code class="code">biolink_items</code>, <code class="code">clicks</code>, <code class="code">domains</code>, <code class="code">reports</code>, <code class="code">settings</code>, <code class="code">site_visits</code>) memakai <strong class="text-gray-200">ordered UUID</strong> — kolom <code class="code">id</code> dan FK bertipe <code class="code">uuid</code>. Tabel framework tetap default.</p>
 <ul class="mb-4 list-disc space-y-1 pl-5">

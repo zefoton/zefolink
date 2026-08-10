@@ -11,6 +11,7 @@ use App\Models\SiteVisit;
 use App\Models\User;
 use App\Rules\ShortCodeRule;
 use App\Services\AccountEraser;
+use App\Services\DatabaseRestoreService;
 use App\Services\ShortcodeGenerator;
 use App\Support\SiteSettings;
 use Carbon\Carbon;
@@ -426,7 +427,32 @@ class AdminController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return view('admin.domains', compact('domains'));
+        return view('admin.domains', [
+            'domains' => $domains,
+            'cnameTarget' => SiteSettings::cnameTarget(),
+            'configuredCnameTarget' => (string) SiteSettings::get('cname_target', ''),
+        ]);
+    }
+
+    /**
+     * "Domain verifikasi" — the CNAME target users must point their custom
+     * domain at (shown in the Req Domain guide + used by DNS verification).
+     * Stored in the settings table so the admin can edit it from the panel;
+     * falls back to SHORTLINK_CNAME_TARGET, then to the base-URL host.
+     */
+    public function updateCnameTarget(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'cname_target' => ['nullable', 'string', 'max:255', 'regex:#^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$#i'],
+        ], [
+            'cname_target.regex' => 'Isi hostname polos tanpa skema, mis. origin.bezn.me.',
+        ]);
+
+        $value = trim((string) ($data['cname_target'] ?? ''));
+
+        SiteSettings::set('cname_target', $value !== '' ? rtrim(strtolower($value), '/') : '');
+
+        return back()->with('status', 'Domain verifikasi (target CNAME) berhasil disimpan.');
     }
 
     public function storeDomain(Request $request)
@@ -952,58 +978,46 @@ class AdminController extends Controller
             return back()->with('error', 'File backup tidak ditemukan.');
         }
 
-        $cfg = config('database.connections.pgsql');
-        $env = array_merge($_ENV, ['PGPASSWORD' => $cfg['password']]);
+        $error = (new DatabaseRestoreService)->restore($path);
 
-        $safety = new Process([
-            'pg_dump', '--format=custom', '--no-owner', '--no-privileges',
-            '-h', $cfg['host'], '-U', $cfg['username'],
-            '-f', $this->backupDir().'/pre-restore-'.date('Ymd-His').'.dump', $cfg['database'],
-        ], null, $env, null, 300);
-        $safety->run();
-
-        if (! $safety->isSuccessful()) {
-            return back()->with('error', 'Backup pengaman sebelum restore gagal: '.Str::limit($safety->getErrorOutput(), 300));
+        if ($error !== null) {
+            return back()->with('error', $error);
         }
-
-        $restoreFile = $path;
-        $temp = null;
-
-        if (str_ends_with($file, '.gz')) {
-            $temp = storage_path('app/backups/.restore-tmp-'.Str::random(8).'.dump');
-            $in = gzopen($path, 'rb');
-            $out = fopen($temp, 'wb');
-
-            if ($in === false || $out === false) {
-                return back()->with('error', 'Gagal membuka file backup.');
-            }
-
-            while (($chunk = gzread($in, 8192)) !== false && $chunk !== '') {
-                fwrite($out, $chunk);
-            }
-
-            gzclose($in);
-            fclose($out);
-            $restoreFile = $temp;
-        }
-
-        $restore = new Process([
-            'pg_restore', '--clean', '--if-exists', '--no-owner', '--no-privileges',
-            '-h', $cfg['host'], '-U', $cfg['username'], '-d', $cfg['database'], $restoreFile,
-        ], null, $env, null, 600);
-        $restore->run();
-
-        if ($temp !== null) {
-            @unlink($temp);
-        }
-
-        if (! $restore->isSuccessful()) {
-            return back()->with('error', 'Restore gagal: '.Str::limit($restore->getErrorOutput(), 300));
-        }
-
-        Artisan::call('optimize:clear');
 
         return back()->with('status', 'Database dipulihkan dari '.$file.'. Backup pengaman tersimpan sebelum restore.');
+    }
+
+    /**
+     * Upload a backup from the admin panel. The web upload is restricted to
+     * .gz files (the format the panel produces); anything else must be
+     * restored via the CLI command `beznlink:restore` which accepts any file
+     * name as long as it is a genuine custom-format dump.
+     */
+    public function uploadBackup(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'backup' => ['required', 'file', 'max:40960'], // 40 MB
+        ]);
+
+        $file = $request->file('backup');
+        $original = $file->getClientOriginalName();
+
+        if (! str_ends_with(strtolower($original), '.gz')) {
+            throw ValidationException::withMessages([
+                'backup' => 'Di panel web hanya boleh format .gz (sesuai file yang diunduh). Untuk format lain gunakan CLI: php artisan beznlink:restore <file>.',
+            ]);
+        }
+
+        if (! (new DatabaseRestoreService)->isValidDump($file->getRealPath())) {
+            return back()->with('error', 'File bukan dump database BeznLink yang valid (format custom pg_dump).');
+        }
+
+        $name = preg_replace('/[^A-Za-z0-9._-]+/', '-', basename($original))
+            ?: 'beznlink-'.date('Ymd-His').'.dump.gz';
+
+        $file->move($this->backupDir(), $name);
+
+        return back()->with('status', 'Backup '.$name.' berhasil diunggah — pulihkan lewat tombol Pulihkan.');
     }
 
     /**

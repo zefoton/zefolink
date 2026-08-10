@@ -56,6 +56,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Custom-domain CNAME target
+    |--------------------------------------------------------------------------
+    |
+    | Bare hostname (no scheme) user custom domains must CNAME to. Defaults to
+    | the host of the effective base URL (e.g. "bezn.me").
+    |
+    | When the main domain is fronted by a CDN such as Cloudflare, a proxied
+    | CNAME to it is blocked (Cloudflare Error 1014 "CNAME Cross-User Banned")
+    | because the target belongs to another Cloudflare account — and even a
+    | DNS-only CNAME would resolve to the CDN edge, not to this origin server.
+    | In that setup set SHORTLINK_CNAME_TARGET to a DNS-only alias host that
+    | resolves straight to the origin IP (e.g. "origin.bezn.me"), so custom
+    | domains reach the app instead of the CDN. Empty = default base-URL host.
+    |
+    */
+    'cname_target' => trim((string) env('SHORTLINK_CNAME_TARGET')),
+
+    /*
+    |--------------------------------------------------------------------------
     | Admin bootstrap credentials (AdminSeeder)
     |--------------------------------------------------------------------------
     |

@@ -101,6 +101,35 @@ class SiteSettings
     }
 
     /**
+     * The CNAME target users must point their custom domain at. Shown in the
+     * Req Domain guide and used by live DNS verification. Precedence:
+     *
+     *   1. admin "cname_target" setting (edited on the admin Domains page)
+     *   2. config('shortlink.cname_target') → SHORTLINK_CNAME_TARGET env
+     *   3. the host of the effective base URL
+     *
+     * When the main domain sits behind a CDN such as Cloudflare, set an alias
+     * DNS-only host that resolves straight to the origin (e.g. "origin.bezn.me")
+     * so custom domains reach the app instead of the CDN edge (Error 1014).
+     */
+    public static function cnameTarget(): string
+    {
+        $setting = self::get('cname_target');
+
+        if ($setting) {
+            return strtolower((string) preg_replace('#^https?://#', '', $setting));
+        }
+
+        $configured = config('shortlink.cname_target');
+
+        if ($configured) {
+            return strtolower((string) preg_replace('#^https?://#', '', $configured));
+        }
+
+        return self::baseHost();
+    }
+
+    /**
      * Fixed anonymous links time-to-live in days. Hardcoded to 90 (3 months)
      * in config/shortlink.php — intentionally not editable from the admin panel.
      */

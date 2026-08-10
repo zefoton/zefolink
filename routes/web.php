@@ -158,6 +158,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // System domains (base URL / custom domains for users)
     Route::get('/domains', [AdminController::class, 'domains'])->name('domains');
     Route::post('/domains', [AdminController::class, 'storeDomain'])->name('domains.store');
+    Route::put('/domains/cname-target', [AdminController::class, 'updateCnameTarget'])->name('domains.cname-target');
     Route::put('/domains/{domain}', [AdminController::class, 'updateDomain'])->name('domains.update');
     Route::post('/domains/{domain}/set-primary', [AdminController::class, 'setPrimaryDomain'])->name('domains.set-primary');
     Route::post('/domains/{domain}/verify', [AdminController::class, 'verifyDomain'])->name('domains.verify');
@@ -190,6 +191,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Backup manager
     Route::get('/backups', [AdminController::class, 'backups'])->name('backups');
     Route::post('/backups/create', [AdminController::class, 'createBackup'])->name('backups.create');
+    Route::post('/backups/upload', [AdminController::class, 'uploadBackup'])->name('backups.upload');
     Route::get('/backups/download/{file}', [AdminController::class, 'downloadBackupFile'])->name('backups.download');
     Route::post('/backups/restore', [AdminController::class, 'restoreBackup'])->name('backups.restore');
     Route::delete('/backups/{file}', [AdminController::class, 'deleteBackup'])->name('backups.delete');

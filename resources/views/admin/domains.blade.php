@@ -6,6 +6,39 @@
             </div>
         @endif
 
+        @if (session('error'))
+            <div class="rounded-lg bg-red-900/40 p-3 text-sm text-red-300 border border-red-700">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        {{-- Domain verification (CNAME target shown to users) --}}
+        <div class="organic-card">
+            <h2 class="mb-1 font-semibold text-gray-100"><x-icon name="shield-check" class="inline h-4 w-4" /> Domain Verifikasi</h2>
+            <p class="mb-4 text-xs text-gray-400">
+                Target <strong class="text-gray-300">CNAME</strong> yang ditampilkan kepada user saat mereka
+                <em>request domain kustom</em> (bagian CNAME di panduan verifikasi) dan yang dipakai untuk
+                pengecekan DNS. Kosongkan untuk memakai fallback
+                <code class="text-morph-300">{{ \App\Support\SiteSettings::cnameTarget() }}</code> (host dari base URL
+                atau <code class="text-morph-300">SHORTLINK_CNAME_TARGET</code>).
+            </p>
+            <form method="POST" action="{{ route('admin.domains.cname-target') }}" class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                @csrf
+                @method('PUT')
+                <input type="text" name="cname_target"
+                       value="{{ old('cname_target', $configuredCnameTarget ?: \App\Support\SiteSettings::cnameTarget()) }}"
+                       placeholder="origin.bezn.me" class="input flex-1 font-mono">
+                <button type="submit" class="btn-primary whitespace-nowrap">Simpan Target</button>
+            </form>
+            <p class="mt-2 text-xs leading-relaxed text-gray-500">
+                Isi hostname polos tanpa <code class="text-gray-400">http://</code>/<code class="text-gray-400">https://</code>.
+                Bila domain utama di belakang Cloudflare, arahkan ke alias DNS-only yang menunjuk ke IP origin
+                (mis. <code class="text-gray-400">origin.bezn.me</code>) agar custom domain tidak terkena
+                Error 1014 (CNAME Cross-User Banned).
+            </p>
+            <x-input-error :messages="$errors->get('cname_target')" class="mt-1" />
+        </div>
+
         {{-- Add system domain --}}
         <div class="organic-card">
             <h2 class="mb-3 font-semibold text-gray-100">Tambah Domain Sistem</h2>
@@ -48,7 +81,7 @@
         {{-- Domain list --}}
         <div class="space-y-3">
             @forelse ($domains as $domain)
-                <div class="organic-card">
+                <div class="organic-card" x-data="{ editing: false }">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div class="min-w-0">
                             <p class="font-mono font-medium text-morph-300 flex flex-wrap items-center gap-2">
@@ -67,6 +100,9 @@
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" @click="editing = !editing" class="btn-secondary text-sm">
+                                <x-icon name="edit" class="h-4 w-4 inline" /> <span x-text="editing ? 'Batal' : 'Ubah'"></span>
+                            </button>
                             @if (! $domain->is_verified)
                                 <form method="POST" action="{{ route('admin.domains.verify', $domain) }}">
                                     @csrf
@@ -94,6 +130,30 @@
                             </form>
                         </div>
                     </div>
+
+                    {{-- Inline edit (Update) --}}
+                    <form method="POST" action="{{ route('admin.domains.update', $domain) }}" x-show="editing" x-cloak
+                          class="mt-4 rounded-input border border-ink-700 bg-ink-900 p-4 space-y-3">
+                        @csrf
+                        @method('PUT')
+                        <p class="text-xs font-medium text-gray-300">Ubah Domain — {{ $domain->host }}</p>
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                            <select name="scheme" class="input sm:w-32">
+                                <option value="https" @selected($domain->scheme === 'https')>https://</option>
+                                <option value="http" @selected($domain->scheme === 'http')>http://</option>
+                            </select>
+                            <input type="text" name="host" value="{{ old('host', $domain->host) }}" required
+                                   placeholder="beznlink.xyz" class="input flex-1 font-mono">
+                            <label class="flex items-center gap-2 text-sm text-gray-300 whitespace-nowrap">
+                                <input type="checkbox" name="is_primary" value="1" @checked($domain->is_primary) class="rounded border-gray-600 text-morph-500 bg-gray-700">
+                                Utama
+                            </label>
+                        </div>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" @click="editing = false" class="btn-secondary text-sm">Batal</button>
+                            <button type="submit" class="btn-primary text-sm">Simpan</button>
+                        </div>
+                    </form>
 
                     @unless ($domain->is_verified)
                         <div class="mt-4">

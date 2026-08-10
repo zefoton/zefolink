@@ -1,6 +1,6 @@
 @php
     $name = $domain->dnsName();
-    $target = parse_url($mainDomain, PHP_URL_HOST) ?: (string) preg_replace('#^https?://#', '', $mainDomain);
+    $target = $domain->cnameTarget();
     $txt = $domain->expectedTxt();
     $guideText = "PANDUAN VERIFIKASI DNS — {$domain->host}\n"
         . "CNAME + TXT untuk {$domain->host}\n"
@@ -8,17 +8,21 @@
         . "1. Masuk ke akun penyedia DNS domain {$domain->host} (mis. Cloudflare, Niagahoster, Namecheap, Hostinger), lalu login dengan akun pemilik domain.\n"
         . "2. Pilih domain {$domain->host}, lalu buka menu DNS Management / DNS Records / Zone DNS.\n"
         . "3. Tambahkan record CNAME:\n"
-        . "   Name / Host : {$name}\n"
-        . "   Value / Target : {$target}\n"
+        . "   Type     : CNAME\n"
+        . "   Name/Host: {$name}\n"
+        . "   Value/Target: {$target}\n"
+        . "   CATATAN: target cukup hostname polos — TANPA http:// atau https://. Di Cloudflare pilih mode DNS only (awan abu-abu), JANGAN Proxied (awan oranye) — proxy ke hostname akun Cloudflare lain akan diblokir (Error 1014 CNAME Cross-User Banned).\n"
         . "4. Tambahkan record TXT (bukti kepemilikan):\n"
-        . "   Name / Host : {$name}\n"
-        . "   Value / Content : {$txt}\n"
+        . "   Type     : TXT\n"
+        . "   Name/Host: {$name}\n"
+        . "   Value/Content: {$txt}\n"
+        . "   CATATAN: salin token apa adanya (huruf kecil semua, tanpa tanda kutip, tanpa titik di akhir). TXT tidak pernah diproxy — tidak ada pilihan awan, tidak ada protokol.\n"
         . "5. Tunggu DNS menyebar (beberapa menit sampai 24 jam), lalu kembali ke halaman Req Domain di dashboard dan klik tombol verifikasi (tombol muncul setelah kedua record terdeteksi valid di DNS global).\n"
         . "\n"
         . "Ringkasan:\n"
         . "   Domain : {$domain->host}\n"
-        . "   Target : {$target}\n"
-        . "   TXT    : {$txt}";
+        . "   CNAME  : {$name} → {$target}\n"
+        . "   TXT    : {$name} → \"{$txt}\"";
 @endphp
 
 <div class="dns-guide space-y-4 rounded-card border border-ink-700 bg-ink-900 p-5">
@@ -108,6 +112,28 @@
                     <code class="code">links.{{ $domain->host }}</code>.
                 </p>
             @endif
+
+            <div class="mt-2 rounded-input bg-red-500/10 px-3 py-2 text-xs leading-relaxed text-red-200 shadow-[inset_0_0_0_1px_rgba(239,68,68,0.3)]">
+                <p class="font-semibold text-red-100">Cloudflare: wajib mode <span class="text-ink-950 bg-gray-300 rounded px-1 font-mono">DNS only</span> (awan abu-abu), jangan <span class="rounded bg-orange-500/80 px-1 font-mono text-ink-950">Proxied</span> (awan oranye)</p>
+                <p class="mt-1">
+                    Saat menambah record di Cloudflare ada tombol/ikon awan. Pilih <strong class="text-red-50">awan abu-abu (DNS only)</strong>
+                    untuk record CNAME ini. Kalau CNAME di-<em>proxy</em> (awan oranye), Cloudflare memblokirnya karena
+                    target <code class="code">{{ $target }}</code> ada di akun Cloudflare <em>lain</em> — browser akan menampilkan
+                    <strong class="text-red-50">Error 1014 "CNAME Cross-User Banned"</strong>. Mode DNS only hanya meneruskan
+                    pencarian DNS tanpa proxy, jadi aman dari blokir itu.
+                </p>
+            </div>
+
+            <div class="mt-2 rounded-input bg-ice-500/10 px-3 py-2 text-xs leading-relaxed text-ice-200 shadow-[inset_0_0_0_1px_rgba(125,211,252,0.3)]">
+                <p class="font-semibold text-ice-100">Target adalah hostname polos — tanpa <code class="code">http://</code> atau <code class="code">https://</code></p>
+                <p class="mt-1">
+                    Isi kolom Target/Value dengan <code class="code">{{ $target }}</code> saja. Beberapa panel DNS menampilkan
+                    pilihan <strong class="text-ice-50">HTTP / HTTPS</strong> saat menyimpan record — pilihan itu khusus
+                    record bertipe <em>URL Redirect / Forward</em>, bukan untuk CNAME/TXT. Untuk CNAME jangan memilih
+                    protokol apa pun dan jangan menambahkan <code class="code">https://</code> di depan target; kalau panel
+                    menambahkannya otomatis, hapus kembali.
+                </p>
+            </div>
         </div>
     </div>
 
@@ -143,6 +169,11 @@
                     </button>
                 </div>
             </div>
+            <p class="mt-2 text-xs leading-relaxed text-ink-400">
+                Salin token persis apa adanya — huruf kecil semua, tanpa tanda kutip, tanpa titik di akhir.
+                Token selalu diawali <code class="code">beznlink-verify-</code>. Record TXT tidak pernah di-proxy,
+                jadi tidak ada pilihan awan (oranye/abu-abu) dan tidak ada pilihan HTTP/HTTPS untuk record ini.
+            </p>
         </div>
     </div>
 
