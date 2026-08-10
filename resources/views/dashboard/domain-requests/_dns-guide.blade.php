@@ -1,9 +1,9 @@
 @php
     $name = $domain->dnsName();
-    $target = $mainDomain;
+    $target = parse_url($mainDomain, PHP_URL_HOST) ?: (string) preg_replace('#^https?://#', '', $mainDomain);
     $txt = $domain->expectedTxt();
     $guideText = "PANDUAN VERIFIKASI DNS — {$domain->host}\n"
-        . "CNAME + TXT untuk {$domain->host} menuju {$target}\n"
+        . "CNAME + TXT untuk {$domain->host}\n"
         . "\n"
         . "1. Masuk ke akun penyedia DNS domain {$domain->host} (mis. Cloudflare, Niagahoster, Namecheap, Hostinger), lalu login dengan akun pemilik domain.\n"
         . "2. Pilih domain {$domain->host}, lalu buka menu DNS Management / DNS Records / Zone DNS.\n"
@@ -13,7 +13,7 @@
         . "4. Tambahkan record TXT (bukti kepemilikan):\n"
         . "   Name / Host : {$name}\n"
         . "   Value / Content : {$txt}\n"
-        . "5. Tunggu DNS menyebar (beberapa menit sampai 24 jam), lalu kembali ke halaman Req Domain di dashboard dan klik tombol verifikasi.\n"
+        . "5. Tunggu DNS menyebar (beberapa menit sampai 24 jam), lalu kembali ke halaman Req Domain di dashboard dan klik tombol verifikasi (tombol muncul setelah kedua record terdeteksi valid di DNS global).\n"
         . "\n"
         . "Ringkasan:\n"
         . "   Domain : {$domain->host}\n"
@@ -103,9 +103,8 @@
             </div>
             @if ($name === '@')
                 <p class="mt-2 rounded-input bg-amber-500/10 px-3 py-2 text-xs leading-relaxed text-amber-200 shadow-[inset_0_0_0_1px_rgba(245,158,11,0.25)]">
-                    Domain kamu adalah domain utama (apex). Bila penyedia tidak mendukung CNAME di root,
-                    gunakan <strong class="text-amber-300">A record</strong> dengan alamat IP server
-                    <code class="code">{{ $target }}</code> — atau sarankan subdomain seperti
+                    Domain kamu adalah domain utama (apex). Sebagian penyedia DNS sudah mendukung CNAME di root
+                    (CNAME flattening / ALIAS). Bila penyedia kamu tidak mendukungnya, gunakan subdomain seperti
                     <code class="code">links.{{ $domain->host }}</code>.
                 </p>
             @endif

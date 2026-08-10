@@ -116,8 +116,73 @@ class Domain extends Model
     }
 
     /**
-     * Prove ownership: in auto-verify mode any domain passes; otherwise the
-     * expected TXT record must be present in DNS.
+     * The bare hostname (no scheme) a custom domain must be pointed at with a
+     * CNAME record, e.g. "https://bezn.me" → "bezn.me".
+     */
+    public function cnameTarget(): string
+    {
+        $base = \App\Support\SiteSettings::baseUrl();
+
+        return parse_url($base, PHP_URL_HOST) ?: (string) preg_replace('#^https?://#', '', $base);
+    }
+
+    /**
+     * Live check of the DNS records the owner must publish, resolved through
+     * public/global DNS (so the verification cannot be faked):
+     *
+     * - CNAME: this host must resolve to {@see cnameTarget()} — only required
+     *   for user-owned custom domains (a system domain is our own and has no
+     *   CNAME delegation).
+     * - TXT: the ownership token must be present.
+     *
+     * @return array{cname: bool, txt: bool}
+     */
+    public function dnsStatus(): array
+    {
+        if (config('shortlink.auto_verify_domains', false)) {
+            return ['cname' => true, 'txt' => true];
+        }
+
+        $cname = $this->isSystem();
+        $txt = false;
+        $target = strtolower($this->cnameTarget());
+
+        if (! $cname) {
+            $records = @dns_get_record($this->host, DNS_CNAME) ?: [];
+            foreach ($records as $record) {
+                if (strtolower(rtrim((string) ($record['target'] ?? ''), '.')) === $target) {
+                    $cname = true;
+                    break;
+                }
+            }
+        }
+
+        $txtRecords = @dns_get_record($this->host, DNS_TXT) ?: [];
+        foreach ($txtRecords as $record) {
+            if (($record['txt'] ?? '') === $this->expectedTxt()) {
+                $txt = true;
+                break;
+            }
+        }
+
+        return compact('cname', 'txt');
+    }
+
+    /**
+     * Both the CNAME delegation (user domains) and the ownership TXT record
+     * must be live in public DNS.
+     */
+    public function allDnsRecordsValid(): bool
+    {
+        $status = $this->dnsStatus();
+
+        return $status['cname'] && $status['txt'];
+    }
+
+    /**
+     * Prove ownership against live DNS. In auto-verify mode any domain passes;
+     * otherwise the CNAME delegation (user domains only) and the expected TXT
+     * record must both be present in public DNS.
      */
     public function verifyWithDns(): bool
     {
@@ -127,10 +192,7 @@ class Domain extends Model
             return true;
         }
 
-        $records = @dns_get_record($this->host, DNS_TXT) ?: [];
-        $values = array_map(fn (array $record): string => $record['txt'] ?? '', $records);
-
-        if (! in_array($this->expectedTxt(), $values, true)) {
+        if (! $this->allDnsRecordsValid()) {
             return false;
         }
 

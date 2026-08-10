@@ -113,12 +113,15 @@ class DomainRequestController extends Controller
         return view('dashboard.domain-requests.show', [
             'request' => $domainRequest,
             'mainDomain' => SiteSettings::baseUrl(),
+            'dnsStatus' => $domainRequest->isAccepted() && $domainRequest->domain
+                ? $domainRequest->domain->dnsStatus()
+                : null,
         ]);
     }
 
     /**
      * User performs the DNS verification themselves once the request was
-     * accepted and the CNAME + TXT records have been added.
+     * accepted AND both the CNAME + TXT records are live in public DNS.
      */
     public function verify(Request $request, DomainRequest $domainRequest): RedirectResponse
     {
@@ -130,7 +133,9 @@ class DomainRequestController extends Controller
 
         if (! $domain->verifyWithDns()) {
             return back()->withErrors([
-                'host' => 'TXT record belum ditemukan. Pastikan DNS sudah disebar (bisa butuh beberapa menit sampai 24 jam), lalu coba lagi.',
+                'host' => 'Record CNAME dan/atau TXT belum terdeteksi valid di DNS global. '
+                    .'Pastikan CNAME mengarah ke '.$domain->cnameTarget().' dan TXT berisi token kepemilikan, '
+                    .'lalu coba lagi (propagasi bisa butuh beberapa menit sampai 24 jam).',
             ]);
         }
 

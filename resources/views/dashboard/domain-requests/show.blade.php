@@ -92,15 +92,48 @@
             @include('dashboard.domain-requests._dns-guide', ['domain' => $request->domain, 'mainDomain' => $mainDomain])
 
             <div class="rounded-card border border-ink-700 bg-ink-900 p-4">
-                <p class="text-sm text-ink-300">
-                    Sudah menambahkan record DNS di atas?
+                @php
+                    $cnameOk = $dnsStatus['cname'] ?? false;
+                    $txtOk = $dnsStatus['txt'] ?? false;
+                    $bothOk = $cnameOk && $txtOk;
+                @endphp
+
+                <h2 class="flex items-center gap-2 font-semibold text-ink-100">
+                    <x-icon name="globe" class="h-4 w-4 text-ice-300" /> Status DNS
+                </h2>
+                <p class="mt-1 text-xs leading-relaxed text-ink-500">
+                    Pemeriksaan langsung ke DNS global — verifikasi baru bisa dilakukan setelah kedua record
+                    terdeteksi valid. Propagasi DNS bisa butuh beberapa menit sampai 24 jam.
                 </p>
-                <form method="POST" action="{{ route('domain-requests.verify', $request) }}" class="mt-3">
-                    @csrf
-                    <button type="submit" class="btn-primary">
-                        <x-icon name="check" class="h-4 w-4" /> Verifikasi Sekarang
-                    </button>
-                </form>
+
+                <div class="mt-3 space-y-2 text-sm">
+                    <div class="flex items-center justify-between gap-3 rounded-input border border-ink-700 bg-ink-800 px-3 py-2">
+                        <span class="text-ink-300">CNAME → <code class="code">{{ $request->domain->cnameTarget() }}</code></span>
+                        <span class="badge {{ $cnameOk ? 'bg-emerald-900/20 border border-emerald-700/60 text-emerald-300' : 'bg-amber-900/20 border border-amber-700/60 text-amber-300' }}">
+                            {{ $cnameOk ? 'Terdeteksi' : 'Belum terdeteksi' }}
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between gap-3 rounded-input border border-ink-700 bg-ink-800 px-3 py-2">
+                        <span class="text-ink-300">TXT (bukti kepemilikan)</span>
+                        <span class="badge {{ $txtOk ? 'bg-emerald-900/20 border border-emerald-700/60 text-emerald-300' : 'bg-amber-900/20 border border-amber-700/60 text-amber-300' }}">
+                            {{ $txtOk ? 'Terdeteksi' : 'Belum terdeteksi' }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="mt-4 flex flex-wrap items-center gap-2">
+                    <a href="{{ route('domain-requests.show', $request) }}" class="btn-secondary text-sm">
+                        <x-icon name="rotate-cw" class="h-4 w-4" /> Cek Ulang Status
+                    </a>
+                    @if ($bothOk)
+                        <form method="POST" action="{{ route('domain-requests.verify', $request) }}" class="ml-auto">
+                            @csrf
+                            <button type="submit" class="btn-primary">
+                                <x-icon name="check" class="h-4 w-4" /> Verifikasi Sekarang
+                            </button>
+                        </form>
+                    @endif
+                </div>
             </div>
         @endif
 

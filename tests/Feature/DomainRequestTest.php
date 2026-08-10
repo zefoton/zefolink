@@ -406,6 +406,41 @@ class DomainRequestTest extends TestCase
         ]);
     }
 
+    public function test_verify_button_only_appears_when_both_dns_records_are_valid(): void
+    {
+        config(['shortlink.auto_verify_domains' => true]);
+        $user = $this->user();
+        $domain = $this->domain('links.brand.com', $user);
+        $request = DomainRequest::factory()->for($user)->accepted()->create([
+            'requested_host' => 'links.brand.com',
+            'domain_id' => $domain->id,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('domain-requests.show', $request))
+            ->assertOk()
+            ->assertSee('Terdeteksi')
+            ->assertSee('Verifikasi Sekarang');
+    }
+
+    public function test_verify_button_hidden_until_dns_records_are_valid_globally(): void
+    {
+        config(['shortlink.auto_verify_domains' => false]);
+        $user = $this->user();
+        $domain = $this->domain('links.brand.invalid', $user);
+        $request = DomainRequest::factory()->for($user)->accepted()->create([
+            'requested_host' => 'links.brand.invalid',
+            'domain_id' => $domain->id,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('domain-requests.show', $request))
+            ->assertOk()
+            ->assertSee('Cek Ulang Status')
+            ->assertSee('Belum terdeteksi')
+            ->assertDontSee('Verifikasi Sekarang');
+    }
+
     public function test_user_cannot_verify_a_pending_request(): void
     {
         $user = $this->user();
