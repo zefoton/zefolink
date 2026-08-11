@@ -133,9 +133,10 @@ class DomainRequestController extends Controller
 
         if (! $domain->verifyWithDns()) {
             return back()->withErrors([
-                'host' => 'Record CNAME dan/atau TXT belum terdeteksi valid di DNS global. '
-                    .'Pastikan CNAME mengarah ke '.$domain->cnameTarget().' dan TXT berisi token kepemilikan, '
-                    .'lalu coba lagi (propagasi bisa butuh beberapa menit sampai 24 jam).',
+                'host' => 'Domain belum terdeteksi valid di DNS global. Pastikan domain benar-benar mengarah '
+                    .'dan sampai ke server BeznLink ('.$domain->cnameTarget().') serta TXT berisi token kepemilikan, '
+                    .'lalu coba lagi (propagasi bisa butuh beberapa menit sampai 24 jam). '
+                    .'Kalau domain sudah bisa dibuka normal tapi tetap gagal, hubungi support lewat halaman kontak.',
             ]);
         }
 

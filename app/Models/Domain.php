@@ -133,12 +133,14 @@ class Domain extends Model
     }
 
     /**
-     * Live check of the DNS records the owner must publish, resolved through
-     * public/global DNS (so the verification cannot be faked):
+     * Live check of the DNS records / routing the owner must provide, resolved
+     * through public/global DNS (so the verification cannot be faked):
      *
-     * - CNAME: this host must resolve to {@see cnameTarget()} — only required
-     *   for user-owned custom domains (a system domain is our own and has no
-     *   CNAME delegation).
+     * - CNAME / routing: this host must either carry a CNAME to
+     *   {@see cnameTarget()} or actually reach the BeznLink origin (checked by
+     *   an HTTP probe — apex domains behind a CDN like Cloudflare flatten the
+     *   CNAME into A records, so the probe is the reliable signal there).
+     *   System domains are our own and have no CNAME delegation.
      * - TXT: the ownership token must be present.
      *
      * @return array{cname: bool, txt: bool}
@@ -152,19 +154,22 @@ class Domain extends Model
         $cname = $this->isSystem();
         $txt = false;
         $target = strtolower($this->cnameTarget());
+        $resolver = app(\App\Support\DnsResolver::class);
 
         if (! $cname) {
-            $records = @dns_get_record($this->host, DNS_CNAME) ?: [];
-            foreach ($records as $record) {
+            foreach ($resolver->records($this->host, DNS_CNAME) as $record) {
                 if (strtolower(rtrim((string) ($record['target'] ?? ''), '.')) === $target) {
                     $cname = true;
                     break;
                 }
             }
+
+            if (! $cname && $resolver->reachesOrigin($this->host)) {
+                $cname = true;
+            }
         }
 
-        $txtRecords = @dns_get_record($this->host, DNS_TXT) ?: [];
-        foreach ($txtRecords as $record) {
+        foreach ($resolver->records($this->host, DNS_TXT) as $record) {
             if (($record['txt'] ?? '') === $this->expectedTxt()) {
                 $txt = true;
                 break;

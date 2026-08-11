@@ -15,6 +15,35 @@
 
     <div class="mt-12 space-y-8">
 
+        {{-- v1.2.1 --}}
+        <article class="organic-card">
+            <div class="flex flex-wrap items-center gap-3">
+                <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.2.1</h2>
+                <span class="rounded-chip bg-ice-300/12 px-2 py-0.5 text-xs font-medium text-ice-300">Terbaru</span>
+                <time class="text-xs text-ink-500">11 Agustus 2026</time>
+            </div>
+            <p class="mt-3 leading-relaxed text-ink-300">
+                Perbaikan verifikasi custom domain: domain apex di belakang Cloudflare yang sudah jalan kini
+                langsung terdeteksi.
+            </p>
+
+            <h3 class="mt-6 text-sm font-medium text-ink-50">Perubahan</h3>
+            <ul class="mt-3 space-y-2 text-sm text-ink-200">
+                @foreach ([
+                    ['globe', 'Verifikasi custom domain lebih cerdas', 'Domain terdeteksi valid saat CNAME literal mengarah ke target, ATAU domain benar-benar sampai ke server BeznLink (cek langsung via HTTPS/HTTP, cache 60 detik). Domain apex yang CNAME-nya di-flatten Cloudflare tidak lagi gagal terdeteksi.'],
+                    ['shield', 'TXT tetap wajib', 'Record TXT kepemilikan tetap harus valid sebelum domain bisa diverifikasi.'],
+                    ['message', 'Panduan DNS diperbarui', 'Info "harus DNS only / jangan proxied (Error 1014)" dihapus karena menyesatkan — proxy ke origin DNS-only kami aman. Ditambah langkah bantuan: kalau domain sudah jalan tapi tetap belum terdeteksi, hubungi kami lewat halaman Kontak.'],
+                ] as [$icon, $t, $d])
+                    <li class="flex gap-3">
+                        <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-chip bg-ice-300/12 text-ice-300">
+                            <x-icon :name="$icon" class="h-3.5 w-3.5" />
+                        </span>
+                        <span><strong class="text-ink-50">{{ $t }}</strong> — {{ $d }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </article>
+
         {{-- v1.2.0 --}}
         <article class="organic-card">
             <div class="flex flex-wrap items-center gap-3">

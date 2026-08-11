@@ -102,13 +102,14 @@
                     <x-icon name="globe" class="h-4 w-4 text-ice-300" /> Status DNS
                 </h2>
                 <p class="mt-1 text-xs leading-relaxed text-ink-500">
-                    Pemeriksaan langsung ke DNS global — verifikasi baru bisa dilakukan setelah kedua record
-                    terdeteksi valid. Propagasi DNS bisa butuh beberapa menit sampai 24 jam.
+                    Pemeriksaan langsung ke DNS global dan routing domain — verifikasi berhasil saat domain
+                    benar-benar sampai ke server BeznLink dan TXT terdeteksi valid. Propagasi DNS bisa butuh
+                    beberapa menit sampai 24 jam.
                 </p>
 
                 <div class="mt-3 space-y-2 text-sm">
                     <div class="flex items-center justify-between gap-3 rounded-input border border-ink-700 bg-ink-800 px-3 py-2">
-                        <span class="text-ink-300">CNAME → <code class="code">{{ $request->domain->cnameTarget() }}</code></span>
+                        <span class="text-ink-300">CNAME / Routing → <code class="code">{{ $request->domain->cnameTarget() }}</code></span>
                         <span class="badge {{ $cnameOk ? 'bg-emerald-900/20 border border-emerald-700/60 text-emerald-300' : 'bg-amber-900/20 border border-amber-700/60 text-amber-300' }}">
                             {{ $cnameOk ? 'Terdeteksi' : 'Belum terdeteksi' }}
                         </span>
@@ -134,6 +135,11 @@
                         </form>
                     @endif
                 </div>
+
+                <p class="mt-4 text-xs leading-relaxed text-ink-500">
+                    Domain sudah bisa dibuka normal tapi tetap belum terdeteksi? Pastikan TXT disalin utuh, lalu
+                    hubungi kami lewat halaman <a href="{{ route('contact') }}" class="font-medium text-ice-300 underline decoration-ice-300/30 underline-offset-4">kontak</a>.
+                </p>
             </div>
         @endif
 

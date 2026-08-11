@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Domain;
 use App\Models\DomainRequest;
 use App\Models\User;
+use App\Support\DnsResolver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -20,6 +21,31 @@ class DomainRequestTest extends TestCase
     protected function admin(): User
     {
         return User::factory()->create(['username' => 'bosreq', 'role' => 'admin']);
+    }
+
+    /**
+     * Bind a fake DNS resolver so verification tests never touch real DNS/network.
+     */
+    protected function bindDnsResolver(array $records = [], bool $reachable = false): void
+    {
+        $fake = new class($records, $reachable) extends DnsResolver
+        {
+            public function __construct(private array $fakeRecords, private bool $fakeReachable)
+            {
+            }
+
+            public function records(string $host, int $type): array
+            {
+                return $this->fakeRecords;
+            }
+
+            public function reachesOrigin(string $host): bool
+            {
+                return $this->fakeReachable;
+            }
+        };
+
+        $this->app->instance(DnsResolver::class, $fake);
     }
 
     protected function domain(string $host, ?User $owner = null, bool $verified = false): Domain
@@ -389,6 +415,7 @@ class DomainRequestTest extends TestCase
     public function test_user_cannot_verify_without_txt_record(): void
     {
         config(['shortlink.auto_verify_domains' => false]);
+        $this->bindDnsResolver(); // no DNS records, domain does not reach the origin
         $user = $this->user();
         $domain = $this->domain('links.brand.invalid', $user);
         $request = DomainRequest::factory()->for($user)->accepted()->create([
@@ -426,6 +453,7 @@ class DomainRequestTest extends TestCase
     public function test_verify_button_hidden_until_dns_records_are_valid_globally(): void
     {
         config(['shortlink.auto_verify_domains' => false]);
+        $this->bindDnsResolver(); // no DNS records, domain does not reach the origin
         $user = $this->user();
         $domain = $this->domain('links.brand.invalid', $user);
         $request = DomainRequest::factory()->for($user)->accepted()->create([

@@ -11,13 +11,13 @@
         . "   Type     : CNAME\n"
         . "   Name/Host: {$name}\n"
         . "   Value/Target: {$target}\n"
-        . "   CATATAN: target cukup hostname polos — TANPA http:// atau https://. Di Cloudflare pilih mode DNS only (awan abu-abu), JANGAN Proxied (awan oranye) — proxy ke hostname akun Cloudflare lain akan diblokir (Error 1014 CNAME Cross-User Banned).\n"
+        . "   CATATAN: target cukup hostname polos — TANPA http:// atau https://. Untuk domain utama (apex) di belakang Cloudflare, CNAME otomatis di-flatten menjadi record A — itu normal dan tetap diperiksa lewat cek langsung ke server.\n"
         . "4. Tambahkan record TXT (bukti kepemilikan):\n"
         . "   Type     : TXT\n"
         . "   Name/Host: {$name}\n"
         . "   Value/Content: {$txt}\n"
         . "   CATATAN: salin token apa adanya (huruf kecil semua, tanpa tanda kutip, tanpa titik di akhir). TXT tidak pernah diproxy — tidak ada pilihan awan, tidak ada protokol.\n"
-        . "5. Tunggu DNS menyebar (beberapa menit sampai 24 jam), lalu kembali ke halaman Req Domain di dashboard dan klik tombol verifikasi (tombol muncul setelah kedua record terdeteksi valid di DNS global).\n"
+        . "5. Tunggu DNS menyebar (beberapa menit sampai 24 jam), lalu kembali ke halaman Req Domain di dashboard dan klik tombol verifikasi (tombol muncul setelah domain terdeteksi sampai ke server dan TXT valid).\n"
         . "\n"
         . "Ringkasan:\n"
         . "   Domain : {$domain->host}\n"
@@ -30,8 +30,9 @@
         <div>
             <h3 class="font-semibold text-ink-50">Panduan Verifikasi DNS</h3>
             <p class="mt-1 text-xs leading-relaxed text-ink-400">
-                Lengkapi dua record di bawah di panel DNS penyedia domain kamu. Setelah disimpan, DNS perlu waktu
-                menyebar (beberapa menit sampai 24 jam) sebelum bisa diverifikasi.
+                Lengkapi record CNAME + TXT di bawah di panel DNS penyedia domain kamu. Setelah disimpan, DNS perlu
+                waktu menyebar (beberapa menit sampai 24 jam). Verifikasi dianggap berhasil saat sistem mendeteksi
+                domain sudah benar-benar sampai ke server BeznLink dan TXT kepemilikan valid.
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-2" x-data="{ copied: '' }">
@@ -107,22 +108,14 @@
             </div>
             @if ($name === '@')
                 <p class="mt-2 rounded-input bg-amber-500/10 px-3 py-2 text-xs leading-relaxed text-amber-200 shadow-[inset_0_0_0_1px_rgba(245,158,11,0.25)]">
-                    Domain kamu adalah domain utama (apex). Sebagian penyedia DNS sudah mendukung CNAME di root
-                    (CNAME flattening / ALIAS). Bila penyedia kamu tidak mendukungnya, gunakan subdomain seperti
+                    Domain kamu adalah domain utama (apex). Sebagian penyedia DNS (termasuk Cloudflare) sudah
+                    mendukung CNAME di root lewat <strong class="text-amber-100">CNAME flattening / ALIAS</strong> —
+                    record CNAME kamu otomatis diubah menjadi record A saat disajikan ke internet. Itu normal:
+                    verifikasi tetap jalan karena kami memeriksa langsung apakah domain sudah benar-benar sampai ke
+                    server BeznLink. Bila penyedia kamu tidak mendukungnya, gunakan subdomain seperti
                     <code class="code">links.{{ $domain->host }}</code>.
                 </p>
             @endif
-
-            <div class="mt-2 rounded-input bg-red-500/10 px-3 py-2 text-xs leading-relaxed text-red-200 shadow-[inset_0_0_0_1px_rgba(239,68,68,0.3)]">
-                <p class="font-semibold text-red-100">Cloudflare: wajib mode <span class="text-ink-950 bg-gray-300 rounded px-1 font-mono">DNS only</span> (awan abu-abu), jangan <span class="rounded bg-orange-500/80 px-1 font-mono text-ink-950">Proxied</span> (awan oranye)</p>
-                <p class="mt-1">
-                    Saat menambah record di Cloudflare ada tombol/ikon awan. Pilih <strong class="text-red-50">awan abu-abu (DNS only)</strong>
-                    untuk record CNAME ini. Kalau CNAME di-<em>proxy</em> (awan oranye), Cloudflare memblokirnya karena
-                    target <code class="code">{{ $target }}</code> ada di akun Cloudflare <em>lain</em> — browser akan menampilkan
-                    <strong class="text-red-50">Error 1014 "CNAME Cross-User Banned"</strong>. Mode DNS only hanya meneruskan
-                    pencarian DNS tanpa proxy, jadi aman dari blokir itu.
-                </p>
-            </div>
 
             <div class="mt-2 rounded-input bg-ice-500/10 px-3 py-2 text-xs leading-relaxed text-ice-200 shadow-[inset_0_0_0_1px_rgba(125,211,252,0.3)]">
                 <p class="font-semibold text-ice-100">Target adalah hostname polos — tanpa <code class="code">http://</code> atau <code class="code">https://</code></p>
@@ -181,10 +174,25 @@
     <div class="flex gap-3">
         <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ice-300 text-sm font-bold text-ink-950">5</span>
         <div class="text-sm text-ink-300">
-            <p class="font-medium text-ink-100">Tunggu DNS menyebar</p>
+            <p class="font-medium text-ink-100">Tunggu DNS menyebar, lalu verifikasi</p>
             <p class="mt-1 text-xs leading-relaxed text-ink-400">
-                Propagasi DNS bisa butuh beberapa menit sampai 24 jam. Cek ulang record yang sudah tersimpan
-                sebelum memverifikasi.
+                Propagasi DNS bisa butuh beberapa menit sampai 24 jam. Kembali ke halaman ini dan klik
+                <strong class="text-ink-200">Cek Ulang Status</strong>, lalu tombol verifikasi muncul saat domain
+                terdeteksi sampai ke server dan TXT valid.
+            </p>
+        </div>
+    </div>
+
+    {{-- Step 6 — stuck? contact support --}}
+    <div class="flex gap-3">
+        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ice-300 text-sm font-bold text-ink-950">6</span>
+        <div class="text-sm text-ink-300">
+            <p class="font-medium text-ink-100">Domain sudah jalan tapi tetap belum terdeteksi?</p>
+            <p class="mt-1 text-xs leading-relaxed text-ink-400">
+                Pastikan record TXT disalin utuh (huruf kecil semua, tanpa tanda kutip). Kalau domain sudah bisa
+                dibuka normal tapi status tetap belum terdeteksi setelah menunggu, hubungi kami lewat halaman
+                <a href="{{ route('contact') }}" class="font-medium text-ice-300 underline decoration-ice-300/30 underline-offset-4">kontak</a>
+                — sertakan nama domain dan screenshot status DNS.
             </p>
         </div>
     </div>
