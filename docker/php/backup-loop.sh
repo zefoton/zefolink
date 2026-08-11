@@ -4,10 +4,11 @@
 #
 # Sleeps until BACKUP_AT (HH:MM, container clock) every day, runs pg_dump in
 # the custom format (-Fc, restorable with pg_restore), gzips it, mirrors it to
-# the host bind mount and prunes everything older than the newest BACKUP_KEEP.
+# the host bind mount and prunes so that only the newest BACKUP_KEEP files
+# survive (default 5) — the oldest are deleted in full every run.
 #
 # Env: DB_HOST DB_PORT DB_DATABASE DB_USERNAME DB_PASSWORD
-#      BACKUP_AT (02:00) BACKUP_KEEP (14) BACKUP_DIR (/backups)
+#      BACKUP_AT (02:00) BACKUP_KEEP (5) BACKUP_DIR (/backups)
 #      BACKUP_MIRROR_DIR (/backups/host) BACKUP_ON_START (false)
 #
 set -eu
@@ -17,7 +18,7 @@ DB_PORT="${DB_PORT:-5432}"
 DB_NAME="${DB_DATABASE:-beznlink}"
 DB_USER="${DB_USERNAME:-beznlink}"
 BACKUP_AT="${BACKUP_AT:-02:00}"
-KEEP="${BACKUP_KEEP:-14}"
+KEEP="${BACKUP_KEEP:-5}"
 DIR="${BACKUP_DIR:-/backups}"
 MIRROR="${BACKUP_MIRROR_DIR:-}"
 
@@ -48,11 +49,13 @@ run_backup() {
             || log "PERINGATAN: gagal menyalin ke ${MIRROR} (cek izin tulis)."
     fi
 
-    # Prune: keep only the newest KEEP dumps in both locations.
+    # Prune: keep only the newest KEEP files (scheduled dumps AND the
+    # pre-restore safety dumps from restore.sh) in both locations, deleting the
+    # rest in full — the folder always holds the newest KEEP files only.
     for d in "$DIR" "$MIRROR"; do
         [ -n "$d" ] && [ -d "$d" ] || continue
         # shellcheck disable=SC2012
-        ls -1t "$d"/beznlink-*.dump.gz 2>/dev/null | tail -n +$((KEEP + 1)) | while read -r old; do
+        ls -1t "$d"/*.dump.gz 2>/dev/null | tail -n +$((KEEP + 1)) | while read -r old; do
             rm -f "$old" && log "prune: $(basename "$old")"
         done
     done

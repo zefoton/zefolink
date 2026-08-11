@@ -42,9 +42,9 @@
     </form>
 
     <div class="mt-6 border-t border-ink-700 pt-6">
-        <p class="text-center text-sm text-ink-400">Belum punya akun?</p>
-        <a href="{{ route('register') }}" class="btn-primary mt-3 flex w-full items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold">
-            Daftar Gratis
-        </a>
+        <p class="text-center text-sm text-ink-400">
+            Belum punya akun?
+            <a href="{{ route('register') }}" class="font-medium text-ice-300 underline decoration-ice-300/30 underline-offset-4 transition-colors duration-fast hover:text-ice-200">Daftar Sekarang</a>
+        </p>
     </div>
 </x-guest-layout>

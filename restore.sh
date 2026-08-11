@@ -68,6 +68,12 @@ safety="${BACKUP_DIR}/pre-restore-$(date +%Y%m%d-%H%M%S).dump"
         -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > "$safety" 2>/dev/null || true
 [ -s "$safety" ] && gzip -f "$safety" && echo "  tersimpan: ${safety}.gz"
 
+# Prune: keep only the newest BACKUP_KEEP files (default 5), deleting the rest
+# in full — safety dumps never pile up, the folder always holds the newest 5.
+KEEP="${BACKUP_KEEP:-5}"
+ls -1t "${BACKUP_DIR}"/*.dump.gz 2>/dev/null | tail -n +$((KEEP + 1)) | xargs -r rm -f || true
+echo "  menyimpan ${KEEP} backup terbaru di ${BACKUP_DIR}/"
+
 # Hentikan konsumen DB agar tidak ada tulisan saat restore.
 echo "→ Menghentikan app/worker/scheduler…"
 "${COMPOSE[@]}" stop app worker scheduler >/dev/null 2>&1 || true

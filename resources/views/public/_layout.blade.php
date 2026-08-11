@@ -100,6 +100,7 @@
                 <a href="{{ route('bio') }}" class="nav-link hidden sm:inline-block">Biolink</a>
                 <a href="{{ route('pricing') }}" class="nav-link hidden sm:inline-block">Harga</a>
                 <a href="{{ route('docs') }}" class="nav-link hidden sm:inline-block">Dokumentasi</a>
+                <a href="{{ route('changelog') }}" class="nav-link hidden sm:inline-block">Catatan Rilis</a>
                 <a href="{{ route('contact') }}" class="nav-link hidden sm:inline-block">Kontak</a>
                 <a href="{{ config('shortlink.donate_url') }}" target="_blank" rel="noopener noreferrer" class="nav-link hidden sm:inline-flex sm:items-center sm:gap-1.5">
                     <x-icon name="heart" class="h-3.5 w-3.5" /> Donasi

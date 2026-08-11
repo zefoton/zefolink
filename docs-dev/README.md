@@ -114,11 +114,11 @@ Daftar lengkap ada di `.env.example`. Variabel penting:
 | `ADMIN_USERNAME` | (opsional) | Username eksplisit admin — **terpisah dari email**, tidak pernah diturunkan dari email. Kosong = admin tanpa username/biolink |
 | `ADMIN_PASSWORD` | (rahasia) | Password admin awal; **kosong = seeder di-skip + login/register 503** |
 | `MAIL_MAILER` | `log` / `smtp` | Pengiriman email; `log` untuk dev |
-| `SHORTLINK_AUTO_VERIFY_DOMAINS` | `true` | Auto-verifikasi custom domain tanpa DNS TXT |
+| `SHORTLINK_AUTO_VERIFY_DOMAINS` | `false` | Auto-verifikasi custom domain tanpa DNS TXT — **harus `false` di produksi** (verifikasi DNS wajib) |
 | `SHORTLINK_CNAME_TARGET` | `origin.bezn.me` | Host target CNAME custom domain user (tanpa skema). Isi bila domain utama di belakang Cloudflare/CDN (lihat *Custom Domain & Error 1014*) — kosong = host dari base URL |
 | *(hardcoded)* | `90` | TTL tautan anonim (hari) — dikunci di `config/shortlink.php`, tidak bisa diubah runtime |
 | `BACKUP_AT` | `02:00` | Jadwal autobackup harian (jam container) |
-| `BACKUP_KEEP` | `14` | Jumlah dump terakhir yang dipertahankan |
+| `BACKUP_KEEP` | `5` | Jumlah **file backup terbaru** yang dipertahankan; file terlama dihapus penuh tiap backup selesai (selalu 5 terbaru, termasuk safety dump `pre-restore`) |
 | `PORT` | `9090` | Port host nginx (Docker) |
 
 > Aturan: **tidak ada secret di repo**. `.env` / `.env.docker` di-`.gitignore`;
@@ -331,18 +331,23 @@ PostgreSQL (satu-satunya DB; SQLite sudah dihapus).
 
 - `pg_dump -Fc` (custom format) via container `db`, lalu gzip.
 - Output: `backups/beznlink-YYYYMMDD-HHMMSS.dump.gz`.
-- Simpan `BACKUP_KEEP` terakhir (default 14). Konfigurasi via env `BACKUP_DIR`,
-  `BACKUP_KEEP`.
+- **Retensi selalu 5**: hanya `BACKUP_KEEP` file terbaru yang disimpan (default 5),
+  file terlama **dihapus penuh** setiap kali backup selesai — folder backup tidak
+  pernah menumpuk dan selalu berisi 5 backup paling baru. Konfigurasi via env
+  `BACKUP_DIR`, `BACKUP_KEEP`.
 
 Autobackup harian (service `backup` di compose):
 
 - Menjalankan `docker/php/backup-loop.sh` — `pg_dump -Fc` tiap `BACKUP_AT`
   (default `02:00`), gzip, simpan ke volume `beznlink_backups` + dicerminkan
-  ke `./backups/` di host, pruning sesuai `BACKUP_KEEP`.
+  ke `./backups/` di host, pruning sesuai `BACKUP_KEEP` (default 5) di kedua
+  lokasi.
 - `BACKUP_ON_START=true` untuk backup langsung saat container mulai.
 
 Restore: `./restore.sh <file.dump.gz>` (bikin backup pengaman dulu, stop
 app/worker/scheduler, `pg_restore --clean --if-exists`, lalu start lagi).
+Backup pengaman bernama `pre-restore-*.dump.gz` **ikut di-prune** — hanya
+`BACKUP_KEEP` file terbaru (default 5) yang tersisa di `backups/`.
 
 **Unggah & restore via panel** (`/admin/backups`): form unggah dibatasi format
 `.gz` (sesuai file yang diunduh); file diverifikasi magic bytes `PGDMP`

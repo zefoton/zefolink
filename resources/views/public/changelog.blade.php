@@ -15,6 +15,34 @@
 
     <div class="mt-12 space-y-8">
 
+        {{-- v1.2.0 --}}
+        <article class="organic-card">
+            <div class="flex flex-wrap items-center gap-3">
+                <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.2.0</h2>
+                <span class="rounded-chip bg-ice-300/12 px-2 py-0.5 text-xs font-medium text-ice-300">Terbaru</span>
+                <time class="text-xs text-ink-500">11 Agustus 2026</time>
+            </div>
+            <p class="mt-3 leading-relaxed text-ink-300">
+                Pembaruan pasca-peluncuran: backup lebih cerdas dan halaman masuk/daftar lebih sederhana.
+            </p>
+
+            <h3 class="mt-6 text-sm font-medium text-ink-50">Perubahan</h3>
+            <ul class="mt-3 space-y-2 text-sm text-ink-200">
+                @foreach ([
+                    ['database', 'Backup selalu 5 terbaru', 'Setiap backup baru selesai, file terlama langsung dihapus penuh — otomatis hanya 5 backup terbaru yang tersimpan, termasuk safety dump pre-restore. Tidak ada lagi penumpukan file.'],
+                    ['user', 'Halaman masuk & daftar disederhanakan', '"Daftar Sekarang" (di login) dan "Masuk" (di daftar) kini tautan teks biasa, bukan tombol besar.'],
+                    ['menu', 'Catatan Rilis lebih mudah diakses', 'Tombol "Catatan Rilis" kini ada di menu atas situs (selain footer).'],
+                ] as [$icon, $t, $d])
+                    <li class="flex gap-3">
+                        <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-chip bg-ice-300/12 text-ice-300">
+                            <x-icon :name="$icon" class="h-3.5 w-3.5" />
+                        </span>
+                        <span><strong class="text-ink-50">{{ $t }}</strong> — {{ $d }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </article>
+
         {{-- v1.1.0 --}}
         <article class="organic-card">
             <div class="flex flex-wrap items-center gap-3">

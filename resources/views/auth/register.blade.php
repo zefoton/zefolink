@@ -59,13 +59,16 @@
         </p>
 
         <div class="flex items-center justify-end mt-4">
-            <a class="btn-secondary mr-3 inline-flex items-center gap-2 text-sm font-semibold" href="{{ route('login') }}">
-                Masuk
-            </a>
-
             <x-primary-button>
                 Daftar
             </x-primary-button>
         </div>
     </form>
+
+    <div class="mt-6 border-t border-ink-700 pt-6">
+        <p class="text-center text-sm text-ink-400">
+            Sudah punya akun?
+            <a href="{{ route('login') }}" class="font-medium text-ice-300 underline decoration-ice-300/30 underline-offset-4 transition-colors duration-fast hover:text-ice-200">Masuk</a>
+        </p>
+    </div>
 </x-guest-layout>

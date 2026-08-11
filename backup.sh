@@ -11,14 +11,14 @@
 # Pemakaian:
 #   ./backup.sh                          # backup ke backups/
 #   BACKUP_DIR=/data/backups ./backup.sh # pindah lokasi output
-#   BACKUP_KEEP=30 ./backup.sh           # simpan 30 backup terakhir
+#   BACKUP_KEEP=5 ./backup.sh            # simpan 5 backup terbaru (default)
 #
 set -euo pipefail
 
 cd "$(dirname "$0")"
 
 BACKUP_DIR="${BACKUP_DIR:-backups}"
-KEEP="${BACKUP_KEEP:-14}"
+KEEP="${BACKUP_KEEP:-5}"
 
 # compose memakai ${DB_PASSWORD} saat interpolasi — wajib lewat --env-file.
 ENV_FILE=".env.docker"
@@ -56,6 +56,8 @@ fi
 gzip -f "$out"
 echo "✓ Backup selesai: ${out}.gz ($(du -h "${out}.gz" | cut -f1))"
 
-# Prune: simpan hanya KEEP backup terbaru.
-ls -1t "${BACKUP_DIR}"/beznlink-*.dump.gz 2>/dev/null | tail -n +$((KEEP + 1)) | xargs -r rm -f
-echo "✓ Menyimpan ${KEEP} backup terakhir di ${BACKUP_DIR}/"
+# Prune: keep only the newest KEEP files (scheduled dumps AND the
+# pre-restore safety dumps), deleting the rest in full — so backups/ always
+# holds only the newest 5 files by default.
+ls -1t "${BACKUP_DIR}"/*.dump.gz 2>/dev/null | tail -n +$((KEEP + 1)) | xargs -r rm -f || true
+echo "✓ Menyimpan ${KEEP} backup terbaru di ${BACKUP_DIR}/"
