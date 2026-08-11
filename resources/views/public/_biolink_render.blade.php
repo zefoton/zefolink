@@ -3,6 +3,9 @@
     $bg = $biolink->background_gradient ?: $biolink->background_color;
     $items = $biolink->visibleItems ?? $biolink->items->where('is_visible', true);
 
+    $displayName = $biolink->display_name;
+    $hasName = trim((string) $displayName) !== '';
+
     $fonts = [
         'sans' => 'Inter, ui-sans-serif, system-ui, -apple-system, sans-serif',
         'serif' => '"Playfair Display", ui-serif, Georgia, serif',
@@ -20,37 +23,45 @@
         default => null,
     };
 
-    // Convert watch/share URLs into embeddable iframe srcs. Returns null when
-    // the URL is not a known embeddable platform.
-    $embedSrc = function (string $url): ?string {
-        if (preg_match('#youtube\.com/watch\?v=([A-Za-z0-9_-]{6,})#', $url, $m) || preg_match('#youtu\.be/([A-Za-z0-9_-]{6,})#', $url, $m)) {
-            return 'https://www.youtube.com/embed/'.$m[1];
-        }
-        if (preg_match('#youtube\.com/(shorts|embed)/([A-Za-z0-9_-]{6,})#', $url, $m)) {
-            return 'https://www.youtube.com/embed/'.$m[2];
-        }
-        if (preg_match('#vimeo\.com/(\d+)#', $url, $m)) {
-            return 'https://player.vimeo.com/video/'.$m[1];
-        }
-        if (preg_match('#tiktok\.com/@[^/]+/video/(\d+)#', $url, $m)) {
-            return 'https://www.tiktok.com/embed/v2/'.$m[1];
-        }
-        return null;
-    };
+    // In preview mode link straight to the target so no click is recorded.
+    $target = fn ($item) => (isset($preview) && $preview) ? $item->url : route('biolink.item.click', $item);
 
-    $target = function ($item) {
-        return (isset($preview) && $preview) ? $item->url : route('biolink.item.click', $item);
-    };
+    $alignLeft = ($biolink->buttons_align ?? 'center') === 'left';
+    $headerAlign = $alignLeft ? 'items-start text-left' : 'items-center text-center';
+    $rowAlign = $alignLeft ? 'justify-start' : 'justify-center';
+    $cardLayout = $alignLeft ? 'justify-start text-left' : 'justify-center text-center';
 
-    $base = 'flex w-full items-center gap-3 px-5 py-3.5 text-sm font-semibold transition hover:scale-[1.02] hover:shadow-md';
+    // Every variant carries border-2 (transparent unless outlined) so all
+    // buttons share the exact same height — no 4px jump between styles.
+    $base = 'flex w-full min-w-0 items-center gap-3 border-2 px-5 py-3.5 text-sm font-semibold transition hover:scale-[1.02] hover:shadow-md';
     $style = match ($biolink->button_style) {
-        'outline' => ($dark ? 'border border-white/40 text-white' : 'border-2 border-gray-900 text-gray-900').' rounded-xl bg-transparent',
-        'gradient' => 'rounded-xl bg-gradient-to-r from-ice-400 to-iris-300 text-ink-950 shadow',
-        'rounded' => ($dark ? 'bg-white text-gray-900' : 'bg-gray-900 text-white').' rounded-full shadow',
-        default => ($dark ? 'bg-white/10 text-white backdrop-blur' : 'bg-white text-gray-900 shadow').' rounded-xl',
+        'outline' => ($dark ? 'border-white/40 text-white' : 'border-gray-900 text-gray-900').' rounded-xl bg-transparent',
+        'gradient' => 'border-transparent rounded-xl bg-gradient-to-r from-ice-400 to-iris-300 text-ink-950 shadow',
+        'rounded' => ($dark ? 'border-transparent bg-white text-gray-900' : 'border-transparent bg-gray-900 text-white').' rounded-full shadow',
+        default => ($dark ? 'border-transparent bg-white/10 text-white backdrop-blur' : 'border-transparent bg-white text-gray-900 shadow').' rounded-xl',
     };
     $textSoft = $dark ? 'text-gray-300' : 'text-gray-600';
-    $card = $dark ? 'bg-white/10 text-white backdrop-blur' : 'bg-white text-gray-900 shadow';
+    $card = $dark ? 'bg-white/10 text-white backdrop-blur border-white/10' : 'bg-white text-gray-900 shadow border-gray-900/10';
+
+    // Group consecutive social buttons into a single horizontal row.
+    $chunks = [];
+    $buffer = [];
+    foreach ($items as $item) {
+        if ($item->type === 'social') {
+            $buffer[] = $item;
+            continue;
+        }
+        if ($buffer) {
+            $chunks[] = ['kind' => 'socials', 'items' => $buffer];
+            $buffer = [];
+        }
+        if (in_array($item->type, ['link', 'contact', 'donate'], true)) {
+            $chunks[] = ['kind' => $item->type, 'item' => $item];
+        }
+    }
+    if ($buffer) {
+        $chunks[] = ['kind' => 'socials', 'items' => $buffer];
+    }
 @endphp
 @if ($fontLink)
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -58,69 +69,45 @@
     <link rel="stylesheet" href="{{ $fontLink }}">
 @endif
 <div class="min-h-screen w-full px-4 py-12" style="background: {{ $bg }}; font-family: {{ $fontFamily }};">
-    <div class="mx-auto flex max-w-md flex-col items-center text-center">
-        <div class="mb-4 flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-ice-400 to-iris-300 text-3xl font-bold text-ink-950 shadow-lg ring-4 ring-white/40">
+    <div class="mx-auto flex max-w-md flex-col {{ $headerAlign }}">
+        <div class="mb-5 h-24 w-24 shrink-0 overflow-hidden rounded-full shadow-lg ring-4 {{ $dark ? 'bg-white/10 ring-white/15' : 'bg-gray-100 ring-gray-900/10' }}">
             @if ($biolink->profile_image)
-                <img src="{{ asset('storage/'.$biolink->profile_image) }}" alt="{{ $biolink->display_name ?? $biolink->username }}" loading="lazy" class="h-full w-full rounded-full object-cover">
+                <img src="{{ asset('storage/'.$biolink->profile_image) }}" alt="{{ $displayName ?: $biolink->username }}" loading="lazy" class="h-full w-full rounded-full object-cover">
             @else
-                {{ strtoupper(substr($biolink->display_name ?: $biolink->username, 0, 1)) }}
+                <div class="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br from-ice-400 to-iris-300 text-3xl font-bold text-ink-950">
+                    {{ strtoupper(substr($displayName ?: $biolink->username, 0, 1)) }}
+                </div>
             @endif
         </div>
-        <h1 class="text-xl font-bold {{ $dark ? 'text-white' : 'text-gray-900' }}">{{ $biolink->display_name ?: '@'.$biolink->username }}</h1>
-        <p class="text-sm {{ $textSoft }}">&#64;{{ $biolink->username }}</p>
-        @if ($biolink->bio)
-            <p class="mt-3 max-w-sm text-sm {{ $dark ? 'text-gray-200' : 'text-gray-600' }}">{{ $biolink->bio }}</p>
+
+        @if ($hasName)
+            <h1 class="max-w-full break-words text-xl font-bold {{ $dark ? 'text-white' : 'text-gray-900' }}">{{ $displayName }}</h1>
+            <p class="mt-1 inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-xs {{ $dark ? 'bg-white/10 text-gray-200' : 'bg-gray-900/5 text-gray-600' }}">&#64;{{ $biolink->username }}</p>
+        @else
+            <h1 class="max-w-full break-words text-xl font-bold {{ $dark ? 'text-white' : 'text-gray-900' }}">&#64;{{ $biolink->username }}</h1>
         @endif
 
-        <div class="mt-8 w-full">
-            @forelse ($items as $item)
-                @php
-                    $content = is_array($item->content) ? $item->content : [];
-                    $linkable = in_array($item->type, ['link', 'social', 'product', 'donate'], true);
-                @endphp
+        @if ($biolink->bio)
+            <p class="mt-3 max-w-sm text-sm leading-relaxed {{ $dark ? 'text-gray-200' : 'text-gray-600' }}">{{ $biolink->bio }}</p>
+        @endif
 
-                {{-- Social media buttons render as a centered icon row --}}
-                @if ($item->type === 'social')
-                    <a href="{{ $target($item) }}" target="_blank" rel="noopener"
-                       class="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-full transition hover:scale-110 {{ $dark ? 'bg-white/10 text-white' : 'bg-white text-gray-900 shadow' }}"
-                       style="color: {{ $item->icon_color ?: ($dark ? '#fff' : '#111827') }}" title="{{ $item->title }}">
-                        <x-icon :name="$content['platform'] ?? 'link'" class="h-5 w-5" />
-                    </a>
-                    @continue
-                @endif
-
-                {{-- Video embed --}}
-                @if ($item->type === 'video' && $embedSrc($item->url ?? ''))
-                    <div class="mb-4 w-full">
-                        <p class="mb-2 text-sm font-semibold {{ $dark ? 'text-white' : 'text-gray-900' }}">{{ $item->title }}</p>
-                        <div class="aspect-video w-full overflow-hidden rounded-xl shadow">
-                            <iframe src="{{ $embedSrc($item->url) }}" class="h-full w-full" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
-                        </div>
+        <div class="mt-8 w-full space-y-3">
+            @foreach ($chunks as $chunk)
+                @if ($chunk['kind'] === 'socials')
+                    <div class="flex flex-wrap gap-2.5 {{ $rowAlign }}">
+                        @foreach ($chunk['items'] as $item)
+                            @php $content = is_array($item->content) ? $item->content : []; @endphp
+                            <a href="{{ $target($item) }}" target="_blank" rel="noopener"
+                               class="flex h-12 w-12 items-center justify-center rounded-full transition hover:scale-110 {{ $dark ? 'bg-white/10 text-white hover:bg-white/15' : 'bg-white text-gray-900 shadow hover:bg-gray-50' }}"
+                               style="color: {{ $item->icon_color ?: ($dark ? '#fff' : '#111827') }}" title="{{ $item->title }}">
+                                <x-icon :name="$content['platform'] ?? 'link'" class="h-5 w-5" />
+                            </a>
+                        @endforeach
                     </div>
                     @continue
                 @endif
 
-                {{-- Image gallery --}}
-                @if ($item->type === 'gallery')
-                    @php
-                        $images = array_values(array_filter($content['images'] ?? []));
-                    @endphp
-                    @if ($images)
-                        <div class="mb-4 w-full">
-                            @if ($item->title)
-                                <p class="mb-2 text-sm font-semibold {{ $dark ? 'text-white' : 'text-gray-900' }}">{{ $item->title }}</p>
-                            @endif
-                            <div class="grid grid-cols-2 gap-2">
-                                @foreach ($images as $img)
-                                    <a href="{{ $img }}" target="_blank" rel="noopener nofollow" class="overflow-hidden rounded-xl">
-                                        <img src="{{ $img }}" alt="{{ $item->title }}" loading="lazy" class="aspect-square w-full object-cover transition hover:scale-105">
-                                    </a>
-                                @endforeach
-                            </div>
-                        </div>
-                    @endif
-                    @continue
-                @endif
+                @php $item = $chunk['item']; $content = is_array($item->content) ? $item->content : []; @endphp
 
                 {{-- Contact card --}}
                 @if ($item->type === 'contact')
@@ -132,76 +119,51 @@
                             $content['address'] ? ['map-pin', $content['address'], null] : null,
                         ])->filter()->all();
                     @endphp
-                    <div class="mb-4 w-full rounded-2xl p-4 text-left {{ $card }}">
-                        <p class="mb-3 text-sm font-bold {{ $dark ? 'text-white' : 'text-gray-900' }}">{{ $item->title }}</p>
-                        <div class="space-y-2">
-                            @foreach ($rows as [$icon, $label, $href])
+                    <div class="w-full rounded-2xl border p-4 text-left {{ $card }}">
+                        @if ($item->title)
+                            <p class="mb-3 text-sm font-bold {{ $dark ? 'text-white' : 'text-gray-900' }}">{{ $item->title }}</p>
+                        @endif
+                        <div class="space-y-2.5">
+                            @forelse ($rows as [$icon, $label, $href])
                                 @if ($href)
-                                    <a href="{{ $href }}" class="flex items-center gap-2 text-sm {{ $dark ? 'text-gray-200' : 'text-gray-700' }} hover:underline">
-                                        <x-icon :name="$icon" class="h-4 w-4 shrink-0" /> <span class="truncate">{{ $label }}</span>
+                                    <a href="{{ $href }}" class="flex items-center gap-2.5 text-sm {{ $dark ? 'text-gray-200' : 'text-gray-700' }} hover:underline">
+                                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full {{ $dark ? 'bg-white/10' : 'bg-gray-900/5' }}"><x-icon :name="$icon" class="h-3.5 w-3.5" /></span>
+                                        <span class="min-w-0 truncate" title="{{ $label }}">{{ $label }}</span>
                                     </a>
                                 @else
-                                    <div class="flex items-center gap-2 text-sm {{ $dark ? 'text-gray-200' : 'text-gray-700' }}">
-                                        <x-icon :name="$icon" class="h-4 w-4 shrink-0" /> <span class="truncate">{{ $label }}</span>
+                                    <div class="flex items-center gap-2.5 text-sm {{ $dark ? 'text-gray-200' : 'text-gray-700' }}">
+                                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full {{ $dark ? 'bg-white/10' : 'bg-gray-900/5' }}"><x-icon :name="$icon" class="h-3.5 w-3.5" /></span>
+                                        <span class="min-w-0 truncate" title="{{ $label }}">{{ $label }}</span>
                                     </div>
                                 @endif
-                            @endforeach
+                            @empty
+                                <p class="text-sm {{ $textSoft }}">Belum ada data kontak.</p>
+                            @endforelse
                         </div>
-                        @if (! $rows)
-                            <p class="text-sm {{ $textSoft }}">Belum ada data kontak.</p>
-                        @endif
                     </div>
-                    @continue
-                @endif
-
-                {{-- Product showcase --}}
-                @if ($item->type === 'product')
-                    @php
-                        $price = $content['price'] ?? null;
-                        $currency = strtoupper($content['currency'] ?? 'IDR');
-                        $priceLabel = $price !== null
-                            ? ($currency === 'IDR' ? 'Rp '.number_format((float) $price, 0, ',', '.') : $currency.' '.number_format((float) $price, 2))
-                            : null;
-                    @endphp
-                    <a href="{{ $target($item) }}" target="_blank" rel="noopener" class="mb-4 block w-full overflow-hidden rounded-2xl {{ $card }}">
-                        @if (! empty($content['image']))
-                            <img src="{{ $content['image'] }}" alt="{{ $item->title }}" loading="lazy" class="aspect-[16/9] w-full object-cover">
-                        @endif
-                        <div class="flex items-center justify-between gap-3 p-4 text-left">
-                            <div class="min-w-0">
-                                <p class="truncate font-bold {{ $dark ? 'text-white' : 'text-gray-900' }}">{{ $item->title }}</p>
-                                @if ($priceLabel)
-                                    <p class="text-sm font-semibold {{ $dark ? 'text-gray-300' : 'text-gray-600' }}">{{ $priceLabel }}</p>
-                                @endif
-                            </div>
-                            <span class="shrink-0 rounded-lg bg-gradient-to-r from-ice-400 to-iris-300 px-3 py-1.5 text-xs font-semibold text-ink-950">Beli</span>
-                        </div>
-                    </a>
                     @continue
                 @endif
 
                 {{-- Donate button --}}
                 @if ($item->type === 'donate')
                     <a href="{{ $target($item) }}" target="_blank" rel="noopener"
-                       class="{{ $base }} mb-3 rounded-2xl bg-gradient-to-r from-ice-400 to-iris-300 text-ink-950 shadow hover:scale-[1.02]">
-                        <span class="text-lg"><x-icon name="heart" class="h-5 w-5 inline" /></span>
-                        <span class="flex-1">{{ $item->title }}</span>
+                       class="{{ $base }} {{ $cardLayout }} rounded-xl border-transparent bg-gradient-to-r from-ice-400 to-iris-300 text-ink-950 shadow">
+                        <span class="flex w-5 shrink-0 justify-center"><x-icon name="heart" class="h-5 w-5" /></span>
+                        <span class="min-w-0 truncate" title="{{ $item->title }}">{{ $item->title }}</span>
                     </a>
                     @continue
                 @endif
 
-                {{-- Default: link card --}}
-                <a href="{{ $target($item) }}" target="_blank" rel="noopener" class="{{ $base }} {{ $style }}">
-                    @if ($item->icon)
-                        <span class="text-lg" style="color: {{ $item->icon_color }}"><x-icon :name="$item->icon" class="h-5 w-5 inline" /></span>
-                    @else
-                        <span class="text-lg" style="color: {{ $item->icon_color }}"><x-icon name="link" class="h-5 w-5 inline" /></span>
-                    @endif
-                    <span class="flex-1">{{ $item->title }}</span>
+                {{-- Link card --}}
+                <a href="{{ $target($item) }}" target="_blank" rel="noopener" class="{{ $base }} {{ $style }} {{ $cardLayout }}" title="{{ $item->title }}">
+                    <span class="flex w-5 shrink-0 justify-center" style="color: {{ $item->icon_color }}"><x-icon :name="$item->icon ?: 'link'" class="h-5 w-5" /></span>
+                    <span class="min-w-0 truncate">{{ $item->title }}</span>
                 </a>
-            @empty
+            @endforeach
+
+            @if (count($chunks) === 0)
                 <p class="text-sm {{ $textSoft }}">Belum ada link.</p>
-            @endforelse
+            @endif
         </div>
 
         <a href="{{ config('shortlink.donate_url') }}" target="_blank" rel="noopener noreferrer"

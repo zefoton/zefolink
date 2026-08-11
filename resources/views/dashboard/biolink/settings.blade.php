@@ -152,12 +152,20 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                         <label class="label">Style Tombol</label>
                         <select name="button_style" class="input">
                             @foreach (['solid' => 'Solid', 'outline' => 'Outline', 'gradient' => 'Gradient', 'rounded' => 'Rounded'] as $val => $lbl)
                                 <option value="{{ $val }}" @selected(old('button_style', $biolink->button_style ?? 'solid') === $val)>{{ $lbl }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="label">Posisi Tombol</label>
+                        <select name="buttons_align" class="input">
+                            @foreach (['center' => 'Rata Tengah', 'left' => 'Rata Kiri'] as $val => $lbl)
+                                <option value="{{ $val }}" @selected(old('buttons_align', $biolink->buttons_align ?? 'center') === $val)>{{ $lbl }}</option>
                             @endforeach
                         </select>
                     </div>

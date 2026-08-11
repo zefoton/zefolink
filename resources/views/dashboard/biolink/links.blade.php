@@ -65,9 +65,8 @@
     </div>
 
     <script>
-        window.itemForm = (type, images, icon = '') => ({
+        window.itemForm = (type, icon = '') => ({
             type,
-            images: Array.isArray(images) ? images : [],
             icon: icon || '',
             iconPickerOpen: false,
             iconSearch: '',

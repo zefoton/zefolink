@@ -44,22 +44,7 @@ class BiolinkContentTypeTest extends TestCase
         $this->assertSame(['platform' => 'instagram'], $item->content);
     }
 
-    public function test_store_creates_a_gallery_item_with_image_list(): void
-    {
-        $user = $this->biolinkUser();
-
-        $this->actingAs($user)->post(route('biolink.items.store'), [
-            'title' => 'Galeri',
-            'type' => 'gallery',
-            'images' => ['https://example.com/a.jpg', 'https://example.com/b.jpg'],
-        ])->assertRedirect();
-
-        $item = $user->biolink->items()->first();
-        $this->assertSame('gallery', $item->type);
-        $this->assertCount(2, $item->content['images']);
-    }
-
-    public function test_store_creates_contact_and_product_items(): void
+    public function test_store_creates_a_contact_item(): void
     {
         $user = $this->biolinkUser();
 
@@ -73,20 +58,6 @@ class BiolinkContentTypeTest extends TestCase
         $contact = $user->biolink->items()->first();
         $this->assertSame('halo@example.com', $contact->content['email']);
         $this->assertSame('6281234567890', $contact->content['whatsapp']);
-
-        $this->actingAs($user)->post(route('biolink.items.store'), [
-            'title' => 'Produk',
-            'type' => 'product',
-            'url' => 'https://tokopedia.com/produk',
-            'product_image' => 'https://example.com/p.jpg',
-            'product_price' => 99000,
-            'product_currency' => 'IDR',
-        ])->assertRedirect();
-
-        $product = $user->biolink->items()->get()->last();
-        $this->assertSame('product', $product->type);
-        $this->assertSame(99000, $product->content['price']);
-        $this->assertSame('IDR', $product->content['currency']);
     }
 
     public function test_update_item_preserves_type_and_content(): void
@@ -146,6 +117,55 @@ class BiolinkContentTypeTest extends TestCase
         ])->assertRedirect();
 
         $this->assertSame('link', $user->biolink->items()->first()->type);
+    }
+
+    public function test_retired_types_fall_back_to_link(): void
+    {
+        $user = $this->biolinkUser();
+
+        foreach (['video', 'gallery', 'product'] as $type) {
+            $this->actingAs($user)->post(route('biolink.items.store'), [
+                'title' => ucfirst($type),
+                'type' => $type,
+                'url' => 'https://example.com',
+            ])->assertRedirect();
+        }
+
+        $this->assertSame(
+            ['link', 'link', 'link'],
+            $user->biolink->items()->orderBy('order')->pluck('type')->all()
+        );
+    }
+
+    public function test_buttons_align_can_be_saved(): void
+    {
+        $user = $this->biolinkUser();
+
+        $this->actingAs($user)->put(route('biolink.update'), [
+            'display_name' => 'Konten Tester',
+            'background_color' => '#ffffff',
+            'button_style' => 'solid',
+            'theme_mode' => 'dark',
+            'buttons_align' => 'left',
+        ])->assertRedirect();
+
+        $this->assertSame('left', $user->biolink->fresh()->buttons_align);
+    }
+
+    public function test_buttons_align_rejects_unknown_values(): void
+    {
+        $user = $this->biolinkUser();
+
+        $this->actingAs($user)
+            ->from(route('biolink.edit'))
+            ->put(route('biolink.update'), [
+                'display_name' => 'Konten Tester',
+                'background_color' => '#ffffff',
+                'button_style' => 'solid',
+                'theme_mode' => 'dark',
+                'buttons_align' => 'right',
+            ])
+            ->assertSessionHasErrors('buttons_align');
     }
 
     public function test_items_require_auth(): void

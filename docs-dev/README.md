@@ -55,6 +55,22 @@ GET /{code}
   → catat Click (ClickTracker) → redirect 302 ke URL target.
 ```
 
+### Biolink (`/@username`)
+
+- Render publik ada di `resources/views/public/_biolink_render.blade.php`
+  (dipakai ulang untuk preview dashboard).
+- **Tipe item** (`BiolinkItem::TYPES`): `link`, `social`, `contact`, `donate`.
+  Tipe lama `video`/`gallery`/`product` sudah dihapus dari editor dan basis
+  data (migration `…_remove_retired_biolink_types` menghapus baris lama).
+  Tipe tak dikenal yang dikirim ke controller jatuh ke `link`; render
+  men-skip tipe di luar daftar (defense in depth).
+- **Tombol sosial** yang berurutan dikelompokkan jadi satu baris `flex flex-wrap`
+  (chunking di `_biolink_render`), bukan menumpuk vertikal.
+- **Tinggi seragam**: semua varian `button_style` memakai `border-2`
+  (transparan kecuali `outline`) sehingga tidak ada lompatan tinggi 4px.
+- **Posisi tombol** `biolinks.buttons_align` (`center` default | `left`)
+  mengatur perataan header, kartu link/donasi/kontak, dan baris sosial.
+
 ## Struktur Direktori
 
 | Path | Isi |
@@ -649,11 +665,11 @@ Catatan migrasi:
 
 ```bash
 composer test                        # config:clear + php artisan test
-php artisan test                     # suite penuh (PostgreSQL) — 51 test hijau
+php artisan test                     # suite penuh (PostgreSQL) — 283 test hijau
 php artisan test --filter=Name       # satu class
 ```
 
-- 51 test, semuanya hijau di PostgreSQL (`phpunit.xml`) — SQLite sudah dihapus
+- 283 test, semuanya hijau di PostgreSQL (`phpunit.xml`) — SQLite sudah dihapus
   (kode, config, test, docs).
 - `phpunit.xml` butuh Postgres yang bisa dijangkau dengan DB `beznlink_test`
   (mis. `docker run -d -p 55432:5432 -e POSTGRES_USER=beznlink -e POSTGRES_PASSWORD=testpass -e POSTGRES_DB=beznlink_test -e POSTGRES_INITDB_ARGS='encoding=UTF8 locale=C' postgres:17-alpine`) dan ekstensi `pdo_pgsql` di host.

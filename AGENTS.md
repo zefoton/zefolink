@@ -51,11 +51,11 @@ composer dev                           # local dev loop (artisan serve + queue +
 
 ```bash
 composer test                          # config:clear + php artisan test
-php artisan test                       # full suite (PostgreSQL — needs a reachable PG, lihat phpunit.xml) — 155 tests, all passing
+php artisan test                       # full suite (PostgreSQL — needs a reachable PG, lihat phpunit.xml) — 283 tests, all passing
 php artisan test --filter=Name         # single test class
 ```
 
-- 183 tests total, all passing on PostgreSQL (satu-satunya DB; SQLite sudah dihapus dari `phpunit.xml` dan repo).
+- 283 tests total, all passing on PostgreSQL (satu-satunya DB; SQLite sudah dihapus dari `phpunit.xml` dan repo).
 - PHPUnit menargetkan PostgreSQL langsung (`phpunit.xml`): butuh Postgres yang bisa dijangkau dengan DB `beznlink_test` (mis. `docker run -d -p 55432:5432 -e POSTGRES_USER=beznlink -e POSTGRES_PASSWORD=testpass -e POSTGRES_DB=beznlink_test -e POSTGRES_INITDB_ARGS='encoding=UTF8 locale=C' postgres:17-alpine`; host perlu `ext-pgsql`).
 - **Auth note**: forget-password is removed. Login page points to `/contact` instead (`support@beznproject.com`). `routes/auth.php` no longer registers the reset routes.
 
@@ -138,6 +138,8 @@ php artisan test --filter=Name         # single test class
 - **Registration requires a unique `username`** (min 3, `[A-Za-z0-9_.]+`); a biolink is auto-provisioned from it. The register form runs a **live availability check** (`GET /username/check`, `RegisteredUserController@checkUsername`, Alpine `usernameChecker` in `resources/js/app.js`) that rejects taken usernames before submit.
 - **Username freed on account deletion**: both `ProfileController::destroy` and `AdminController::destroyUser` explicitly delete the user's biolink + shortlinks before the user (not relying on FK cascade) so the username is reusable immediately. If a legacy DB still holds orphaned biolinks (account deleted but row left, e.g. migrated from SQLite), free them via `php artisan beznlink:cleanup-orphaned-biolinks` (`--dry-run` to preview).
 - **Profile image**: PNG only, validated by extension + magic bytes (not MIME) in `BiolinkController::storeProfileImage()`; stored `storage/app/public/biolink/avatars/{random40}.png`; old file deleted on replace. Needs `storage:link`.
+- **Biolink item types** (`BiolinkItem::TYPES`): only `link`, `social`, `contact`, `donate`. Retired types (`video`, `gallery`, `product`) are removed from the editor; a migration deletes legacy rows, and `_biolink_render` skips any type outside the list (defense in depth). Unknown types submitted to the controller fall back to `link`. **Social buttons** that appear consecutively render as one horizontal `flex flex-wrap` row (grouped into chunks in `_biolink_render`), not stacked vertically. Link/donate cards use `border-2` (transparent unless `outline`) so every button style shares one height.
+- **Biolink button alignment**: `biolinks.buttons_align` (`center` default | `left`) set in the editor ("Posisi Tombol") controls the header alignment plus link/donate card, contact card, and social-row justification via `public._biolink_render`.
 - **Email**: `log` mailer default; set SMTP in `.env` for real delivery.
 - **Public docs route `/docs`** renders the `public.docs` view — unrelated to `docs/README.md` or `docs-dev/`. `docs-dev/README.md` is the live developer manual (setup, env, deploy, troubleshooting); source for the admin docs pages at `/admin/docs`.
 - **SEO**: `/sitemap.xml` (`public.sitemap`) lists the public marketing pages (shortlinks/biolinks excluded) using `SiteSettings::baseUrl()`; `public/robots.txt` references it. The public layout (`public/_layout.blade.php`) ships meta description, canonical, Open Graph + Twitter Card tags (og image `public/og-image.png`).

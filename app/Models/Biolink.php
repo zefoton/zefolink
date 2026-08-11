@@ -24,6 +24,7 @@ class Biolink extends Model
         'button_style',
         'theme_mode',
         'font_family',
+        'buttons_align',
         'custom_domain',
         'view_count',
     ];

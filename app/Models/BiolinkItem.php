@@ -15,10 +15,7 @@ class BiolinkItem extends Model
     public const TYPES = [
         'link',
         'social',
-        'video',
-        'gallery',
         'contact',
-        'product',
         'donate',
     ];
 
@@ -68,10 +65,7 @@ class BiolinkItem extends Model
     {
         return match ($this->type) {
             'social' => 'Sosial media',
-            'video' => 'Video',
-            'gallery' => 'Galeri',
             'contact' => 'Kontak',
-            'product' => 'Produk',
             'donate' => 'Donasi',
             default => 'Link',
         };
@@ -86,10 +80,7 @@ class BiolinkItem extends Model
         }
 
         return match ($this->type) {
-            'video' => 'video',
-            'gallery' => 'image',
             'contact' => 'mail',
-            'product' => 'tag',
             'donate' => 'heart',
             default => 'link',
         };

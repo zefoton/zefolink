@@ -50,6 +50,7 @@ class BiolinkController extends Controller
             'button_style' => ['required', Rule::in(['solid', 'outline', 'gradient', 'rounded'])],
             'theme_mode' => ['required', Rule::in(['light', 'dark'])],
             'font_family' => ['nullable', Rule::in(['sans', 'serif', 'mono', 'poppins', 'jakarta'])],
+            'buttons_align' => ['nullable', Rule::in(['center', 'left'])],
             'profile_image' => ['nullable', 'max:3072'],
         ];
 
@@ -69,6 +70,7 @@ class BiolinkController extends Controller
                 'button_style' => $data['button_style'],
                 'theme_mode' => $data['theme_mode'],
                 'font_family' => $data['font_family'] ?? 'sans',
+                'buttons_align' => $data['buttons_align'] ?? 'center',
                 'profile_image' => $this->storeProfileImage($request),
             ]);
         } else {
@@ -80,6 +82,7 @@ class BiolinkController extends Controller
                 'button_style' => $data['button_style'],
                 'theme_mode' => $data['theme_mode'],
                 'font_family' => $data['font_family'] ?? 'sans',
+                'buttons_align' => $data['buttons_align'] ?? 'center',
             ];
 
             if ($request->hasFile('profile_image')) {
@@ -216,7 +219,7 @@ class BiolinkController extends Controller
 
         $request->merge(['type' => $type]);
 
-        if (in_array($type, ['link', 'social', 'video', 'product', 'donate'], true)) {
+        if (in_array($type, ['link', 'social', 'donate'], true)) {
             $rules['url'] = ['required', 'url:http,https', 'max:2048'];
         } else {
             $rules['url'] = ['nullable', 'url:http,https', 'max:2048'];
@@ -228,20 +231,11 @@ class BiolinkController extends Controller
             case 'social':
                 $rules['platform'] = ['required', Rule::in($platforms)];
                 break;
-            case 'gallery':
-                $rules['images'] = ['nullable', 'array', 'max:12'];
-                $rules['images.*'] = ['required', 'url:http,https', 'max:2048'];
-                break;
             case 'contact':
                 $rules['contact_email'] = ['nullable', 'email', 'max:255'];
                 $rules['contact_phone'] = ['nullable', 'string', 'max:30'];
                 $rules['contact_whatsapp'] = ['nullable', 'string', 'max:30'];
                 $rules['contact_address'] = ['nullable', 'string', 'max:500'];
-                break;
-            case 'product':
-                $rules['product_image'] = ['nullable', 'url:http,https', 'max:2048'];
-                $rules['product_price'] = ['nullable', 'numeric', 'min:0', 'max:9999999999'];
-                $rules['product_currency'] = ['nullable', 'string', 'size:3'];
                 break;
         }
 
@@ -251,7 +245,7 @@ class BiolinkController extends Controller
         $data['url'] = $data['url'] ?? null;
         $data['content'] = $this->buildContent($type, $data);
 
-        unset($data['platform'], $data['images'], $data['contact_email'], $data['contact_phone'], $data['contact_whatsapp'], $data['contact_address'], $data['product_image'], $data['product_price'], $data['product_currency']);
+        unset($data['platform'], $data['contact_email'], $data['contact_phone'], $data['contact_whatsapp'], $data['contact_address']);
 
         return $data;
     }
@@ -260,17 +254,11 @@ class BiolinkController extends Controller
     {
         return match ($type) {
             'social' => ['platform' => $data['platform'] ?? 'instagram'],
-            'gallery' => ['images' => $data['images'] ?? []],
             'contact' => [
                 'email' => $data['contact_email'] ?? null,
                 'phone' => $data['contact_phone'] ?? null,
                 'whatsapp' => $data['contact_whatsapp'] ?? null,
                 'address' => $data['contact_address'] ?? null,
-            ],
-            'product' => [
-                'image' => $data['product_image'] ?? null,
-                'price' => $data['product_price'] ?? null,
-                'currency' => $data['product_currency'] ?? 'IDR',
             ],
             default => null,
         };

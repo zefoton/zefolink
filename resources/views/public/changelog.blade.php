@@ -15,11 +15,40 @@
 
     <div class="mt-12 space-y-8">
 
+        {{-- v1.3.0 --}}
+        <article class="organic-card">
+            <div class="flex flex-wrap items-center gap-3">
+                <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.3.0</h2>
+                <span class="rounded-chip bg-ice-300/12 px-2 py-0.5 text-xs font-medium text-ice-300">Terbaru</span>
+                <time class="text-xs text-ink-500">11 Agustus 2026</time>
+            </div>
+            <p class="mt-3 leading-relaxed text-ink-300">
+                Biolink dirombak: hasil yang lebih rapi, fleksibel, dan tanpa konten yang tidak dipakai.
+            </p>
+
+            <h3 class="mt-6 text-sm font-medium text-ink-50">Perubahan</h3>
+            <ul class="mt-3 space-y-2 text-sm text-ink-200">
+                @foreach ([
+                    ['users', 'Tombol sosial media satu baris', 'Tombol sosmed yang berurutan kini tampil sebagai baris rapi (membungkus otomatis) — sebelumnya tiap tombol menumpuk vertikal dan terlihat berantakan.'],
+                    ['x', 'Tipe konten disederhanakan', 'Video Embed, Galeri Gambar, dan Product Showcase dihapus dari editor. Konten lama dengan tipe itu ikut dibersihkan otomatis.'],
+                    ['menu', 'Posisi tombol bisa dipilih', 'Setelan baru "Posisi Tombol" di editor: Rata Tengah (default) atau Rata Kiri. Header, tombol link, donasi, dan baris sosmed mengikuti.'],
+                    ['list', 'Tinggi tombol konsisten', 'Semua style tombol (Solid, Outline, Gradient, Rounded) kini punya tinggi seragam sehingga daftar link selalu rapi tanpa lompatan ukuran.'],
+                    ['star', 'Header & kartu kontak dirapikan', 'Avatar, nama, dan @username tersusun rapi tanpa duplikasi; kartu kontak memakai ikon berchip dan teks panjang terpotong halus.'],
+                ] as [$icon, $t, $d])
+                    <li class="flex gap-3">
+                        <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-chip bg-ice-300/12 text-ice-300">
+                            <x-icon :name="$icon" class="h-3.5 w-3.5" />
+                        </span>
+                        <span><strong class="text-ink-50">{{ $t }}</strong> — {{ $d }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </article>
+
         {{-- v1.2.1 --}}
         <article class="organic-card">
             <div class="flex flex-wrap items-center gap-3">
                 <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.2.1</h2>
-                <span class="rounded-chip bg-ice-300/12 px-2 py-0.5 text-xs font-medium text-ice-300">Terbaru</span>
                 <time class="text-xs text-ink-500">11 Agustus 2026</time>
             </div>
             <p class="mt-3 leading-relaxed text-ink-300">
@@ -48,7 +77,6 @@
         <article class="organic-card">
             <div class="flex flex-wrap items-center gap-3">
                 <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.2.0</h2>
-                <span class="rounded-chip bg-ice-300/12 px-2 py-0.5 text-xs font-medium text-ice-300">Terbaru</span>
                 <time class="text-xs text-ink-500">11 Agustus 2026</time>
             </div>
             <p class="mt-3 leading-relaxed text-ink-300">

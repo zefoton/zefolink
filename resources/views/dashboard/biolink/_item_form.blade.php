@@ -5,16 +5,13 @@
     $iconGroups = config('icons.groups');
 @endphp
 
-<div x-data="itemForm(@js($type), @js($content['images'] ?? []), @js(old('icon', $item->icon ?? '')))" class="space-y-4">
+<div x-data="itemForm(@js($type), @js(old('icon', $item->icon ?? '')))" class="space-y-4">
     <div>
         <label class="label">Tipe Konten</label>
         <select name="type" x-model="type" class="input">
             <option value="link">Link Card</option>
             <option value="social">Tombol Sosial Media</option>
-            <option value="video">Video Embed</option>
-            <option value="gallery">Galeri Gambar</option>
             <option value="contact">Kontak</option>
-            <option value="product">Product Showcase</option>
             <option value="donate">Tombol Donasi</option>
         </select>
     </div>
@@ -92,25 +89,6 @@
         </div>
     </div>
 
-    {{-- Video embed --}}
-    <div x-show="type === 'video'">
-        <label class="label">URL Video (YouTube / Vimeo / TikTok)</label>
-        <input type="url" name="url" value="{{ old('url', $item->url ?? '') }}" placeholder="https://www.youtube.com/watch?v=…" class="input">
-        <p class="mt-1 text-xs text-ink-400">Ditampilkan sebagai embed (iframe) di halaman biolink kamu.</p>
-    </div>
-
-    {{-- Image gallery --}}
-    <div x-show="type === 'gallery'">
-        <label class="label">Gambar (URL)</label>
-        <template x-for="(img, i) in images" :key="i">
-            <div class="mb-2 flex gap-2">
-                <input type="url" :name="`images[${i}]`" x-model="images[i]" placeholder="https://…" class="input">
-                <button type="button" @click="images.splice(i, 1)" class="btn-secondary shrink-0"><x-icon name="x" class="h-4 w-4" /></button>
-            </div>
-        </template>
-        <button type="button" @click="images.push('')" class="btn-secondary"><x-icon name="plus" class="h-4 w-4" /> Tambah Gambar</button>
-    </div>
-
     {{-- Contact --}}
     <div x-show="type === 'contact'" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
@@ -128,26 +106,6 @@
         <div>
             <label class="label">Alamat</label>
             <input type="text" name="contact_address" value="{{ old('contact_address', $content['address'] ?? '') }}" placeholder="Kota / alamat" class="input">
-        </div>
-    </div>
-
-    {{-- Product showcase --}}
-    <div x-show="type === 'product'" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div class="sm:col-span-2">
-            <label class="label">URL Produk</label>
-            <input type="url" name="url" value="{{ old('url', $item->url ?? '') }}" placeholder="https://tokopedia.com/…" class="input">
-        </div>
-        <div class="sm:col-span-2">
-            <label class="label">URL Gambar Produk</label>
-            <input type="url" name="product_image" value="{{ old('product_image', $content['image'] ?? '') }}" placeholder="https://…" class="input">
-        </div>
-        <div>
-            <label class="label">Harga</label>
-            <input type="number" name="product_price" min="0" step="0.01" value="{{ old('product_price', $content['price'] ?? '') }}" placeholder="99000" class="input">
-        </div>
-        <div>
-            <label class="label">Mata Uang</label>
-            <input type="text" name="product_currency" maxlength="3" value="{{ old('product_currency', $content['currency'] ?? 'IDR') }}" placeholder="IDR" class="input uppercase">
         </div>
     </div>
 
