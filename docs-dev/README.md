@@ -68,6 +68,8 @@ GET /{code}
   (chunking di `_biolink_render`), bukan menumpuk vertikal.
 - **Tinggi seragam**: semua varian `button_style` memakai `border-2`
   (transparan kecuali `outline`) sehingga tidak ada lompatan tinggi 4px.
+- **Jarak antar tombol lega**: kontainer item memakai `space-y-5` (20px) agar
+  daftar tombol tidak terlihat berdempetan.
 - **Posisi tombol** `biolinks.buttons_align` (`center` default | `left`)
   mengatur perataan header, kartu link/donasi/kontak, dan baris sosial.
 

@@ -91,7 +91,7 @@
             <p class="mt-3 max-w-sm text-sm leading-relaxed {{ $dark ? 'text-gray-200' : 'text-gray-600' }}">{{ $biolink->bio }}</p>
         @endif
 
-        <div class="mt-8 w-full space-y-3">
+        <div class="mt-8 w-full space-y-5">
             @foreach ($chunks as $chunk)
                 @if ($chunk['kind'] === 'socials')
                     <div class="flex flex-wrap gap-2.5 {{ $rowAlign }}">

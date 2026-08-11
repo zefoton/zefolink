@@ -33,6 +33,7 @@
                     ['x', 'Tipe konten disederhanakan', 'Video Embed, Galeri Gambar, dan Product Showcase dihapus dari editor. Konten lama dengan tipe itu ikut dibersihkan otomatis.'],
                     ['menu', 'Posisi tombol bisa dipilih', 'Setelan baru "Posisi Tombol" di editor: Rata Tengah (default) atau Rata Kiri. Header, tombol link, donasi, dan baris sosmed mengikuti.'],
                     ['list', 'Tinggi tombol konsisten', 'Semua style tombol (Solid, Outline, Gradient, Rounded) kini punya tinggi seragam sehingga daftar link selalu rapi tanpa lompatan ukuran.'],
+                    ['unfold-vertical', 'Jarak tombol lebih lega', 'Ruang antar tombol pada halaman biolink dilonggarkan sehingga daftar link tidak lagi terlihat berdempetan.'],
                     ['star', 'Header & kartu kontak dirapikan', 'Avatar, nama, dan @username tersusun rapi tanpa duplikasi; kartu kontak memakai ikon berchip dan teks panjang terpotong halus.'],
                 ] as [$icon, $t, $d])
                     <li class="flex gap-3">
