@@ -41,7 +41,7 @@
                             <form method="POST" action="{{ route('biolink.items.destroy', $item) }}" class="inline">
                                 @csrf @method('DELETE')
                                 <button type="button" class="rounded-lg p-1.5 text-ink-400 transition-colors duration-fast hover:bg-ink-800 hover:text-red-400"
-                                        @click="confirmDialog({ title: 'Hapus link?', message: 'Konten "{{ $item->title }}" akan dihapus dari biolink kamu.', danger: true, callback: () => $el.closest('form').submit() })">
+                                        @click="confirmDialog({ title: 'Hapus link?', message: 'Konten {{ $item->title }} akan dihapus dari biolink kamu.', danger: true, callback: () => $el.closest('form').submit() })">
                                     <x-icon name="trash" class="h-4 w-4" />
                                 </button>
                             </form>

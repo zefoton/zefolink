@@ -1,7 +1,7 @@
 @php
     $dark = $biolink->theme_mode === 'dark';
     $bg = $biolink->background_gradient ?: $biolink->background_color;
-    $items = $biolink->visibleItems ?? $biolink->items->where('is_visible', true);
+    $items = collect($biolink->visibleItems ?? $biolink->items->where('is_visible', true));
 
     $displayName = $biolink->display_name;
     $hasName = trim((string) $displayName) !== '';
@@ -43,25 +43,12 @@
     $textSoft = $dark ? 'text-gray-300' : 'text-gray-600';
     $card = $dark ? 'bg-white/10 text-white backdrop-blur border-white/10' : 'bg-white text-gray-900 shadow border-gray-900/10';
 
-    // Group consecutive social buttons into a single horizontal row.
-    $chunks = [];
-    $buffer = [];
-    foreach ($items as $item) {
-        if ($item->type === 'social') {
-            $buffer[] = $item;
-            continue;
-        }
-        if ($buffer) {
-            $chunks[] = ['kind' => 'socials', 'items' => $buffer];
-            $buffer = [];
-        }
-        if (in_array($item->type, ['link', 'contact', 'donate'], true)) {
-            $chunks[] = ['kind' => $item->type, 'item' => $item];
-        }
-    }
-    if ($buffer) {
-        $chunks[] = ['kind' => 'socials', 'items' => $buffer];
-    }
+    // Social buttons always render as one horizontal row at the top of the
+    // page (right below the header), no matter where they sit in the item
+    // list. Link/donate/contact cards keep their original order below; any
+    // type outside the allowed list is skipped entirely.
+    $socials = $items->where('type', 'social')->values();
+    $cards = $items->whereIn('type', ['link', 'contact', 'donate']);
 @endphp
 @if ($fontLink)
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -91,23 +78,23 @@
             <p class="mt-3 max-w-sm text-sm leading-relaxed {{ $dark ? 'text-gray-200' : 'text-gray-600' }}">{{ $biolink->bio }}</p>
         @endif
 
-        <div class="mt-8 w-full space-y-5">
-            @foreach ($chunks as $chunk)
-                @if ($chunk['kind'] === 'socials')
-                    <div class="flex flex-wrap gap-2.5 {{ $rowAlign }}">
-                        @foreach ($chunk['items'] as $item)
-                            @php $content = is_array($item->content) ? $item->content : []; @endphp
-                            <a href="{{ $target($item) }}" target="_blank" rel="noopener"
-                               class="flex h-12 w-12 items-center justify-center rounded-full transition hover:scale-110 {{ $dark ? 'bg-white/10 text-white hover:bg-white/15' : 'bg-white text-gray-900 shadow hover:bg-gray-50' }}"
-                               style="color: {{ $item->icon_color ?: ($dark ? '#fff' : '#111827') }}" title="{{ $item->title }}">
-                                <x-icon :name="$content['platform'] ?? 'link'" class="h-5 w-5" />
-                            </a>
-                        @endforeach
-                    </div>
-                    @continue
-                @endif
+        {{-- Social buttons: one horizontal row at the top, above the cards --}}
+        @if ($socials->count() > 0)
+            <div class="mt-6 flex flex-wrap gap-2.5 {{ $rowAlign }}">
+                @foreach ($socials as $item)
+                    @php $content = is_array($item->content) ? $item->content : []; @endphp
+                    <a href="{{ $target($item) }}" target="_blank" rel="noopener"
+                       class="flex h-12 w-12 items-center justify-center rounded-full transition hover:scale-110 {{ $dark ? 'bg-white/10 text-white hover:bg-white/15' : 'bg-white text-gray-900 shadow hover:bg-gray-50' }}"
+                       style="color: {{ $item->icon_color ?: ($dark ? '#fff' : '#111827') }}" title="{{ $item->title }}">
+                        <x-icon :name="$content['platform'] ?? 'link'" class="h-5 w-5" />
+                    </a>
+                @endforeach
+            </div>
+        @endif
 
-                @php $item = $chunk['item']; $content = is_array($item->content) ? $item->content : []; @endphp
+        <div class="mt-6 w-full space-y-5">
+            @forelse ($cards as $item)
+                @php $content = is_array($item->content) ? $item->content : []; @endphp
 
                 {{-- Contact card --}}
                 @if ($item->type === 'contact')
@@ -159,11 +146,9 @@
                     <span class="flex w-5 shrink-0 justify-center" style="color: {{ $item->icon_color }}"><x-icon :name="$item->icon ?: 'link'" class="h-5 w-5" /></span>
                     <span class="min-w-0 truncate">{{ $item->title }}</span>
                 </a>
-            @endforeach
-
-            @if (count($chunks) === 0)
+            @empty
                 <p class="text-sm {{ $textSoft }}">Belum ada link.</p>
-            @endif
+            @endforelse
         </div>
 
         <a href="{{ config('shortlink.donate_url') }}" target="_blank" rel="noopener noreferrer"

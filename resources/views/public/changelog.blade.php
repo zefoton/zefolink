@@ -29,7 +29,7 @@
             <h3 class="mt-6 text-sm font-medium text-ink-50">Perubahan</h3>
             <ul class="mt-3 space-y-2 text-sm text-ink-200">
                 @foreach ([
-                    ['users', 'Tombol sosial media satu baris', 'Tombol sosmed yang berurutan kini tampil sebagai baris rapi (membungkus otomatis) — sebelumnya tiap tombol menumpuk vertikal dan terlihat berantakan.'],
+                    ['users', 'Tombol sosial media di atas', 'Semua tombol sosmed kini dikumpulkan jadi satu baris rapi di bagian atas halaman biolink, di atas daftar link — di mana pun posisinya di editor.'],
                     ['x', 'Tipe konten disederhanakan', 'Video Embed, Galeri Gambar, dan Product Showcase dihapus dari editor. Konten lama dengan tipe itu ikut dibersihkan otomatis.'],
                     ['menu', 'Posisi tombol bisa dipilih', 'Setelan baru "Posisi Tombol" di editor: Rata Tengah (default) atau Rata Kiri. Header, tombol link, donasi, dan baris sosmed mengikuti.'],
                     ['list', 'Tinggi tombol konsisten', 'Semua style tombol (Solid, Outline, Gradient, Rounded) kini punya tinggi seragam sehingga daftar link selalu rapi tanpa lompatan ukuran.'],

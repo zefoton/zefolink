@@ -64,8 +64,10 @@ GET /{code}
   data (migration `…_remove_retired_biolink_types` menghapus baris lama).
   Tipe tak dikenal yang dikirim ke controller jatuh ke `link`; render
   men-skip tipe di luar daftar (defense in depth).
-- **Tombol sosial** yang berurutan dikelompokkan jadi satu baris `flex flex-wrap`
-  (chunking di `_biolink_render`), bukan menumpuk vertikal.
+- **Tombol sosial di atas**: semua item bertipe `social` dikumpulkan jadi satu
+  baris `flex flex-wrap` di bagian atas halaman (tepat di bawah header, di atas
+  kartu link) — di mana pun posisinya di editor (`$socials`/`$cards` split di
+  `_biolink_render`). Urutan kartu link/kontak/donasi tetap sesuai editor.
 - **Tinggi seragam**: semua varian `button_style` memakai `border-2`
   (transparan kecuali `outline`) sehingga tidak ada lompatan tinggi 4px.
 - **Jarak antar tombol lega**: kontainer item memakai `space-y-5` (20px) agar

@@ -23,29 +23,40 @@ class BiolinkRenderTest extends TestCase
         return $user;
     }
 
-    public function test_consecutive_social_items_render_in_one_row(): void
+    public function test_social_items_render_in_one_row_above_the_cards(): void
     {
         $user = $this->user();
+        $user->biolink->items()->create([
+            'title' => 'Link Utama',
+            'type' => 'link',
+            'url' => 'https://example.com',
+            'order' => 0,
+        ]);
         $user->biolink->items()->create([
             'title' => 'Instagram',
             'type' => 'social',
             'url' => 'https://instagram.com/rapi',
             'content' => ['platform' => 'instagram'],
-            'order' => 0,
+            'order' => 1,
         ]);
         $user->biolink->items()->create([
             'title' => 'TikTok',
             'type' => 'social',
             'url' => 'https://tiktok.com/@rapi',
             'content' => ['platform' => 'tiktok'],
-            'order' => 1,
+            'order' => 2,
         ]);
 
         $response = $this->get(route('biolink.public', 'rapi'))->assertOk();
+        $content = $response->getContent();
 
-        $this->assertSame(1, $this->countIn($response->getContent(), 'flex flex-wrap gap-2.5'));
-        $this->assertSame(1, $this->countIn($response->getContent(), 'Instagram'));
-        $this->assertSame(1, $this->countIn($response->getContent(), 'TikTok'));
+        $this->assertSame(1, $this->countIn($content, 'flex flex-wrap gap-2.5'));
+        $this->assertSame(1, $this->countIn($content, 'Instagram'));
+        $this->assertSame(1, $this->countIn($content, 'TikTok'));
+        $this->assertLessThan(
+            strpos($content, 'Link Utama'),
+            strpos($content, 'flex flex-wrap gap-2.5')
+        );
     }
 
     public function test_retired_item_types_are_not_rendered(): void
