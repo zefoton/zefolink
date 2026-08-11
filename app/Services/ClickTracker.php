@@ -18,7 +18,7 @@ class ClickTracker
         $agent = $request->userAgent() ?? '';
         $ua = $this->parseUserAgent($agent);
         $referrer = $request->headers->get('referer');
-        $geo = $this->geoip->lookup($request->ip());
+        $geo = $this->geoip->fromRequest($request);
 
         return Click::create([
             'link_id' => $linkId,

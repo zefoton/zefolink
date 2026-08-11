@@ -1,4 +1,7 @@
-@extends('public._layout', ['title' => 'Dokumentasi — BeznLink'])
+@extends('public._layout', [
+    'title' => 'Dokumentasi — BeznLink',
+    'description' => 'Panduan BeznLink: membuat shortlink, kode kustom, proteksi password, tanggal kadaluarsa, QR code, halaman biolink, analitik klik, dan cara menghubungkan custom domain lewat DNS.',
+])
 
 @php($base = \App\Support\SiteSettings::baseHost())
 @php($anonMonths = \App\Support\SiteSettings::anonymousTtlMonths())

@@ -3,8 +3,7 @@
     @foreach ($pages as $path)
         <url>
             <loc>{{ $loc($path) }}</loc>
-            <changefreq>weekly</changefreq>
-            <priority>{{ $path === '/' ? '1.0' : '0.8' }}</priority>
+            <lastmod>{{ $lastmod }}</lastmod>
         </url>
     @endforeach
 </urlset>

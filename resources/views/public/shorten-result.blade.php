@@ -1,4 +1,8 @@
-@extends('public._layout', ['title' => 'Link Siap — BeznLink'])
+@extends('public._layout', [
+    'title' => 'Link Siap — BeznLink',
+    'description' => 'Tautan pendek kamu sudah siap dipakai.',
+    'robots' => 'noindex,nofollow',
+])
 
 @section('content')
 <section class="mx-auto flex min-h-[70vh] max-w-lg items-center px-4">

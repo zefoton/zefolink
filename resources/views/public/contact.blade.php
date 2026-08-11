@@ -1,4 +1,7 @@
-@extends('public._layout', ['title' => 'Kontak — BeznLink'])
+@extends('public._layout', [
+    'title' => 'Kontak — BeznLink',
+    'description' => 'Hubungi tim BeznLink di support@beznproject.com untuk kendala akun, pemulihan kata sandi, atau pertanyaan seputar custom domain.',
+])
 
 @section('content')
 <section class="mx-auto flex min-h-[70vh] max-w-md items-center px-4">

@@ -34,6 +34,7 @@ Route::view('/docs', 'public.docs')->middleware(['resolve-custom-domain', 'track
 Route::view('/contact', 'public.contact')->middleware(['resolve-custom-domain', 'track-visit'])->name('contact');
 Route::view('/pricing', 'public.pricing')->middleware(['resolve-custom-domain', 'track-visit'])->name('pricing');
 Route::view('/bio', 'public.bio')->middleware(['resolve-custom-domain', 'track-visit'])->name('bio');
+Route::view('/changelog', 'public.changelog')->middleware(['resolve-custom-domain', 'track-visit'])->name('changelog');
 Route::get('/report', [ReportController::class, 'create'])->middleware(['resolve-custom-domain', 'track-visit'])->name('report');
 Route::post('/report', [ReportController::class, 'store'])->name('report.store')
     ->middleware('throttle:30,1');
@@ -44,13 +45,14 @@ Route::post('/report/bug', [ReportController::class, 'storeBug'])->name('report.
 // XML sitemap of public marketing pages (shortlinks/biolinks are excluded on purpose).
 Route::get('/sitemap.xml', function () {
     $base = rtrim(SiteSettings::baseUrl(), '/');
-    $pages = ['/', '/pricing', '/docs', '/contact', '/report', '/privacy', '/terms'];
-    $loc = fn (string $path) => $base.$path;
+    $pages = ['/', '/bio', '/pricing', '/docs', '/changelog', '/contact', '/report', '/privacy', '/terms'];
+    $loc = fn (string $path) => $base.($path === '/' ? '/' : $path);
+    $lastmod = now()->toAtomString();
 
     return response()
-        ->view('public.sitemap', compact('base', 'pages', 'loc'))
+        ->view('public.sitemap', compact('base', 'pages', 'loc', 'lastmod'))
         ->header('Content-Type', 'application/xml; charset=utf-8');
-})->name('sitemap');
+})->middleware('resolve-custom-domain')->name('sitemap');
 
 // Public (no-login) shortlink creation from the homepage.
 Route::post('/shorten', [PublicShortlinkController::class, 'store'])

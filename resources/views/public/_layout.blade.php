@@ -3,24 +3,84 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield("title", $siteName)</title>
-    <meta name="description" content="@yield('meta_description', 'URL shortener & biolink gratis dengan analytics. Persingkat tautan, bagikan biolink, dan pantau performanya.')">
+    @php
+        // Child views pass `title`/`description` as @extends view-data. The old
+        // @yield('title') never saw those, so every page rendered the fallback.
+        $pageTitle = $title ?? $siteName;
+        $sectionDescription = trim($__env->yieldContent('meta_description'));
+        $pageDescription = $description
+            ?? ($sectionDescription !== '' ? $sectionDescription : 'Perpendek URL, buat halaman biolink, dan pantau setiap klik. BeznLink dari Bezn Project.');
+        // Canonical is derived from the admin-managed base URL, not the live
+        // request, so custom domains and proxies cannot fork the canonical set.
+        $canonicalBase = rtrim(\App\Support\SiteSettings::baseUrl(), '/');
+        $canonicalPath = trim(request()->path(), '/');
+        $canonical = $canonicalPath === '' ? $canonicalBase.'/' : $canonicalBase.'/'.$canonicalPath;
+        $pageRobots = $robots ?? 'index,follow,max-snippet:-1,max-image-preview:large';
+    @endphp
+    <title>{{ $pageTitle }}</title>
+    <meta name="description" content="{{ $pageDescription }}">
+    <meta name="robots" content="{{ $pageRobots }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta property="og:site_name" content="{{ $siteName }}">
-    <meta property="og:title" content="@yield('title', $siteName)">
-    <meta property="og:description" content="@yield('meta_description', 'URL shortener & biolink gratis dengan analytics. Persingkat tautan, bagikan biolink, dan pantau performanya.')">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $pageDescription }}">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:url" content="{{ $canonical }}">
     <meta property="og:image" content="{{ asset('og-image.png') }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="@yield('title', $siteName)">
-    <meta name="twitter:description" content="@yield('meta_description', 'URL shortener & biolink gratis dengan analytics. Persingkat tautan, bagikan biolink, dan pantau performanya.')">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:description" content="{{ $pageDescription }}">
     <meta name="twitter:image" content="{{ asset('og-image.png') }}">
-    <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="canonical" href="{{ $canonical }}">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
     <link rel="icon" href="{{ asset('favicon.ico') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
+    {{-- Entity graph: Bezn Project is the publisher, BeznLink the product. --}}
+    <script type="application/ld+json">
+{!! json_encode([
+    '@context' => 'https://schema.org',
+    '@graph' => [
+        [
+            '@type' => 'Organization',
+            '@id' => 'https://beznproject.com/#organization',
+            'name' => 'Bezn Project',
+            'url' => 'https://beznproject.com',
+            'contactPoint' => [
+                '@type' => 'ContactPoint',
+                'contactType' => 'customer support',
+                'email' => 'support@beznproject.com',
+                'availableLanguage' => ['id', 'en'],
+            ],
+        ],
+        [
+            '@type' => 'WebSite',
+            '@id' => $canonicalBase.'/#website',
+            'url' => $canonicalBase.'/',
+            'name' => $siteName,
+            'inLanguage' => 'id-ID',
+            'publisher' => ['@id' => 'https://beznproject.com/#organization'],
+        ],
+    ],
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}
+    </script>
+
+    @if ($canonicalPath !== '')
+        <script type="application/ld+json">
+{!! json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'BreadcrumbList',
+    'itemListElement' => [
+        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => $canonicalBase.'/'],
+        ['@type' => 'ListItem', 'position' => 2, 'name' => $pageTitle, 'item' => $canonical],
+    ],
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}
+        </script>
+    @endif
+
     @stack('head')
 
     @if (config('turnstile.enabled'))
@@ -76,6 +136,7 @@
                         <li><a href="{{ route('bio') }}" class="text-ink-300 transition-colors duration-fast hover:text-ink-50">Biolink</a></li>
                         <li><a href="{{ route('pricing') }}" class="text-ink-300 transition-colors duration-fast hover:text-ink-50">Harga</a></li>
                         <li><a href="{{ route('docs') }}" class="text-ink-300 transition-colors duration-fast hover:text-ink-50">Dokumentasi</a></li>
+                        <li><a href="{{ route('changelog') }}" class="text-ink-300 transition-colors duration-fast hover:text-ink-50">Catatan Rilis</a></li>
                         <li><a href="{{ config('shortlink.donate_url') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-ink-300 transition-colors duration-fast hover:text-ink-50"><x-icon name="heart" class="h-3.5 w-3.5" /> Donasi</a></li>
                     </ul>
                 </div>
@@ -102,7 +163,8 @@
                 <p class="text-xs text-ink-500">
                     &copy; {{ date('Y') }} {{ $siteName }}. Semua hak dilindungi.
                 </p>
-                <p class="text-xs text-ink-500">
+                <p class="flex items-center gap-2 text-xs text-ink-500">
+                    <a href="{{ route('changelog') }}" class="font-medium text-ink-300 underline decoration-ink-600 underline-offset-4 transition-colors duration-fast hover:text-ink-50">v{{ config('shortlink.version') }}</a>
                     Dibuat oleh
                     <a href="https://beznproject.com" target="_blank" rel="noopener noreferrer" class="font-medium text-ink-300 underline decoration-ink-600 underline-offset-4 transition-colors duration-fast hover:text-ink-50 hover:decoration-ink-400">
                         Bezn Project

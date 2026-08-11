@@ -1,4 +1,7 @@
-@extends('public._layout', ['title' => 'Kebijakan Privasi — BeznLink'])
+@extends('public._layout', [
+    'title' => 'Kebijakan Privasi — BeznLink',
+    'description' => 'Data yang dikumpulkan BeznLink dan cara pemrosesannya. Alamat IP pengunjung dianonimkan sebelum disimpan. Selaras UU PDP No. 27/2022 dan GDPR.',
+])
 
 @section('content')
 <section class="mx-auto max-w-3xl px-4 py-16">
@@ -6,7 +9,7 @@
     <p class="mt-2 text-sm text-gray-400">Terakhir diperbarui: {{ date('d F Y') }}</p>
 
     <div class="prose prose-sm mt-8 max-w-none dark:prose-invert">
-        <p>BeznLink ("kami") menghormati privasi kamu. Halaman ini menjelaskan data apa yang kami kumpulkan dan bagaimana kami menggunakannya.</p>
+        <p><strong>BeznLink adalah produk dari Bezn Project.</strong> BeznLink ("kami", "Bezn Project") menghormati privasi kamu. Halaman ini menjelaskan data apa yang kami kumpulkan dan bagaimana kami menggunakannya, sesuai dengan apa yang benar-benar terjadi di dalam sistem — tanpa klaim yang tidak kami lakukan.</p>
 
         <h2>1. Data yang Kami Kumpulkan</h2>
         <ul>
@@ -32,8 +35,8 @@
         <h2>6. Retensi (Masa Simpan) Data</h2>
         <p>Data akun dan link disimpan selama akun masih aktif. Link anonim otomatis kedaluwarsa dalam 3 bulan. Data analytics klik &amp; kunjungan disimpan untuk keperluan statistik, lalu dihapus/dianonimkan lebih lanjut setelah tidak diperlukan. Menghapus akun akan menghapus data terkait secara permanen.</p>
 
-        <h2>7. Cookie</h2>
-        <p>Kami menggunakan cookie sesi untuk autentikasi login dan preferensi tema (light/dark). Cookie ini penting agar layanan berfungsi.</p>
+        <h2>7. Cookie &amp; Penyimpanan Lokal</h2>
+        <p>Kami hanya menggunakan <strong>cookie sesi</strong> untuk autentikasi login dan <strong>cookie XSRF-TOKEN</strong> untuk perlindungan CSRF. Cookie ini penting agar layanan berfungsi. Untuk fitur yang dikelola di sisi browser (mis. riwayat pemakaian pada dashboard), kami memakai <strong>localStorage</strong> di perangkat kamu, bukan cookie. Kami <strong>tidak</strong> menggunakan cookie pelacakan iklan atau profil lintas situs.</p>
 
         <h2>8. Keamanan</h2>
         <p>Password di-hash dengan bcrypt, seluruh data dienkripsi saat dikirim (HTTPS), koneksi dilindungi CSRF, dan input divalidasi untuk mencegah injeksi. Meski demikian, tidak ada sistem yang 100% aman.</p>

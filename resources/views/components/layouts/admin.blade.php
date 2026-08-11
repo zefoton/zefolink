@@ -31,8 +31,22 @@
             <a href="{{ route('admin.users.activity') }}" class="sidebar-link {{ request()->routeIs('admin.users.activity') ? 'sidebar-link-active' : '' }}"><x-icon name="activity" /> Aktivitas Pengguna</a>
             <a href="{{ route('admin.shortlinks') }}" class="sidebar-link {{ request()->routeIs('admin.shortlinks*') ? 'sidebar-link-active' : '' }}"><x-icon name="link" /> Semua Shortlink</a>
             <a href="{{ route('admin.domains') }}" class="sidebar-link {{ request()->routeIs('admin.domains*') ? 'sidebar-link-active' : '' }}"><x-icon name="globe" /> Domain</a>
-            <a href="{{ route('admin.domain-requests') }}" class="sidebar-link {{ request()->routeIs('admin.domain-requests*') ? 'sidebar-link-active' : '' }}"><x-icon name="globe" /> Domain User</a>
-            <a href="{{ route('admin.reports') }}" class="sidebar-link {{ request()->routeIs('admin.reports*') ? 'sidebar-link-active' : '' }}"><x-icon name="shield" /> Laporan</a>
+            <a href="{{ route('admin.domain-requests') }}" class="sidebar-link {{ request()->routeIs('admin.domain-requests*') ? 'sidebar-link-active' : '' }}">
+                <x-icon name="globe" /> <span>Req Domain</span>
+                <x-admin.nav-badge :count="$adminBadges['domain_requests'] ?? 0" tone="warning" />
+            </a>
+            <a href="{{ route('admin.reports', ['type' => 'abuse']) }}" class="sidebar-link {{ request()->routeIs('admin.reports*') && request('type') === 'abuse' ? 'sidebar-link-active' : '' }}">
+                <x-icon name="flag" /> <span>Laporan Penyalahgunaan</span>
+                <x-admin.nav-badge :count="$adminBadges['reports_abuse'] ?? 0" />
+            </a>
+            <a href="{{ route('admin.reports', ['type' => 'bug']) }}" class="sidebar-link {{ request()->routeIs('admin.reports*') && request('type') === 'bug' ? 'sidebar-link-active' : '' }}">
+                <x-icon name="bug" /> <span>Laporan Bug</span>
+                <x-admin.nav-badge :count="$adminBadges['reports_bug'] ?? 0" tone="warning" />
+            </a>
+            <a href="{{ route('admin.reports') }}" class="sidebar-link {{ request()->routeIs('admin.reports*') && ! in_array(request('type'), ['abuse', 'bug'], true) ? 'sidebar-link-active' : '' }}">
+                <x-icon name="shield" /> <span>Semua Laporan</span>
+                <x-admin.nav-badge :count="$adminBadges['reports'] ?? 0" />
+            </a>
             <a href="{{ route('admin.settings') }}" class="sidebar-link {{ request()->routeIs('admin.settings*') ? 'sidebar-link-active' : '' }}"><x-icon name="cog" /> Pengaturan</a>
             <a href="{{ route('admin.backups') }}" class="sidebar-link {{ request()->routeIs('admin.backups*') ? 'sidebar-link-active' : '' }}"><x-icon name="download" /> Backup Database</a>
             <p class="px-3 pb-1 pt-5 text-[11px] font-medium uppercase tracking-wider text-ink-500">Navigasi</p>

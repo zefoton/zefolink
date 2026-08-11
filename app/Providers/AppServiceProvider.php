@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Services\TurnstileService;
+use App\Support\AdminNotifications;
 use App\Support\SiteSettings;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\View;
@@ -28,6 +29,12 @@ class AppServiceProvider extends ServiceProvider
         View::composer('*', function (\Illuminate\View\View $view): void {
             $view->with('siteName', SiteSettings::name());
             $view->with('siteTagline', SiteSettings::tagline());
+        });
+
+        // Unread-work counters for the admin sidebar badges. Only composed on
+        // the admin layout so public/dashboard pages never pay for the query.
+        View::composer('components.layouts.admin', function (\Illuminate\View\View $view): void {
+            $view->with('adminBadges', AdminNotifications::counts());
         });
 
         // `turnstile` validation rule. Fails closed when the feature is enabled;

@@ -1,4 +1,8 @@
-@extends('public._layout', ['title' => 'Link Terproteksi — BeznLink'])
+@extends('public._layout', [
+    'title' => 'Link Terproteksi — BeznLink',
+    'description' => 'Tautan ini dilindungi kata sandi.',
+    'robots' => 'noindex,nofollow',
+])
 
 @section('content')
 <section class="mx-auto flex min-h-[70vh] max-w-md items-center px-4">

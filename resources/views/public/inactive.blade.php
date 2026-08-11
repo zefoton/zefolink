@@ -1,4 +1,8 @@
-@extends('public._layout', ['title' => 'Link Tidak Tersedia — BeznLink'])
+@extends('public._layout', [
+    'title' => 'Link Tidak Tersedia — BeznLink',
+    'description' => 'Tautan ini sudah tidak aktif atau telah kedaluwarsa.',
+    'robots' => 'noindex,nofollow',
+])
 
 @section('content')
 <section class="mx-auto flex min-h-[70vh] max-w-md items-center px-4">

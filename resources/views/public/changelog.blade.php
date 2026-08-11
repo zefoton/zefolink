@@ -1,0 +1,111 @@
+@extends('public._layout', [
+    'title' => 'Catatan Rilis — BeznLink',
+    'description' => 'Riwayat versi BeznLink: fitur baru, perbaikan, dan perubahan di tiap rilis. Versi 1.1.0 adalah rilis peluncuran (launching).',
+])
+
+@section('content')
+<section class="mx-auto max-w-3xl px-4 py-16">
+    <div class="text-center">
+        <span class="badge badge-accent">Launching</span>
+        <h1 class="mt-4 text-3xl font-medium tracking-tightest text-ink-50 sm:text-4xl">Catatan Rilis</h1>
+        <p class="mx-auto mt-3 max-w-xl text-lg text-ink-300">
+            Riwayat perubahan {{ $siteName }} — dari rilis perdana hingga pembaruan terbaru.
+        </p>
+    </div>
+
+    <div class="mt-12 space-y-8">
+
+        {{-- v1.1.0 --}}
+        <article class="organic-card">
+            <div class="flex flex-wrap items-center gap-3">
+                <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.1.0</h2>
+                <span class="rounded-chip bg-ice-300/12 px-2 py-0.5 text-xs font-medium text-ice-300">Rilis Peluncuran</span>
+                <time class="text-xs text-ink-500">11 Agustus 2026</time>
+            </div>
+            <p class="mt-3 leading-relaxed text-ink-300">
+                Versi peluncuran (launching) — rangkuman lengkap persiapan rilis
+                {{ $siteName }} sebagai produk SaaS dari Bezn Project.
+            </p>
+
+            <h3 class="mt-6 text-sm font-medium text-ink-50">Fitur &amp; peningkatan</h3>
+            <ul class="mt-3 space-y-2 text-sm text-ink-200">
+                @foreach ([
+                    ['bell', 'Badge notifikasi admin', 'Penghitung belum dibaca untuk laporan penyalahgunaan, laporan bug, dan permintaan domain di sidebar admin.'],
+                    ['chart', 'Analitik admin mendalam', 'Halaman /admin/analytics baru: KPI kunjungan/registrasi/klik, konversi & keterlibatan, aktivitas pengguna, komposisi tautan, top halaman/referrer/negara/shortlink, grafik harian & per jam, filter rentang 7/30/90 hari.'],
+                    ['search', 'SEO & kehadiran di mesin pencari', 'Judul & deskripsi unik per halaman, canonical stabil, data terstruktur JSON-LD, sitemap diperbarui (termasuk /bio), noindex untuk halaman utilitas.'],
+                    ['shield', 'Penguatan keamanan', 'Verifikasi DNS custom domain wajib (auto-verify nonaktif), sanitasi injeksi formula pada ekspor CSV, audit dependensi bersih (composer + npm, vite 6.4.3).'],
+                    ['file-text', 'Legal akurat', 'Ketentuan Layanan & Kebijakan Privasi ditulis ulang: cookie, anonimisasi IP, TTL data anonim, custom domain via donasi, batasan tanggung jawab.'],
+                    ['check', 'Kesiapan rilis', 'Template UAT lengkap (13 modul, ~120 skenario), dokumentasi keamanan & operasional, 264 test otomatis lulus.'],
+                ] as [$icon, $t, $d])
+                    <li class="flex gap-3">
+                        <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-chip bg-ice-300/12 text-ice-300">
+                            <x-icon :name="$icon" class="h-3.5 w-3.5" />
+                        </span>
+                        <span><strong class="text-ink-50">{{ $t }}</strong> — {{ $d }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </article>
+
+        {{-- v1.0.0 --}}
+        <article class="organic-card">
+            <div class="flex flex-wrap items-center gap-3">
+                <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.0.0</h2>
+                <span class="rounded-chip bg-ink-700 px-2 py-0.5 text-xs font-medium text-ink-300">Rilis Perdana</span>
+                <time class="text-xs text-ink-500">2025–2026</time>
+            </div>
+            <p class="mt-3 leading-relaxed text-ink-300">
+                Fondasi {{ $siteName }}: platform shortlink &amp; biolink dengan analytics, berjalan di
+                PostgreSQL 17, PHP 8.3+, dan Docker.
+            </p>
+
+            <h3 class="mt-6 text-sm font-medium text-ink-50">Fitur inti</h3>
+            <ul class="mt-3 space-y-2 text-sm text-ink-200">
+                @foreach ([
+                    ['link', 'Shortlink', 'Perpendek URL tanpa login; custom code dengan ketersediaan realtime, saran kode alternatif.'],
+                    ['star', 'Biolink', 'Halaman @username ala Linktree dengan drag &amp; drop, tema, dan avatar.'],
+                    ['chart', 'Analytics', 'Klik per hari, perangkat, browser, OS, negara, referrer; IP dianonimkan.'],
+                    ['qr', 'QR code', 'Otomatis per link, format SVG tajam di segala ukuran.'],
+                    ['lock', 'Password & kadaluarsa', 'Lindungi link dengan password atau batasi masa berlaku.'],
+                    ['mouse-pointer', 'Halaman splash', 'Pratinjau tujuan 3 detik sebelum dialihkan, demi transparansi.'],
+                    ['globe', 'Custom domain', 'Request domain donasi-gated, verifikasi DNS CNAME + TXT, biolink di root domain.'],
+                    ['flag', 'Moderasi & laporan', 'Laporkan penyalahgunaan & bug, panel admin untuk moderasi dan tindak lanjut.'],
+                ] as [$icon, $t, $d])
+                    <li class="flex gap-3">
+                        <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-chip bg-ice-300/12 text-ice-300">
+                            <x-icon :name="$icon" class="h-3.5 w-3.5" />
+                        </span>
+                        <span><strong class="text-ink-50">{{ $t }}</strong> — {{ $d }}</span>
+                    </li>
+                @endforeach
+            </ul>
+
+            <h3 class="mt-6 text-sm font-medium text-ink-50">Operasional &amp; teknis</h3>
+            <ul class="mt-3 space-y-2 text-sm text-ink-200">
+                @foreach ([
+                    ['server', 'Infrastruktur', 'Docker + PostgreSQL 17, nginx, worker antrean, scheduler, backup otomatis harian dengan restore.'],
+                    ['shield', 'Keamanan', 'Cloudflare Turnstile, rate limit, security headers, PHP/JS yang di-escape ketat, tanpa secret ter-commit.'],
+                    ['database', 'Data', 'Primary key UUID terurut, indeks performa, migrasi mudah.'],
+                    ['user', 'Panel admin', 'Kelola pengguna, moderasi link, domain, laporan, pengaturan, dokumentasi dev, dan backup.'],
+                ] as [$icon, $t, $d])
+                    <li class="flex gap-3">
+                        <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-chip bg-ice-300/12 text-ice-300">
+                            <x-icon :name="$icon" class="h-3.5 w-3.5" />
+                        </span>
+                        <span><strong class="text-ink-50">{{ $t }}</strong> — {{ $d }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </article>
+
+        <div class="rounded-card bg-gradient-ice p-8 text-center">
+            <h2 class="text-xl font-medium tracking-tightest text-ink-950">Siap mencoba {{ $siteName }}?</h2>
+            <p class="mt-1 text-ink-800">Perpendek link pertamamu sekarang — tanpa login.</p>
+            <div class="mt-4 flex justify-center gap-3">
+                <a href="{{ route('home') }}" class="btn rounded-xl bg-ink-950 px-5 py-2.5 text-ink-50 hover:bg-black">Coba Sekarang</a>
+                <a href="{{ route('register') }}" class="btn rounded-xl bg-white/20 px-5 py-2.5 text-ink-950 hover:bg-white/40">Daftar Gratis</a>
+            </div>
+        </div>
+    </div>
+</section>
+@endsection

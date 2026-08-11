@@ -93,7 +93,20 @@ class AdminDocsAnalyticsBackupsTest extends TestCase
             ->get('/admin/analytics')
             ->assertStatus(200)
             ->assertSee('Analitik Situs')
-            ->assertSee('Kunjungan Hari Ini');
+            ->assertSee('Pengunjung Unik')
+            ->assertSee('Antrean Moderasi')
+            ->assertSee('Konversi');
+    }
+
+    public function test_analytics_range_filter_falls_back_to_the_default_window(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->get('/admin/analytics?range=7')->assertStatus(200)->assertSee('7 hari');
+
+        // Anything outside the allow-list resolves to the 30-day default.
+        $this->actingAs($admin)->get('/admin/analytics?range=999')->assertStatus(200);
+        $this->actingAs($admin)->get('/admin/analytics?range=DROP TABLE')->assertStatus(200);
     }
 
     /*

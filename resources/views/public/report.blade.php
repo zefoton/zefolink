@@ -1,4 +1,7 @@
-@extends('public._layout', ['title' => 'Laporkan Penyalahgunaan — BeznLink'])
+@extends('public._layout', [
+    'title' => 'Laporkan Penyalahgunaan — BeznLink',
+    'description' => 'Laporkan tautan BeznLink yang melanggar ketentuan: spam, phishing, malware, atau pelanggaran hak cipta. Setiap laporan ditinjau tim moderasi.',
+])
 
 @section('content')
 <section class="mx-auto max-w-xl px-4 py-16">

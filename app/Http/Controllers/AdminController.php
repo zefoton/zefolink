@@ -13,6 +13,7 @@ use App\Rules\ShortCodeRule;
 use App\Services\AccountEraser;
 use App\Services\DatabaseRestoreService;
 use App\Services\ShortcodeGenerator;
+use App\Services\SiteAnalyticsService;
 use App\Support\SiteSettings;
 use Carbon\Carbon;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -699,121 +700,15 @@ class AdminController extends Controller
      * Every page hit is recorded by the TrackSiteVisit middleware into the
      * site_visits table (IP anonymized, user-agent parsed, bots skipped).
      */
-    public function analytics()
+    public function analytics(Request $request, SiteAnalyticsService $analytics)
     {
-        $today = Carbon::today();
-        $yesterday = Carbon::yesterday();
-        $weekStart = $today->copy()->startOfWeek();
-        $lastWeekStart = $weekStart->copy()->subWeek();
+        $range = SiteAnalyticsService::resolveRange($request->query('range', SiteAnalyticsService::DEFAULT_RANGE));
 
-        $todayVisits = SiteVisit::where('created_at', '>=', $today)->count();
-        $yesterdayVisits = SiteVisit::where('created_at', '>=', $yesterday)->count();
-        $weekVisits = SiteVisit::where('created_at', '>=', $weekStart)->count();
-        $lastWeekVisits = SiteVisit::where('created_at', '>=', $lastWeekStart)->count();
-
-        $todayRegs = User::where('created_at', '>=', $today)->count();
-        $yesterdayRegs = User::where('created_at', '>=', $yesterday)->count();
-        $weekRegs = User::where('created_at', '>=', $weekStart)->count();
-        $lastWeekRegs = User::where('created_at', '>=', $lastWeekStart)->count();
-
-        $visitsTrend = $this->dailyTotals('site_visits', 30);
-        $regsTrend = $this->dailyTotals('users', 30);
-
-        $devices = SiteVisit::query()
-            ->selectRaw('COALESCE(NULLIF(device_type, \'\'), \'unknown\') as label, count(*) as total')
-            ->groupBy('label')
-            ->orderByDesc('total')
-            ->pluck('total', 'label')
-            ->toArray();
-
-        $browsers = SiteVisit::query()
-            ->selectRaw('COALESCE(NULLIF(browser_name, \'\'), \'Unknown\') as label, count(*) as total')
-            ->groupBy('label')
-            ->orderByDesc('total')
-            ->limit(8)
-            ->pluck('total', 'label')
-            ->toArray();
-
-        $topPages = SiteVisit::query()
-            ->selectRaw('path, count(*) as total')
-            ->groupBy('path')
-            ->orderByDesc('total')
-            ->limit(10)
-            ->get();
-
-        $topReferrers = SiteVisit::query()
-            ->selectRaw('COALESCE(NULLIF(referrer_domain, \'\'), \'(direct)\') as label, count(*) as total')
-            ->groupBy('label')
-            ->orderByDesc('total')
-            ->limit(10)
-            ->pluck('total', 'label')
-            ->toArray();
-
-        $hourly = SiteVisit::query()
-            ->selectRaw('EXTRACT(HOUR FROM created_at)::int as hr, count(*) as total')
-            ->groupBy('hr')
-            ->orderBy('hr')
-            ->pluck('total', 'hr')
-            ->toArray();
-
-        $summary = [
-            'visits' => ['total' => SiteVisit::count(), 'today' => $todayVisits, 'week' => $weekVisits],
-            'registrations' => ['total' => User::count(), 'today' => $todayRegs, 'week' => $weekRegs],
-            'stats' => [
-                'users' => User::count(),
-                'shortlinks' => Shortlink::count(),
-                'biolinks' => Biolink::count(),
-                'clicks' => Click::count(),
-            ],
-        ];
-
-        $comparisons = [
-            'visits_today' => $this->pctChange($todayVisits, $yesterdayVisits),
-            'visits_week' => $this->pctChange($weekVisits, $lastWeekVisits),
-            'regs_today' => $this->pctChange($todayRegs, $yesterdayRegs),
-            'regs_week' => $this->pctChange($weekRegs, $lastWeekRegs),
-        ];
-
-        return view('admin.analytics', compact(
-            'summary', 'comparisons', 'visitsTrend', 'regsTrend',
-            'devices', 'browsers', 'topPages', 'topReferrers', 'hourly'
-        ));
-    }
-
-    /**
-     * Daily visit/registration counts for the last $days days, as chart-ready
-     * label/data arrays (labels = YYYY-MM-DD, data = 0 when no record).
-     */
-    protected function dailyTotals(string $table, int $days): array
-    {
-        $start = Carbon::today()->subDays($days - 1)->startOfDay();
-
-        $rows = DB::table($table)
-            ->selectRaw("to_char(date(created_at), 'YYYY-MM-DD') as day, count(*) as total")
-            ->where('created_at', '>=', $start)
-            ->groupBy('day')
-            ->pluck('total', 'day');
-
-        $labels = [];
-        $data = [];
-        for ($i = 0; $i < $days; $i++) {
-            $day = $start->copy()->addDays($i)->format('Y-m-d');
-            $labels[] = $day;
-            $data[] = (int) ($rows[$day] ?? 0);
-        }
-
-        return ['labels' => $labels, 'data' => $data];
-    }
-
-    protected function pctChange(int $current, int $previous): array
-    {
-        if ($previous <= 0) {
-            return ['pct' => $current > 0 ? 100.0 : 0.0, 'dir' => $current > 0 ? 'up' : 'flat'];
-        }
-
-        $pct = round(($current - $previous) / $previous * 100, 1);
-
-        return ['pct' => abs($pct), 'dir' => $pct > 0 ? 'up' : ($pct < 0 ? 'down' : 'flat')];
+        return view('admin.analytics', [
+            'range' => $range,
+            'ranges' => SiteAnalyticsService::RANGES,
+            'data' => $analytics->overview($range),
+        ]);
     }
 
     /*

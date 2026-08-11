@@ -1,6 +1,7 @@
-@extends('public._layout', ['title' => 'Biolink — Halaman untuk Semua Link Kamu | BeznLink'])
-
-@section('meta_description', 'Buat halaman biolink gratis di bezn.me. Semua link kamu dalam satu halaman: sosmed, toko, video, kontak, produk, donasi. Tanpa kartu kredit, tanpa ribet.')
+@extends('public._layout', [
+    'title' => 'Biolink — Halaman untuk Semua Link Kamu | BeznLink',
+    'description' => 'Buat halaman biolink di bezn.me/@username. Semua link kamu dalam satu halaman: sosmed, toko, video, kontak, produk, donasi. Bisa pakai custom domain sendiri.',
+])
 
 @section('content')
 {{-- Hero --}}

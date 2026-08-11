@@ -1,4 +1,7 @@
-@extends('public._layout', ['title' => 'Harga — BeznLink'])
+@extends('public._layout', [
+    'title' => 'Harga — BeznLink',
+    'description' => 'Paket BeznLink: fitur inti shortlink, biolink, analitik klik, dan QR code. Custom domain untuk shortlink dan biolink diaktifkan lewat alur Req Domain yang terkait donasi.',
+])
 
 @section('content')
 <section class="mx-auto max-w-5xl px-4 py-16">

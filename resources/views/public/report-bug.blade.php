@@ -1,4 +1,7 @@
-@extends('public._layout', ['title' => 'Laporkan Bug/Error — BeznLink'])
+@extends('public._layout', [
+    'title' => 'Laporkan Bug/Error — BeznLink',
+    'description' => 'Laporkan bug atau error yang kamu temukan di BeznLink: shortlink, biolink, analitik, dashboard, login, atau QR code. Laporan masuk ke antrean tim kami.',
+])
 
 @section('content')
 <section class="mx-auto max-w-xl px-4 py-16">

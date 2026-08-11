@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\UsesOrderedUuids;
+use App\Support\AdminNotifications;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -66,6 +67,18 @@ class DomainRequest extends Model
             'accept_notifications' => 'boolean',
             'reviewed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Any write invalidates the admin sidebar badge counters.
+     */
+    protected static function booted(): void
+    {
+        $flush = fn () => AdminNotifications::flush();
+
+        static::created($flush);
+        static::updated($flush);
+        static::deleted($flush);
     }
 
     public function user(): BelongsTo

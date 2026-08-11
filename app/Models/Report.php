@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\UsesOrderedUuids;
+use App\Support\AdminNotifications;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -36,5 +37,17 @@ class Report extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Any write invalidates the admin sidebar badge counters.
+     */
+    protected static function booted(): void
+    {
+        $flush = fn () => AdminNotifications::flush();
+
+        static::created($flush);
+        static::updated($flush);
+        static::deleted($flush);
     }
 }

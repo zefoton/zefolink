@@ -91,7 +91,7 @@ class AnalyticsExportService
             fputcsv($output, [$section['name']]);
             fputcsv($output, $section['headers']);
             foreach ($section['rows'] as $row) {
-                fputcsv($output, $row);
+                fputcsv($output, $this->sanitizeCell($row));
             }
             fputcsv($output, []);
         }
@@ -104,6 +104,25 @@ class AnalyticsExportService
             'Content-Type' => 'text/csv; charset=UTF-8',
             'Content-Disposition' => 'attachment; filename="'.$basename.'-'.now()->format('Y-m-d').'.csv"',
         ]);
+    }
+
+    /**
+     * Neutralise spreadsheet formula injection in exported cells. A cell that
+     * starts with =, +, -, @, \t or \r is prefixed with a single quote so it is
+     * treated as plain text when opened in Excel/Sheets.
+     *
+     * @param  array<int, string|int>  $row
+     * @return array<int, string|int>
+     */
+    protected function sanitizeCell(array $row): array
+    {
+        foreach ($row as $key => $value) {
+            if (is_string($value) && preg_match('/^[=+\-@\t\r]/', $value)) {
+                $row[$key] = "'".$value;
+            }
+        }
+
+        return $row;
     }
 
     /**

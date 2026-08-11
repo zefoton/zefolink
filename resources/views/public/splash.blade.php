@@ -1,4 +1,8 @@
-@extends('public._layout', ['title' => 'Mengalihkan — BeznLink'])
+@extends('public._layout', [
+    'title' => 'Mengalihkan — BeznLink',
+    'description' => 'Halaman pengalihan BeznLink.',
+    'robots' => 'noindex,nofollow',
+])
 
 {{--
     Server-side fallback. Alpine drives the visible countdown, but if the JS

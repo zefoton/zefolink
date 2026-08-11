@@ -1,4 +1,32 @@
-@extends('public._layout', ['title' => 'BeznLink — Shortlink & Biolink Minimalis'])
+@extends('public._layout', [
+    'title' => 'BeznLink — Shortlink & Biolink Minimalis',
+    'description' => 'Perpendek URL, buat halaman biolink di /@username, dan pantau setiap klik: perangkat, browser, OS, dan referrer. Bisa pakai custom domain sendiri. Produk Bezn Project.',
+])
+
+@push('head')
+{{-- Only features the app actually ships are listed here. --}}
+<script type="application/ld+json">
+{!! json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'WebApplication',
+    'name' => 'BeznLink',
+    'url' => rtrim(\App\Support\SiteSettings::baseUrl(), '/').'/',
+    'applicationCategory' => 'BusinessApplication',
+    'operatingSystem' => 'Web',
+    'inLanguage' => 'id-ID',
+    'publisher' => ['@id' => 'https://beznproject.com/#organization'],
+    'featureList' => [
+        'Pemendek URL dengan kode kustom',
+        'Proteksi kata sandi per tautan',
+        'Tanggal kadaluarsa per tautan',
+        'QR code otomatis untuk setiap tautan',
+        'Analitik klik: perangkat, browser, sistem operasi, dan referrer',
+        'Halaman biolink di /@username dengan tema dan pilihan font',
+        'Custom domain untuk shortlink dan biolink',
+    ],
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}
+</script>
+@endpush
 
 @section('content')
 {{-- Hero --}}
@@ -104,7 +132,7 @@
     <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
         @foreach ([
             ['link', 'Link Management', 'Kelola semua shortlink dalam satu tempat. Pilih kode sendiri, tambahkan password, atur masa kadaluarsa, dan perbaiki tautan kapan saja.'],
-            ['chart', 'In-Depth Analytics', 'Lacak setiap klik: perangkat, browser, OS, negara asal, referrer, dan tren harian dalam grafik yang mudah dibaca.'],
+            ['chart', 'In-Depth Analytics', 'Lacak setiap klik: perangkat, browser, OS, negara asal, referrer, dan tren harian dalam grafik yang mudah dibaca. IP pengunjung dianonimkan sebelum disimpan.'],
             ['user', 'Beautiful Profiles', 'Halaman biolink di '.\App\Support\SiteSettings::baseHost().'/@kamu dengan banyak link, drag & drop, tema, dan avatar.'],
         ] as [$icon, $t, $d])
             <div class="organic-card">
@@ -143,7 +171,7 @@
             <ul class="mt-6 space-y-3 text-sm text-ink-200">
                 @foreach ([
                     ['trending-up', 'Total klik dan klik harian, termasuk perubahan tren 14 hari'],
-                    ['globe', 'Negara asal pengunjung via GeoIP'],
+                    ['globe', 'Negara asal pengunjung (tanpa kota, tanpa titik lokasi)'],
                     ['external', 'Referrer — tahu dari mana pengunjung datang'],
                     ['smartphone', 'Perangkat, browser, dan sistem operasi pengunjung'],
                 ] as [$icon, $label])
