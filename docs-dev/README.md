@@ -80,9 +80,10 @@ GET /{code}
 | Path | Isi |
 |---|---|
 | `app/Services/` | `ShortcodeGenerator`, `ClickTracker`, `AnalyticsService`, `QRCodeGenerator`, `GeoipService`, `TurnstileService` |
-| `app/Support/` | `SiteSettings` — pengaturan admin (base URL, nama app, tagline), di-cache. TTL anonim dikunci (hardcoded 90 hari). |
-| `app/Http/Controllers/` | Controller web: `RedirectController`, `ShortlinkController`, `BiolinkController`, `Admin/…`, `ReportController`, dll. |
-| `app/Models/` | `User`, `Shortlink`, `Biolink`, `BiolinkItem`, `Click`, `Domain`, `Report`, `Setting` |
+| `app/Http/Controllers/` | Controller web: `RedirectController`, `ShortlinkController`, `BiolinkController`, `AdminController`, `DashboardController`, `UserDomainController`, `DomainController`, `DomainRequestController`, `ReportController`, dll. |
+| `app/Models/` | `User`, `Shortlink`, `Biolink`, `BiolinkItem`, `Click`, `Domain`, `DomainRequest`, `Report`, `Setting`, `LoginLog`, `ActivityLog` |
+| `app/Support/` | `SiteSettings`, `BiolinkTheme`, `ActivityLogger`, `IpAnonymizer`, `ClickTracker`, `DnsResolver`, `AdminNotifications`, `ReservedPaths` |
+| `app/Listeners/` | `WriteLoginLog`, `WriteFailedLoginLog`, `WriteLogoutLog` — login audit trail |
 | `routes/web.php` | Route aplikasi (semua route kecuali auth) |
 | `routes/auth.php` | Route auth Breeze |
 | `config/shortlink.php` | Fallback base URL, TTL anonim, paket custom domain, auto-verify |
@@ -452,9 +453,44 @@ Kelola dump PostgreSQL langsung dari panel:
 
 ### Dokumentasi Developer (`/admin/docs`)
 
-15 topik dokumentasi teknis multi-halaman di dalam panel (sumber:
+16 topik dokumentasi teknis multi-halaman di dalam panel (sumber:
 `docs-dev/README.md`). Konten di `resources/views/admin/docs/pages/*.blade.php`,
 daftar topik di konstanta `AdminController::DEV_DOCS`.
+
+### Log Sistem (`/admin/logs`)
+
+Panel admin menyediakan halaman penuh untuk semua jejak sistem, dalam 4 tab:
+
+- **Error** — membaca file log Laravel harian (`storage/logs/laravel-YYYY-MM-DD.log`),
+  menampilkan entry ERROR/CRITICAL/ALERT/EMERGENCY dengan pesan yang sudah
+  dibersihkan (tanpa stack trace panjang). Tombol "Bersihkan Log Error" untuk
+  mengosongkan file log.
+- **Sistem** — semua `site_visits` (pengunjung anonim yang dilacak oleh
+  middleware `track-visit`).
+- **Login** — tabel `login_logs`: setiap upaya login (berhasil/gagal) dengan
+  email/alamat IP yang dianonimkan + user agent.
+- **Aktivitas** — tabel `activity_logs`: aksi penting yang direkam oleh
+  `ActivityLogger` (buat/edit/hapus shortlink, biolink, domain, laporan, login,
+  logout, perubahan target domain, dsb.).
+
+Event listener `WriteLoginLog`, `WriteFailedLoginLog`, `WriteLogoutLog` menangkap
+Laravel auth events `Login`, `Failed`, `Logout`. Listener di `app/Listeners/`
+di-auto-discover oleh framework — tidak perlu didaftarkan manual (mendaftarkannya
+juga di `AppServiceProvider` akan membuat setiap event terproses 2×).
+`ActivityLogger::log()` dipanggil dari controller untuk setiap aksi signifikan —
+logging bersifat best-effort (try/catch) sehingga kegagalan INSERT tidak akan
+pernah memutus request asal. Semua IP dianonimkan via `IpAnonymizer::anonymize()`.
+
+### Log Aktivitas User (`/dashboard/logs`)
+
+Setiap user bisa melihat audit trail pribadi mereka — hanya 2 tab:
+
+- **Login** — riwayat login berhasil/gagal akun mereka.
+- **Aktivitas** — semua aksi yang mereka lakukan (update biolink, tambah/hapus
+  link, ganti domain, dll.).
+
+Data disaring per-user (`auth()->id`) sehingga user tidak bisa melihat jejak orang
+lain.
 
 ## Deploy dengan start.sh
 

@@ -29,6 +29,10 @@
             <a href="{{ route('admin.analytics') }}" class="sidebar-link {{ request()->routeIs('admin.analytics') ? 'sidebar-link-active' : '' }}"><x-icon name="chart" /> Analitik Situs</a>
             <a href="{{ route('admin.users') }}" class="sidebar-link {{ request()->routeIs('admin.users') || request()->routeIs('admin.users.create') || request()->routeIs('admin.users.show') || request()->routeIs('admin.users.edit') ? 'sidebar-link-active' : '' }}"><x-icon name="user" /> Pengguna</a>
             <a href="{{ route('admin.users.activity') }}" class="sidebar-link {{ request()->routeIs('admin.users.activity') ? 'sidebar-link-active' : '' }}"><x-icon name="activity" /> Aktivitas Pengguna</a>
+            <a href="{{ route('admin.logs') }}" class="sidebar-link {{ request()->routeIs('admin.logs*') ? 'sidebar-link-active' : '' }}">
+                <x-icon name="list" /> Log Sistem
+                <x-admin.nav-badge :count="$adminBadges['errors_today'] ?? 0" tone="danger" />
+            </a>
             <a href="{{ route('admin.shortlinks') }}" class="sidebar-link {{ request()->routeIs('admin.shortlinks*') ? 'sidebar-link-active' : '' }}"><x-icon name="link" /> Semua Shortlink</a>
             <a href="{{ route('admin.domains') }}" class="sidebar-link {{ request()->routeIs('admin.domains*') ? 'sidebar-link-active' : '' }}"><x-icon name="globe" /> Domain</a>
             <a href="{{ route('admin.domain-requests') }}" class="sidebar-link {{ request()->routeIs('admin.domain-requests*') ? 'sidebar-link-active' : '' }}">

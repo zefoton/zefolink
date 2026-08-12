@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\AdminController;
+use App\Models\Shortlink;
 use App\Models\SiteVisit;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -96,6 +97,25 @@ class AdminDocsAnalyticsBackupsTest extends TestCase
             ->assertSee('Pengunjung Unik')
             ->assertSee('Antrean Moderasi')
             ->assertSee('Konversi');
+    }
+
+    public function test_analytics_top_creators_renders_when_shortlinks_exist(): void
+    {
+        // Regression: ranking creators used has('shortlinks'), which PostgreSQL
+        // rejects because the withCount alias lands in HAVING. Only reproduces
+        // once at least one user actually owns a shortlink.
+        $creator = User::factory()->create(['username' => 'pembuatlink']);
+
+        Shortlink::create([
+            'user_id' => $creator->id,
+            'original_url' => 'https://example.com/tujuan',
+            'short_code' => 'kodecreator',
+        ]);
+
+        $this->actingAs($this->admin())
+            ->get('/admin/analytics')
+            ->assertStatus(200)
+            ->assertSee('pembuatlink');
     }
 
     public function test_analytics_range_filter_falls_back_to_the_default_window(): void

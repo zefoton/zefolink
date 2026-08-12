@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Biolink;
 use App\Models\Click;
 use App\Models\Domain;
+use App\Models\LoginLog;
 use App\Models\Report;
 use App\Models\Shortlink;
 use App\Models\SiteVisit;
@@ -46,6 +48,177 @@ class AdminController extends Controller
         $topLinks = Shortlink::with('user', 'domain')->orderByDesc('click_count')->limit(8)->get();
 
         return view('admin.index', compact('stats', 'recentUsers', 'topLinks'));
+    }
+
+    /**
+     * System-wide log viewer. Four tabs:
+     *  - error:  ERROR/CRITICAL lines from today's Laravel log file
+     *  - system:  site_visits (anonymous visitor tracking)
+     *  - login:   login_logs table
+     *  - activity: activity_logs table
+     */
+    public function logs(Request $request)
+    {
+        $tab = in_array($request->query('tab'), ['error', 'system', 'login', 'activity'], true)
+            ? $request->query('tab')
+            : 'error';
+
+        $range = $request->query('range', 30);
+        $range = in_array((int) $range, [7, 30, 90], true) ? (int) $range : 30;
+        $since = now()->subDays($range);
+
+        $counts = [
+            'error' => $this->countLogErrors($since),
+            'system' => SiteVisit::where('created_at', '>=', $since)->count(),
+            'login' => LoginLog::where('created_at', '>=', $since)->count(),
+            'activity' => ActivityLog::where('created_at', '>=', $since)->count(),
+        ];
+
+        $data = match ($tab) {
+            'system' => SiteVisit::where('created_at', '>=', $since)
+                ->orderByDesc('created_at')
+                ->limit(200)
+                ->get(),
+            'login' => LoginLog::with('user')
+                ->where('created_at', '>=', $since)
+                ->orderByDesc('created_at')
+                ->limit(200)
+                ->get(),
+            'activity' => ActivityLog::with('user')
+                ->where('created_at', '>=', $since)
+                ->orderByDesc('created_at')
+                ->limit(200)
+                ->get(),
+            default => $this->readErrorLogs($since),
+        };
+
+        return view('admin.logs.index', compact('tab', 'range', 'counts', 'data'));
+    }
+
+    /**
+     * Clear log entries of a given type.
+     *  - "error" truncates the Laravel log file.
+     *  - "system"/"login"/"activity" delete rows in the related table.
+     */
+    public function clearLogs(Request $request, string $type)
+    {
+        abort_unless($request->user()->isAdmin(), 403);
+        abort_if(! in_array($type, ['error', 'system', 'login', 'activity'], true), 404);
+
+        $range = $request->query('range', 30);
+        $range = in_array((int) $range, [7, 30, 90], true) ? (int) $range : 30;
+        $since = now()->subDays($range);
+
+        match ($type) {
+            'error' => $this->truncateErrorLog(),
+            'system' => SiteVisit::where('created_at', '>=', $since)->delete(),
+            'login' => LoginLog::where('created_at', '>=', $since)->delete(),
+            'activity' => ActivityLog::where('created_at', '>=', $since)->delete(),
+        };
+
+        return redirect()->route('admin.logs', ['tab' => $type, 'range' => $range])
+            ->with('status', 'Log '.ucfirst($type).' berhasil dibersihkan.');
+    }
+
+    /**
+     * Read ERROR/CRITICAL log lines from today's Laravel log file, filtered
+     * by the given date range.
+     *
+     * @return array<int, array{timestamp: string, level: string, message: string, context: array}>
+     */
+    protected function readErrorLogs(\Illuminate\Support\Carbon $since): array
+    {
+        $logFile = storage_path('logs/laravel-'.now()->format('Y-m-d').'.log');
+
+        if (! file_exists($logFile)) {
+            return [];
+        }
+
+        $contents = file_get_contents($logFile);
+        $entries = [];
+
+        // Each log line starts with "[YYYY-MM-DD HH:MM:SS] channel.LEVEL:"
+        $lines = explode("\n", $contents);
+        foreach ($lines as $line) {
+            if (! preg_match('/^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\]\s+\w+\.(\w+):\s+(.*)$/', $line, $m)) {
+                continue;
+            }
+
+            $timestamp = $m[1];
+            $level = $m[2];
+
+            if (! in_array(strtoupper($level), ['ERROR', 'CRITICAL', 'EMERGENCY', 'ALERT'], true)) {
+                continue;
+            }
+
+            $date = \Illuminate\Support\Carbon::parse($timestamp);
+            if ($date->lt($since)) {
+                continue;
+            }
+
+            $entries[] = [
+                'timestamp' => $timestamp,
+                'level' => strtoupper($level),
+                'message' => $this->extractLogMessage($m[3]),
+                'context' => [],
+            ];
+        }
+
+        return array_reverse($entries);
+    }
+
+    /**
+     * Extract a human-readable message from the raw log payload (handles the
+     * JSON-context suffix Laravel appends after the main message).
+     */
+    protected function extractLogMessage(string $raw): string
+    {
+        // Strip trailing JSON context: "message {"userId":"...","exception":"..."}"
+        $raw = preg_replace('/\s+\{[^{}]*\}$/', '', $raw);
+
+        // Truncate very long stack traces
+        if (strlen($raw) > 500) {
+            $raw = substr($raw, 0, 500).'...';
+        }
+
+        return trim($raw);
+    }
+
+    protected function countLogErrors(\Illuminate\Support\Carbon $since): int
+    {
+        $logFile = storage_path('logs/laravel-'.now()->format('Y-m-d').'.log');
+
+        if (! file_exists($logFile)) {
+            return 0;
+        }
+
+        $contents = file_get_contents($logFile);
+        $count = 0;
+        $lines = explode("\n", $contents);
+
+        foreach ($lines as $line) {
+            if (preg_match('/^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\]\s+\w+\.(\w+):\s+/', $line, $m)) {
+                if (! in_array(strtoupper($m[2]), ['ERROR', 'CRITICAL', 'EMERGENCY', 'ALERT'], true)) {
+                    continue;
+                }
+
+                $date = \Illuminate\Support\Carbon::parse($m[1]);
+                if (! $date->lt($since)) {
+                    $count++;
+                }
+            }
+        }
+
+        return $count;
+    }
+
+    protected function truncateErrorLog(): void
+    {
+        $logFile = storage_path('logs/laravel-'.now()->format('Y-m-d').'.log');
+
+        if (file_exists($logFile)) {
+            file_put_contents($logFile, '');
+        }
     }
 
     /**

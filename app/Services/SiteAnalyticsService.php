@@ -271,7 +271,7 @@ class SiteAnalyticsService
                 ->limit(10)
                 ->get(['id', 'short_code', 'original_url', 'click_count', 'user_id', 'domain_id']),
             // has() rather than having() — Postgres cannot filter on a select
-            // alias inside HAVING.
+            // alias inside HAVING (the withCount subquery).
             'top_creators' => User::withCount('shortlinks')
                 ->has('shortlinks')
                 ->orderByDesc('shortlinks_count')

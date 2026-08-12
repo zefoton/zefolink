@@ -65,6 +65,12 @@
             <a href="{{ route('domain-requests.index') }}" class="sidebar-link {{ request()->routeIs('domain-requests.*') ? 'sidebar-link-active' : '' }}">
                 <x-icon name="globe" class="h-4 w-4 shrink-0" /> Req Domain
             </a>
+            <a href="{{ route('user-domains.index') }}" class="sidebar-link {{ request()->routeIs('user-domains.*') ? 'sidebar-link-active' : '' }}">
+                <x-icon name="globe" class="h-4 w-4 shrink-0" /> Domain Saya
+            </a>
+            <a href="{{ route('dashboard.logs') }}" class="sidebar-link {{ request()->routeIs('dashboard.logs') ? 'sidebar-link-active' : '' }}">
+                <x-icon name="list" class="h-4 w-4 shrink-0" /> Log Aktivitas
+            </a>
             <a href="{{ config('shortlink.donate_url') }}" target="_blank" rel="noopener noreferrer" class="sidebar-link">
                 <x-icon name="heart" class="h-4 w-4 shrink-0 text-iris-200" /> Donasi
             </a>

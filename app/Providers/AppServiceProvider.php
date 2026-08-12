@@ -11,21 +11,15 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         $this->app->singleton(TurnstileService::class);
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        // Share the admin-managed app name/tagline (cached in SiteSettings) with
-        // every view, so the panel is the single source of truth for branding.
+        // Auth listeners in app/Listeners are auto-discovered by the framework;
+        // registering them here as well would fire each one twice per event.
         View::composer('*', function (\Illuminate\View\View $view): void {
             $view->with('siteName', SiteSettings::name());
             $view->with('siteTagline', SiteSettings::tagline());

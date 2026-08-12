@@ -88,6 +88,28 @@ class DashboardController extends Controller
         return view('dashboard.reports', compact('reports', 'counts'));
     }
 
+    /**
+     * User-facing audit trail: login history + activity log (tab-based).
+     * Data is scoped to the authenticated user only.
+     */
+    public function logs(Request $request)
+    {
+        $user = $request->user();
+        $tab = $request->query('tab', 'login');
+
+        $loginLogs = $user->loginLogs()
+            ->latest()
+            ->limit(100)
+            ->get();
+
+        $activityLogs = $user->activityLogs()
+            ->latest()
+            ->limit(100)
+            ->get();
+
+        return view('dashboard.logs.index', compact('loginLogs', 'activityLogs', 'tab'));
+    }
+
     public function storeReport(Request $request)
     {
         $data = $request->validate([

@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\DomainContext;
 use App\Models\Biolink;
 use App\Models\BiolinkItem;
-use App\Models\DomainRequest;
 use App\Services\AnalyticsExportService;
 use App\Services\AnalyticsService;
+use App\Support\ActivityLogger;
+use App\Support\BiolinkTheme;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -14,6 +16,8 @@ use Illuminate\Validation\Rule;
 
 class BiolinkController extends Controller
 {
+    use DomainContext;
+
     public function __construct(protected AnalyticsService $analytics) {}
 
     /**
@@ -21,17 +25,28 @@ class BiolinkController extends Controller
      */
     public function edit(Request $request)
     {
-        $biolink = $request->user()->biolink;
-
-        // Custom-domain status for the "Domain sendiri" info card.
         $user = $request->user();
-        $domain = $user->domains()->first();
-        $hasOwnDomain = $domain !== null;
-        $latestRequest = $user->domainRequests()->latest()->first();
-        $hasPendingRequest = $latestRequest !== null
-            && $latestRequest->status === DomainRequest::STATUS_PENDING;
+        $ctx = $this->domainContext($user);
+        $biolink = $ctx['biolink'];
 
-        return view('dashboard.biolink.settings', compact('biolink', 'domain', 'hasOwnDomain', 'hasPendingRequest', 'latestRequest'));
+        // Pre-resolve appearance colors so the settings editor can render
+        // swatches / pickers with the currently-saved values. Defaults live in
+        // BiolinkTheme so the editor and the public renderer never drift apart.
+        $bgColor = $biolink?->background_color ?: BiolinkTheme::defaultBackground($biolink);
+        $secondary = $biolink?->secondary_color ?: BiolinkTheme::defaultSecondary($biolink);
+        $btnColor = $biolink?->button_color ?: BiolinkTheme::defaultButton($biolink);
+        $btnText = $biolink?->button_text_color ?: BiolinkTheme::autoButtonText($btnColor);
+        $textColor = $biolink?->text_color ?: BiolinkTheme::defaultText($biolink);
+        $theme = $biolink?->theme ?? 'classic';
+
+        return view('dashboard.biolink.settings', $ctx + [
+            'bgColor' => $bgColor,
+            'secondary' => $secondary,
+            'btnColor' => $btnColor,
+            'btnText' => $btnText,
+            'textColor' => $textColor,
+            'theme' => $theme,
+        ]);
     }
 
     public function update(Request $request)
@@ -43,10 +58,14 @@ class BiolinkController extends Controller
             'display_name' => ['nullable', 'string', 'max:255'],
             'bio' => ['nullable', 'string', 'max:500'],
             'background_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            // Only CSS gradient functions built from hex colors are allowed.
-            // This value is injected into an inline style attribute on the public
-            // page, so anything else (url(), javascript:, ";" etc.) is rejected.
-            'background_gradient' => ['nullable', 'string', 'max:255', 'regex:/^(linear|radial|conic)-gradient\([a-fg0-9#%.,\s()\-]+\)$/'],
+            // v1.4.0 — design presets + color pickers replace the free-form
+            // custom CSS gradient input (background_gradient is no longer
+            // editable/persisted from this form).
+            'theme' => ['nullable', Rule::in(BiolinkTheme::THEMES)],
+            'button_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'button_text_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'text_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'secondary_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'button_style' => ['required', Rule::in(['solid', 'outline', 'gradient', 'rounded'])],
             'theme_mode' => ['required', Rule::in(['light', 'dark'])],
             'font_family' => ['nullable', Rule::in(['sans', 'serif', 'mono', 'poppins', 'jakarta'])],
@@ -56,33 +75,32 @@ class BiolinkController extends Controller
 
         $data = $request->validate($rules);
 
-        // Defense in depth: strip any character outside the safe CSS whitelist.
-        if (! empty($data['background_gradient'])) {
-            $data['background_gradient'] = preg_replace('/[^a-fg0-9#%.,\s()\-]/i', '', $data['background_gradient']);
-        }
+        $appearance = [
+            'button_style' => $data['button_style'],
+            'theme_mode' => $data['theme_mode'],
+            'font_family' => $data['font_family'] ?? 'sans',
+            'buttons_align' => $data['buttons_align'] ?? 'center',
+            'theme' => $data['theme'] ?? 'classic',
+            'button_color' => $data['button_color'] ?? null,
+            'button_text_color' => $data['button_text_color'] ?? null,
+            'text_color' => $data['text_color'] ?? null,
+            'secondary_color' => $data['secondary_color'] ?? null,
+        ];
 
         if (! $biolink) {
-            $biolink = $user->biolink()->create([
+            $biolink = $user->biolink()->create($appearance + [
                 'display_name' => $data['display_name'] ?? $user->name,
                 'bio' => $data['bio'] ?? null,
-                'background_color' => $data['background_color'] ?? '#ffffff',
-                'background_gradient' => $data['background_gradient'] ?? null,
-                'button_style' => $data['button_style'],
-                'theme_mode' => $data['theme_mode'],
-                'font_family' => $data['font_family'] ?? 'sans',
-                'buttons_align' => $data['buttons_align'] ?? 'center',
+                'background_color' => $data['background_color'] ?? null,
+                'background_gradient' => null,
                 'profile_image' => $this->storeProfileImage($request),
             ]);
         } else {
-            $updateData = [
+            $updateData = $appearance + [
                 'display_name' => $data['display_name'] ?? $biolink->display_name,
                 'bio' => $data['bio'] ?? null,
                 'background_color' => $data['background_color'] ?? $biolink->background_color,
-                'background_gradient' => $data['background_gradient'] ?? null,
-                'button_style' => $data['button_style'],
-                'theme_mode' => $data['theme_mode'],
-                'font_family' => $data['font_family'] ?? 'sans',
-                'buttons_align' => $data['buttons_align'] ?? 'center',
+                'background_gradient' => null,
             ];
 
             if ($request->hasFile('profile_image')) {
@@ -92,6 +110,10 @@ class BiolinkController extends Controller
 
             $biolink->update($updateData);
         }
+
+        ActivityLogger::log($user, 'biolink.update', 'Tampilan biolink diperbarui', [
+            'theme' => $data['theme'] ?? 'classic',
+        ]);
 
         return redirect()->route('biolink.edit')->with('status', 'Biolink disimpan. URL kamu: '.$biolink->publicUrl());
     }
@@ -185,6 +207,8 @@ class BiolinkController extends Controller
             'order' => (int) $biolink->items()->max('order') + 1,
         ]);
 
+        ActivityLogger::log($request->user(), 'biolink.item.create', 'Konten baru ditambahkan ke biolink');
+
         return back()->with('status', 'Link ditambahkan.');
     }
 
@@ -195,6 +219,8 @@ class BiolinkController extends Controller
         $data = $this->validateItem($request);
 
         $item->update($data);
+
+        ActivityLogger::log($request->user(), 'biolink.item.update', "Konten {$item->title} diperbarui");
 
         return back()->with('status', 'Link diperbarui.');
     }
@@ -269,6 +295,8 @@ class BiolinkController extends Controller
         $this->authorizeItem($request, $item);
         $item->update(['is_visible' => ! $item->is_visible]);
 
+        ActivityLogger::log($request->user(), 'biolink.item.toggle', "Konten {$item->title} di-".($item->is_visible ? 'tampilkan' : 'sembunyikan'));
+
         return back();
     }
 
@@ -276,6 +304,8 @@ class BiolinkController extends Controller
     {
         $this->authorizeItem($request, $item);
         $item->delete();
+
+        ActivityLogger::log($request->user(), 'biolink.item.delete', 'Konten biolink dihapus');
 
         return back()->with('status', 'Link dihapus.');
     }

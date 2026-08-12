@@ -1,5 +1,5 @@
 <x-layouts.dashboard title="Kelola Link Biolink">
-    <div class="mx-auto max-w-2xl space-y-6">
+    <div x-data class="mx-auto max-w-2xl space-y-6">
         <div class="card">
             <h2 class="mb-4 font-semibold">Tambah Konten Baru</h2>
             <form method="POST" action="{{ route('biolink.items.store') }}" class="space-y-4">
@@ -23,35 +23,57 @@
             <ul id="linkList" class="space-y-2">
                 @forelse ($items as $item)
                     <li data-id="{{ $item->id }}" class="rounded-xl border border-ink-700 bg-ink-900/60">
-                        <div class="flex items-center gap-3 p-3">
-                            <span class="drag-handle cursor-grab text-ink-400"><x-icon name="drag" /></span>
-                            <span class="text-xl" style="color: {{ $item->icon_color }}"><x-icon :name="$item->icon ?: $item->typeIcon()" class="h-5 w-5" /></span>
-                            <div class="min-w-0 flex-1">
-                                <p class="truncate font-medium {{ $item->is_visible ? '' : 'opacity-40' }}">{{ $item->title }}</p>
-                                <p class="truncate text-xs text-ink-400">{{ $item->typeLabel() }}{{ $item->url ? ' · '.$item->url : '' }}</p>
+                        <div class="flex flex-col gap-2 p-3 sm:flex-row sm:items-center">
+                            <div class="flex items-center gap-2">
+                                <span class="drag-handle cursor-grab text-ink-400"><x-icon name="drag" /></span>
+                                <span class="text-xl" style="color: {{ $item->icon_color }}">
+                                    <x-icon :name="$item->icon ?: $item->typeIcon()" class="h-5 w-5" />
+                                </span>
                             </div>
-                            <span class="badge bg-ink-700 text-ink-200">{{ $item->click_count }} klik</span>
-                            <button type="button" @click="$el.closest('li').querySelector('.edit-panel').classList.toggle('hidden')" class="rounded-lg p-1.5 text-ink-400 transition-colors duration-fast hover:bg-ink-800" title="Edit">
-                                <x-icon name="edit" class="h-4 w-4" />
-                            </button>
-                            <form method="POST" action="{{ route('biolink.items.toggle', $item) }}">
-                                @csrf
-                                <button title="{{ $item->is_visible ? 'Sembunyikan' : 'Tampilkan' }}" class="rounded-lg p-1.5 text-ink-400 transition-colors duration-fast hover:bg-ink-800"><x-icon name="eye" class="h-4 w-4 {{ $item->is_visible ? 'text-emerald-400' : '' }}" /></button>
-                            </form>
-                            <form method="POST" action="{{ route('biolink.items.destroy', $item) }}" class="inline">
-                                @csrf @method('DELETE')
-                                <button type="button" class="rounded-lg p-1.5 text-ink-400 transition-colors duration-fast hover:bg-ink-800 hover:text-red-400"
-                                        @click="confirmDialog({ title: 'Hapus link?', message: 'Konten {{ $item->title }} akan dihapus dari biolink kamu.', danger: true, callback: () => $el.closest('form').submit() })">
-                                    <x-icon name="trash" class="h-4 w-4" />
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate font-medium {{ $item->is_visible ? '' : 'opacity-40' }}">
+                                    {{ $item->title }}
+                                </p>
+                                <p class="truncate text-xs text-ink-400">
+                                    {{ $item->typeLabel() }}{{ $item->url ? ' · '.$item->url : '' }}
+                                </p>
+                            </div>
+                            <span class="badge bg-ink-700 text-ink-200 mt-1 sm:mt-0">
+                                {{ $item->click_count }} klik
+                            </span>
+                            <div class="flex items-center gap-1 mt-1 sm:mt-0 sm:ml-2">
+                                <button type="button"
+                                        @click="$el.closest('li').querySelector('.edit-panel').classList.toggle('hidden')"
+                                        class="rounded-lg p-1.5 text-ink-400 transition-colors duration-fast hover:bg-ink-800"
+                                        title="Edit">
+                                    <x-icon name="edit" class="h-4 w-4" />
                                 </button>
-                            </form>
+                                <form method="POST" action="{{ route('biolink.items.toggle', $item) }}">
+                                    @csrf
+                                    <button title="{{ $item->is_visible ? 'Sembunyikan' : 'Tampilkan' }}"
+                                            class="rounded-lg p-1.5 text-ink-400 transition-colors duration-fast hover:bg-ink-800">
+                                        <x-icon name="eye"
+                                                class="h-4 w-4 {{ $item->is_visible ? 'text-blue-400' : 'text-ink-500' }}" />
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ route('biolink.items.destroy', $item) }}" class="inline">
+                                    @csrf @method('DELETE')
+                                    <button type="button"
+                                            class="rounded-lg p-1.5 text-ink-400 transition-colors duration-fast hover:bg-red-500/10 hover:text-red-400"
+                                            title="Hapus"
+                                            @click="confirmDialog({ title: 'Hapus link?', message: 'Konten {{ $item->title }} akan dihapus dari biolink kamu.', danger: true, callback: () => $el.closest('form').submit() })">
+                                        <x-icon name="trash" class="h-4 w-4" />
+                                    </button>
+                                </form>
+                            </div>
                         </div>
                         <div class="edit-panel hidden border-t border-ink-700 p-4">
                             <form method="POST" action="{{ route('biolink.items.update', $item) }}" class="space-y-4">
                                 @csrf @method('PUT')
                                 @include('dashboard.biolink._item_form', ['item' => $item])
                                 <div class="flex justify-end gap-2">
-                                    <button type="button" class="btn-secondary" @click="$el.closest('.edit-panel').classList.add('hidden')">Batal</button>
+                                    <button type="button" class="btn-secondary"
+                                            @click="$el.closest('.edit-panel').classList.add('hidden')">Batal</button>
                                     <button class="btn-primary"><x-icon name="check" /> Simpan</button>
                                 </div>
                             </form>

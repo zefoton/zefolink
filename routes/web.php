@@ -13,6 +13,7 @@ use App\Http\Controllers\RedirectController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShortlinkController;
+use App\Http\Controllers\UserDomainController;
 use App\Support\SiteSettings;
 use Illuminate\Support\Facades\Route;
 
@@ -119,6 +120,15 @@ Route::middleware(['auth', 'user-dashboard'])->group(function () {
     Route::get('/dashboard/biolink/analytics', [BiolinkController::class, 'analytics'])->name('biolink.analytics');
     Route::get('/dashboard/biolink/analytics/export', [BiolinkController::class, 'export'])->name('biolink.analytics.export');
 
+    // User self-service domain management (biolink access domains + custom domain)
+    Route::get('/dashboard/domains/my', [UserDomainController::class, 'index'])->name('user-domains.index');
+    Route::post('/dashboard/domains/my/select', [UserDomainController::class, 'selectBiolinkDomain'])->name('user-domains.select-biolink-domain');
+    Route::put('/dashboard/domains/my/{domain}/target', [UserDomainController::class, 'updateTarget'])->name('user-domains.update-target');
+    Route::delete('/dashboard/domains/my/{domain}', [UserDomainController::class, 'destroy'])->name('user-domains.destroy');
+
+    // Logs (login + activity audit trail, tab-based)
+    Route::get('/dashboard/logs', [DashboardController::class, 'logs'])->name('dashboard.logs');
+
     // Settings
     Route::get('/dashboard/settings/profile', [SettingsController::class, 'profile'])->name('settings.profile');
     Route::put('/dashboard/settings/profile', [SettingsController::class, 'updateProfile'])->name('settings.profile.update');
@@ -200,6 +210,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     // Streams a fresh pg_dump of the current database on-the-fly
     Route::get('/backup', [AdminController::class, 'downloadBackup'])->name('backup');
+
+    // Logs viewer — error logs, system logs, login logs, activity logs
+    Route::get('/logs', [AdminController::class, 'logs'])->name('logs');
+    Route::delete('/logs/{type}', [AdminController::class, 'clearLogs'])->name('logs.clear');
 });
 
 require __DIR__.'/auth.php';

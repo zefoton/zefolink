@@ -3,8 +3,10 @@
 namespace App\Support;
 
 use App\Models\DomainRequest;
+use App\Models\LoginLog;
 use App\Models\Report;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
 
 /**
  * Unread-work counters for the admin sidebar badges.
@@ -39,11 +41,14 @@ class AdminNotifications
                 ->where('status', DomainRequest::STATUS_PENDING)
                 ->count();
 
+            $errorsToday = self::countLogErrorsToday();
+
             return [
                 'reports' => $abuse + $bug,
                 'reports_abuse' => $abuse,
                 'reports_bug' => $bug,
                 'domain_requests' => $domainRequests,
+                'errors_today' => $errorsToday,
                 'total' => $abuse + $bug + $domainRequests,
             ];
         });
@@ -57,5 +62,23 @@ class AdminNotifications
     public static function flush(): void
     {
         Cache::forget(self::CACHE_KEY);
+    }
+
+    /**
+     * Approximate count of ERROR-level log entries written today. Scans the
+     * current daily log file rather than parsing the whole stack — good enough
+     * for a sidebar badge.
+     */
+    protected static function countLogErrorsToday(): int
+    {
+        $logFile = storage_path('logs/laravel-'.now()->format('Y-m-d').'.log');
+
+        if (! File::exists($logFile)) {
+            return 0;
+        }
+
+        $contents = File::get($logFile);
+
+        return preg_match_all('/\bERROR\b|\bCRITICAL\b|\bException\b|\bError\b/i', $contents);
     }
 }

@@ -2,7 +2,7 @@
     <div class="mx-auto max-w-3xl space-y-6">
 
         @if (session('status'))
-            <div class="rounded-xl border border-emerald-700/60 bg-emerald-900/20 px-4 py-3 text-sm text-emerald-300">
+            <div class="rounded-xl border border-blue-700/60 bg-blue-900/20 px-4 py-3 text-sm text-blue-300">
                 {{ session('status') }}
             </div>
         @endif
@@ -75,7 +75,7 @@
                                     Tersedia untuk semua user.
                                 </p>
                                 @if ($domain->is_verified)
-                                    <span class="badge bg-emerald-900/20 text-emerald-300 border border-emerald-700/60"><x-icon name="check" class="inline mr-1 h-3.5 w-3.5" /> Terverifikasi</span>
+                                    <span class="badge bg-blue-900/20 text-blue-300 border border-blue-700/60"><x-icon name="check" class="inline mr-1 h-3.5 w-3.5" /> Terverifikasi</span>
                                 @else
                                     <span class="badge bg-amber-900/20 text-amber-300 border border-amber-700/60">Menunggu verifikasi</span>
                                 @endif

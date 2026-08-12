@@ -15,6 +15,55 @@
 
     <div class="mt-12 space-y-8">
 
+        {{-- v1.4.0 --}}
+        <article class="organic-card">
+            <div class="flex flex-wrap items-center gap-3">
+                <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.4.0</h2>
+                <span class="rounded-chip bg-ice-300/12 px-2 py-0.5 text-xs font-medium text-ice-300">Terbaru</span>
+                <time class="text-xs text-ink-500">11 Agustus 2026</time>
+            </div>
+            <p class="mt-3 leading-relaxed text-ink-300">
+                Fokus pada biolink yang lebih fleksibel, kelola domain mandiri, dan jejak audit penuh. Semua halaman
+                kini lebih rapi di mobile dan desktop.
+            </p>
+
+            <h3 class="mt-6 text-sm font-medium text-ink-50">Fitur Baru</h3>
+            <ul class="mt-3 space-y-2 text-sm text-ink-200">
+                @foreach ([
+                    ['layout', 'Editor tampilan biolink dilonggami', '5 desain template (Classic, Gradient, Morph, Nature, Minimal) — dipilih lewat tombol, semua warna tetap dikustomisasi lewat pemilih warna.'],
+                    ['palette', 'Pemilih warna penuh', 'Warna latar, aksen, tombol, teks tombol, dan teks font — semua bisa diatur bebas via color picker.'],
+                    ['globe', 'Kelola custom domain mandiri', 'Halaman Domain Saya (di dashboard) memperbolehkan user mengatur target domain (biolink atau redirect ke web utama) dan menghapusnya sendiri.'],
+                    ['list', 'Log aktivitas & login', 'Halaman Log Aktivitas (user) dan Log Sistem (admin) — semua jejak login, aktivitas, dan error terpusat dalam satu tampilan ber-tab.'],
+                    ['shield', 'Audit trail login', 'Setiap login (berhasil/gagal) dan aktivitas penting (buat/edit/hapus shortlink, biolink, domain, laporan) direkam otomatis dengan IP yang sudah dianonimkan.'],
+                ] as [$icon, $t, $d])
+                    <li class="flex gap-3">
+                        <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-chip bg-ice-300/12 text-ice-300">
+                            <x-icon :name="$icon" class="h-3.5 w-3.5" />
+                        </span>
+                        <span><strong class="text-ink-50">{{ $t }}</strong> — {{ $d }}</span>
+                    </li>
+                @endforeach
+            </ul>
+
+            <h3 class="mt-6 text-sm font-medium text-ink-50">Perubahan</h3>
+            <ul class="mt-3 space-y-2 text-sm text-ink-200">
+                @foreach ([
+                    ['layout', 'Custom CSS dihapus', 'Input CSS manual gradient diganti 5 template desain yang sudah aman. Latar belakang dikontrol lewat pemilih warna + template.'],
+                    ['layout', 'Mobile-friendly yang konsisten', 'Preview biolink, daftar link, dan tabel shortlink dirapikan agar tidak bertumpuk di mobile maupun desktop.'],
+                    ['palette', 'Warna aksi biru', 'Indikator status "aktif" dan ikon mata di daftar link kini memakai warna biru, bukan hijau — konsisten dengan palet aksen.'],
+                    ['database', 'Perbaikan query top creators', 'Query "top creators" di analitik admin yang sebelumnya error di PostgreSQL (HAVING pada alias kolom) diganti ke has() yang menghasilkan WHERE EXISTS.'],
+                    ['list', 'Tombol aksi dikelompokkan', 'Tombol aksi di daftar link biolink dan shortlink kini lebih rapi di layar kecil — tidak menabrak frame lagi.'],
+                ] as [$icon, $t, $d])
+                    <li class="flex gap-3">
+                        <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-chip bg-ice-300/12 text-ice-300">
+                            <x-icon :name="$icon" class="h-3.5 w-3.5" />
+                        </span>
+                        <span><strong class="text-ink-50">{{ $t }}</strong> — {{ $d }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </article>
+
         {{-- v1.3.0 --}}
         <article class="organic-card">
             <div class="flex flex-wrap items-center gap-3">
