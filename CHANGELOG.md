@@ -7,6 +7,57 @@ ini menggunakan [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.4.2] — 2026-08-12
+
+### Fokus
+Penyederhanaan log sistem, unduh log, penggabungan alur domain, dan penarikan log keamanan ala-WAF.
+
+### Perubahan
+- **Log viewer `/admin/logs` kini 4 tab** — tab **Keamanan (WAF-style) dihapus** bersama seluruh fitur `security_logs` (middleware `LogSecurityEvents`, `SecurityLogger`, model `SecurityLog`, logging brute-force & Turnstile). Penanganan WAF diserahkan ke lapisan reverse proxy/edge. Tabel `security_logs` di-drop via migrasi `2026_08_12_000005_drop_security_logs_table`.
+- **Rentang log dikunci 14 hari** — pemilih rentang 7/30/90 hari dihapus; tampilan selalu menampilkan **2 minggu terakhir** dengan keterangan bahwa log lebih lama otomatis dihapus (retensi 14 hari).
+- **Unduh log (.log)** — tombol baru per tab (`admin.logs.download`) men-download isi tab tersebut dalam format file `.log` (14 hari terakhir).
+- **Alur Req Domain digabung** — halaman "Req Domain" (`/dashboard/domain-requests/index`) dihapus; permintaan & verifikasi domain kini ditangani dari satu halaman "Domain" (`/dashboard/domains`, `_my_content.blade.php`). Link sidebar/CRUD diselaraskan.
+
+### Perbaikan
+- **Halaman "Domain untuk Akses Biolink"** — teks literal `{{ auth()->user()->username }}` kini benar-benar menampilkan username. Ikut diperbaiki: judul `Biolink @{{ ... }}` di halaman analytics biolink.
+- **Error page 405** — `@endsection` tanpa `@section` memicu `Cannot end a section without first starting one`. Dihapus.
+- **Log error admin** — `App\Support\LogInspector` membaca SEMUA file `storage/logs/laravel-*.log`, memparse stack trace multi-baris, dan mengekstrak pesan exception dari konteks JSON trailing.
+
+### Fitur Baru
+- **Retensi log 14 hari** — command `beznlink:prune-logs` (jadwal harian 03:40) menghapus `login_logs`, `activity_logs`, `site_visits`, dan file `laravel-*.log` yang lebih tua dari 2 minggu.
+- **Iklan halaman pengalihan (splash)** — setting `splash_ad_code` di `/admin/settings`; iklan dirender HANYA di `public/splash.blade.php`.
+
+### Dokumen Legal
+- `/terms` dan `/privacy`: disclosure iklan di halaman pengalihan + cookie pihak ketiga penyedia iklan, dan retensi log 14 hari.
+
+### Teknis
+- Support: `LogInspector`. Migrasi: `2026_08_12_000005_drop_security_logs_table`.
+- `beznlink:prune-logs` + jadwal 03:40; docs dan AGENTS.md diperbarui.
+
+---
+
+## [1.4.1] — 2026-08-12
+
+### Fokus
+Retensi log otomatis, perbaikan bug tampilan, iklan splash, dan pembaruan dokumen legal.
+
+### Perbaikan
+- **Error page 405** — `@endsection` tanpa `@section` (setelah empat `@section` shorthand yang sudah auto-close) memicu `Cannot end a section without first starting one`. Dihapus, halaman 405 kini render normal.
+- **Log error admin** — tidak lagi hanya membaca file log hari ini; `App\Support\LogInspector` membaca SEMUA file `storage/logs/laravel-*.log`, memparse stack trace multi-baris, dan mengekstrak pesan exception dari konteks JSON trailing (kelas + pesan + file/baris). Semua terdeteksi server-side, bukan dari console browser.
+
+### Fitur Baru
+- **Retensi log 14 hari** — command `beznlink:prune-logs` (jadwal harian 03:40) menghapus `login_logs`, `activity_logs`, `site_visits`, dan file `laravel-*.log` yang lebih tua dari 2 minggu. Keterangan muncul di halaman log admin & user.
+- **Iklan halaman pengalihan (splash)** — setting `splash_ad_code` di `/admin/settings`; iklan dirender HANYA di `public/splash.blade.php`. Halaman lain tidak pernah memuat iklan.
+
+### Dokumen Legal
+- `/terms` dan `/privacy` diperbarui: disclosure iklan di halaman pengalihan + cookie pihak ketiga penyedia iklan, dan retensi log 14 hari.
+
+### Teknis
+- Support: `LogInspector`.
+- `beznlink:prune-logs` + jadwal 03:40; docs dan AGENTS.md diperbarui.
+
+---
+
 ## [1.4.0] — 2026-08-11
 
 ### Fokus

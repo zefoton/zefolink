@@ -459,12 +459,15 @@ daftar topik di konstanta `AdminController::DEV_DOCS`.
 
 ### Log Sistem (`/admin/logs`)
 
-Panel admin menyediakan halaman penuh untuk semua jejak sistem, dalam 4 tab:
+Panel admin menyediakan halaman penuh untuk semua jejak sistem, dalam 4 tab
+(jendela selalu 14 hari terakhir — log lebih lama otomatis dihapus):
 
-- **Error** — membaca file log Laravel harian (`storage/logs/laravel-YYYY-MM-DD.log`),
-  menampilkan entry ERROR/CRITICAL/ALERT/EMERGENCY dengan pesan yang sudah
-  dibersihkan (tanpa stack trace panjang). Tombol "Bersihkan Log Error" untuk
-  mengosongkan file log.
+- **Error** — membaca **SEMUA** file log Laravel harian
+  (`storage/logs/laravel-YYYY-MM-DD.log`) via `app/Support/LogInspector.php`,
+  bukan hanya file hari ini dan bukan dari console browser. Entry
+  ERROR/CRITICAL/ALERT/EMERGENCY diparsing termasuk stack trace multi-baris,
+  dan pesan exception diekstrak dari konteks JSON trailing (kelas + pesan +
+  file/baris). Tombol "Bersihkan Log Error" mengosongkan seluruh file log.
 - **Sistem** — semua `site_visits` (pengunjung anonim yang dilacak oleh
   middleware `track-visit`).
 - **Login** — tabel `login_logs`: setiap upaya login (berhasil/gagal) dengan
@@ -473,6 +476,14 @@ Panel admin menyediakan halaman penuh untuk semua jejak sistem, dalam 4 tab:
   `ActivityLogger` (buat/edit/hapus shortlink, biolink, domain, laporan, login,
   logout, perubahan target domain, dsb.).
 
+Setiap tab punya tombol **"Unduh Log (.log)"** yang men-stream data tab tersebut
+dalam rentang 14 hari sebagai file teks `.log` (`admin.logs.download`,
+`AdminController::downloadLogs`).
+
+> **Keamanan / WAF**: log keamanan ala-WAF (403/419/429) yang sempat ada sebagai
+> tab "Keamanan" dihapus (v1.4.2) — penanganan WAF diserahkan ke lapisan reverse
+> proxy/edge. Tabel `security_logs` di-drop lewat migrasi.
+
 Event listener `WriteLoginLog`, `WriteFailedLoginLog`, `WriteLogoutLog` menangkap
 Laravel auth events `Login`, `Failed`, `Logout`. Listener di `app/Listeners/`
 di-auto-discover oleh framework — tidak perlu didaftarkan manual (mendaftarkannya
@@ -480,6 +491,12 @@ juga di `AppServiceProvider` akan membuat setiap event terproses 2×).
 `ActivityLogger::log()` dipanggil dari controller untuk setiap aksi signifikan —
 logging bersifat best-effort (try/catch) sehingga kegagalan INSERT tidak akan
 pernah memutus request asal. Semua IP dianonimkan via `IpAnonymizer::anonymize()`.
+
+**Retensi (masa simpan)**: SEMUA log — `login_logs`, `activity_logs`,
+`site_visits`, dan file `laravel-*.log` — otomatis dihapus
+setelah **14 hari (2 minggu)** oleh `php artisan beznlink:prune-logs`
+(dijadwalkan tiap hari 03:40 di `routes/console.php`). Admin/user tidak perlu
+membersihkan manual; keterangan retensi ini ditampilkan di halaman log.
 
 ### Log Aktivitas User (`/dashboard/logs`)
 
@@ -490,7 +507,22 @@ Setiap user bisa melihat audit trail pribadi mereka — hanya 2 tab:
   link, ganti domain, dll.).
 
 Data disaring per-user (`auth()->id`) sehingga user tidak bisa melihat jejak orang
-lain.
+lain. Log juga dihapus otomatis setelah 14 hari (sama seperti log admin).
+
+### Iklan Halaman Pengalihan (Splash)
+
+Klik shortlink aktif menampilkan halaman pengalihan (`public/splash.blade.php`,
+countdown 3 detik) sebelum redirect ke tujuan. Halaman ini **satu-satunya** tempat
+iklan ditampilkan:
+
+- Kode iklan (HTML/JS, mis. AdSense) diisi admin di `/admin/settings` →
+  **"Iklan Halaman Pengalihan (Splash)"** → disimpan ke setting `splash_ad_code`
+  (`SiteSettings::splashAd()`).
+- Bila kosong, iklan tidak dirender sama sekali. Rendering memakai `{!! !!}`
+  karena kode dikelola admin (dianggap tepercaya) — jangan isi dengan input user.
+- Beranda, dashboard, biolink, dan halaman lain TIDAK pernah memuat iklan.
+- ToS & Privacy sudah memuat pasal disclosure iklan + cookie pihak ketiga
+  (`/terms`, `/privacy`).
 
 ## Deploy dengan start.sh
 

@@ -18,11 +18,6 @@
             <x-icon name="globe" class="h-5 w-5 text-ice-300" />
             Domain untuk Akses Biolink
         </h2>
-        <p class="mb-3 text-sm leading-relaxed text-ink-400">
-            Biolink kamu tampil di domain utama
-            (<code class="code">/@{{ auth()->user()->username }}</code>)
-            atau di domain lain yang terverifikasi. Pilih salah satu di bawah — semua di halaman ini.
-        </p>
 
         <div class="mt-4 space-y-3">
             {{-- Default base domain --}}
@@ -32,7 +27,7 @@
                         <x-icon name="globe" class="h-4 w-4" />
                     </span>
                     <div class="min-w-0">
-                        <p class="truncate font-mono text-sm text-ice-300">{{ \App\Support\SiteSettings::baseUrl() }}/@{{ auth()->user()->username }}</p>
+                        <p class="truncate font-mono text-sm text-ice-300">{{ \App\Support\SiteSettings::baseUrl() }}/{{ auth()->user()->username }}</p>
                         <p class="text-xs text-ink-400">Domain utama (default)</p>
                     </div>
                 </div>
@@ -167,33 +162,115 @@
         @else
             {{-- No custom domain yet --}}
             <p class="mt-3 text-sm leading-relaxed text-ink-400">
-                Kamu belum memiliki custom domain. Ajukan permintaan domain melalui halaman
-                <a href="{{ route('domain-requests.index') }}" class="font-medium text-ice-300 underline decoration-ice-300/30 underline-offset-4">Req Domain</a>
-                — prosesnya donation-gated dan dilengkapi panduan DNS.
+                Kamu belum memiliki custom domain. Domain sendiri adalah bentuk dukungan ke BeznLink:
+                ajukan request, donasi, lalu verifikasi DNS — setelah terverifikasi, domain langsung bisa
+                dipakai untuk shortlink &amp; biolink.
             </p>
             <div class="mt-4 flex flex-wrap gap-2">
-                <a href="{{ route('domain-requests.index') }}" class="btn-primary text-sm">
-                    <x-icon name="globe" class="h-4 w-4" /> Kelola Custom Domain
-                </a>
-                <a href="{{ route('domain-requests.create') }}" class="btn-secondary text-sm">
+                <a href="{{ route('domain-requests.create') }}" class="btn-primary text-sm">
                     <x-icon name="plus" class="h-4 w-4" /> Ajukan Domain
                 </a>
             </div>
-            <p class="mt-3 text-xs leading-relaxed text-ink-500">
-                Custom domain adalah bentuk dukungan ke BeznLink. Ajukan request, lakukan donasi, lalu
-                verifikasi DNS — setelah terverifikasi, domain langsung bisa dipakai untuk shortlink &amp; biolink.
-            </p>
             <a href="{{ config('shortlink.donate_url') }}" target="_blank" rel="noopener noreferrer"
                class="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-iris-200 transition-colors duration-fast hover:text-iris-100">
                 <x-icon name="heart" class="h-3.5 w-3.5" /> Donasi &amp; dukung pengembangan
             </a>
         @endif
+    </div>
 
-        @if ($pendingRequest)
-            <div class="mt-4 rounded-input bg-amber-900/20 px-3 py-2 text-sm text-amber-300">
-                Request sedang diproses admin. Cek progres di
-                <a href="{{ route('domain-requests.index') }}" class="font-medium underline decoration-amber-300/30">halaman request domain</a>.
+    {{-- Request domain list (merged from Req Domain) --}}
+    <div class="organic-card">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="flex items-center gap-2 font-semibold text-ink-100">
+                <x-icon name="globe" class="h-5 w-5" />
+                Request Domain
+            </h2>
+            <a href="{{ route('domain-requests.create') }}" class="btn-secondary text-sm shrink-0">
+                <x-icon name="plus" class="h-4 w-4" /> Ajukan Domain
+            </a>
+        </div>
+
+        @if ($requests->isNotEmpty())
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+                <span class="badge bg-ink-700 px-3 py-1.5 text-ink-200">Semua ({{ $requests->count() }})</span>
+                <span class="badge bg-amber-900/20 border border-amber-700/60 px-3 py-1.5 text-amber-300">Menunggu ({{ $requests->where('status', \App\Models\DomainRequest::STATUS_PENDING)->count() }})</span>
+                <span class="badge bg-blue-900/20 border border-blue-700/60 px-3 py-1.5 text-blue-300">Disetujui ({{ $requests->where('status', \App\Models\DomainRequest::STATUS_ACCEPTED)->count() }})</span>
+                <span class="badge bg-emerald-900/20 border border-emerald-700/60 px-3 py-1.5 text-emerald-300">Terverifikasi ({{ $requests->where('status', \App\Models\DomainRequest::STATUS_VERIFIED)->count() }})</span>
+                <span class="badge bg-red-900/20 border border-red-700/60 px-3 py-1.5 text-red-300">Ditolak ({{ $requests->where('status', \App\Models\DomainRequest::STATUS_DECLINED)->count() }})</span>
             </div>
         @endif
+
+        <div class="mt-4 space-y-4">
+            @forelse ($requests as $request)
+                @php
+                    $declined = $request->isDeclined();
+                    $steps = ['pending', 'accepted', 'verified'];
+                    $index = array_search($request->status, $steps);
+                    $labels = ['pending' => 'Menunggu', 'accepted' => 'Disetujui', 'verified' => 'Terverifikasi'];
+                    $colors = ['pending' => 'bg-amber-500', 'accepted' => 'bg-blue-500', 'verified' => 'bg-emerald-500'];
+                @endphp
+                <div class="rounded-input border border-ink-700 bg-ink-900 p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="badge bg-ink-700 font-mono text-ink-200">{{ $request->requested_host }}</span>
+                            <span class="badge bg-ink-800 text-ink-300">{{ $request->targetLabel() }}</span>
+                        </div>
+                        <span class="text-xs text-ink-400">Diajukan {{ $request->created_at->diffForHumans() }}</span>
+                    </div>
+
+                    @if ($declined)
+                        <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+                            <span class="badge bg-red-900/20 border border-red-700/60 text-red-300">
+                                <x-icon name="x" class="inline h-3.5 w-3.5" /> Ditolak
+                            </span>
+                            <a href="{{ route('domain-requests.show', $request) }}" class="btn-secondary text-sm">Lihat Detail</a>
+                        </div>
+                    @else
+                        <div class="mt-5">
+                            <div class="flex items-center">
+                                @foreach ($steps as $i => $step)
+                                    @php
+                                        $state = $i < $index ? 'done' : ($i === $index ? 'current' : 'todo');
+                                    @endphp
+                                    <div class="flex flex-1 flex-col items-center">
+                                        <div class="flex w-full items-center">
+                                            <div class="h-1 flex-1 rounded-full {{ $i === 0 ? 'bg-transparent' : ($i <= $index ? 'bg-emerald-500' : 'bg-ink-700') }}"></div>
+                                            <div class="flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-bold transition-all duration-fast
+                                                {{ $state === 'done' ? 'border-emerald-500 bg-emerald-500 text-white' : ($state === 'current' ? 'border-blue-500 bg-blue-500 text-white' : 'border-ink-600 bg-ink-800 text-ink-400') }}">
+                                                @if ($state === 'done')
+                                                    <x-icon name="check" class="h-4 w-4" />
+                                                @else
+                                                    {{ $i + 1 }}
+                                                @endif
+                                            </div>
+                                            <div class="h-1 flex-1 rounded-full {{ $i === count($steps) - 1 ? 'bg-transparent' : ($i < $index ? 'bg-emerald-500' : 'bg-ink-700') }}"></div>
+                                        </div>
+                                        <span class="mt-1.5 text-xs font-medium {{ $state === 'current' ? 'text-blue-400' : ($state === 'done' ? 'text-emerald-400' : 'text-ink-400') }}">
+                                            {{ $labels[$step] }}
+                                        </span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        <div class="mt-4 flex flex-wrap items-center justify-end gap-2">
+                            @if ($request->isAccepted() && $request->domain)
+                                <a href="{{ route('domain-requests.show', $request) }}" class="btn-secondary text-sm">
+                                    <x-icon name="globe" class="h-4 w-4" /> Verifikasi DNS
+                                </a>
+                            @else
+                                <a href="{{ route('domain-requests.show', $request) }}" class="btn-secondary text-sm">Lihat Detail</a>
+                            @endif
+                        </div>
+                    @endif
+                </div>
+            @empty
+                <div class="rounded-input border border-ink-700 bg-ink-900 px-4 py-6 text-center text-sm text-ink-400">
+                    <x-icon name="globe" class="mx-auto h-8 w-8 text-ink-600" />
+                    <p class="mt-2">Belum ada request domain. Ajukan domain pertama kamu.</p>
+                    <a href="{{ route('domain-requests.create') }}" class="btn-primary mt-4">Ajukan Domain</a>
+                </div>
+            @endforelse
+        </div>
     </div>
 </div>

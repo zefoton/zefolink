@@ -15,6 +15,56 @@
 
     <div class="mt-12 space-y-8">
 
+        {{-- v1.4.1 --}}
+        <article class="organic-card">
+            <div class="flex flex-wrap items-center gap-3">
+                <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.4.1</h2>
+                <span class="rounded-chip bg-ice-300/12 px-2 py-0.5 text-xs font-medium text-ice-300">Terbaru</span>
+                <time class="text-xs text-ink-500">12 Agustus 2026</time>
+            </div>
+            <p class="mt-3 leading-relaxed text-ink-300">
+                Fokus pada keamanan (log ala WAF), retensi log otomatis, perbaikan bug tampilan, iklan halaman pengalihan, dan pembaruan dokumen legal.
+            </p>
+
+            <h3 class="mt-6 text-sm font-medium text-ink-50">Fitur Baru</h3>
+            <ul class="mt-3 space-y-2 text-sm text-ink-200">
+                @foreach ([
+                    ['shield', 'Log keamanan (ala WAF)', 'Tab baru di Log Sistem admin: akses ditolak, sesi/CSRF gagal, rate limit, brute-force login, dan kegagalan captcha tercatat otomatis.'],
+                    ['clock', 'Retensi log 14 hari', 'Semua log (login, aktivitas, keamanan, kunjungan, file error) dihapus otomatis setelah 2 minggu — tanpa tindakan manual.'],
+                    ['megaphone', 'Iklan halaman pengalihan', 'Kode iklan (HTML/JS) bisa dipasang dari pengaturan admin, tampil HANYA di halaman pengalihan/splash.'],
+                ] as [$icon, $t, $d])
+                    <li class="flex gap-3">
+                        <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-chip bg-ice-300/12 text-ice-300">
+                            <x-icon :name="$icon" class="h-3.5 w-3.5" />
+                        </span>
+                        <span><strong class="text-ink-50">{{ $t }}</strong> — {{ $d }}</span>
+                    </li>
+                @endforeach
+            </ul>
+
+            <h3 class="mt-6 text-sm font-medium text-ink-50">Perbaikan</h3>
+            <ul class="mt-3 space-y-2 text-sm text-ink-200">
+                @foreach ([
+                    ['bug', 'Teks domain biolink', 'Halaman "Domain untuk Akses Biolink" tidak lagi menampilkan kode mentah {{ auth()->user()->username }} — kini benar menampilkan username.'],
+                    ['alert-triangle', 'Halaman error 405', 'Kesalahan "Cannot end a section without first starting one" pada halaman 405 diperbaiki.'],
+                    ['database', 'Log error mendeteksi semua error', 'Log Error admin kini membaca SEMUA file log server-side (bukan hanya hari ini / console browser), termasuk pesan exception lengkap.'],
+                ] as [$icon, $t, $d])
+                    <li class="flex gap-3">
+                        <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-chip bg-ice-300/12 text-ice-300">
+                            <x-icon :name="$icon" class="h-3.5 w-3.5" />
+                        </span>
+                        <span><strong class="text-ink-50">{{ $t }}</strong> — {{ $d }}</span>
+                    </li>
+                @endforeach
+            </ul>
+
+            <h3 class="mt-6 text-sm font-medium text-ink-50">Dokumen Legal</h3>
+            <p class="mt-3 text-sm text-ink-200">
+                Ketentuan Layanan dan Kebijakan Privasi diperbarui: pengungkapan iklan di halaman pengalihan,
+                cookie pihak ketiga dari penyedia iklan, dan masa simpan log 14 hari.
+            </p>
+        </article>
+
         {{-- v1.4.0 --}}
         <article class="organic-card">
             <div class="flex flex-wrap items-center gap-3">

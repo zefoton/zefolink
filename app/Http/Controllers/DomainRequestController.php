@@ -14,18 +14,14 @@ use Illuminate\View\View;
 
 class DomainRequestController extends Controller
 {
-    public function index(Request $request): View
+    /**
+     * The request list lives on the merged "Domain Saya" page
+     * (user-domains.index) — Req Domain was folded into it to avoid
+     * duplication. Kept as a redirect so old links/redirects keep working.
+     */
+    public function index(Request $request): RedirectResponse
     {
-        $requests = $request->user()->domainRequests()->with('domain')->latest()->paginate(10);
-
-        $counts = [
-            'pending' => $request->user()->domainRequests()->where('status', DomainRequest::STATUS_PENDING)->count(),
-            'accepted' => $request->user()->domainRequests()->where('status', DomainRequest::STATUS_ACCEPTED)->count(),
-            'verified' => $request->user()->domainRequests()->where('status', DomainRequest::STATUS_VERIFIED)->count(),
-            'declined' => $request->user()->domainRequests()->where('status', DomainRequest::STATUS_DECLINED)->count(),
-        ];
-
-        return view('dashboard.domain-requests.index', compact('requests', 'counts'));
+        return redirect()->route('user-domains.index');
     }
 
     public function create(Request $request): View
@@ -102,7 +98,7 @@ class DomainRequestController extends Controller
             'accept_notifications' => $request->boolean('accept_notifications'),
         ]);
 
-        return redirect()->route('domain-requests.index')
+        return redirect()->route('user-domains.index')
             ->with('status', 'Request custom domain dikirim. Admin akan meninjaunya.');
     }
 

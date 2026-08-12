@@ -18,6 +18,7 @@
             <li><strong>Data analytics klik:</strong> saat seseorang mengklik link kamu, kami mencatat waktu, jenis perangkat, browser, sistem operasi, negara, dan sumber referrer.</li>
             <li><strong>Data verifikasi domain:</strong> saat mengajukan domain kustom, kami mengumpulkan nama, email, nomor telepon, nama donatur, serta host yang diminta.</li>
             <li><strong>Data kunjungan situs:</strong> halaman yang dikunjungi di situs ini secara anonim (tanpa identitas pengunjung).</li>
+            <li><strong>Log keamanan &amp; aktivitas:</strong> event keamanan (akses ditolak, percobaan login berlebihan, verifikasi captcha gagal) serta jejak aktivitas akun, dengan IP yang dianonimkan.</li>
         </ul>
 
         <h2>2. Dasar Hukum Pemrosesan</h2>
@@ -33,10 +34,11 @@
         <p>Sebagian infrastruktur dikelola pihak ketiga yang bertindak sebagai <strong>pemroses data</strong> atas nama kami: penyedia hosting/server, serta Cloudflare (jaringan pengiriman konten/CDN dan perlindungan bot). Mereka hanya memproses data seperlunya untuk menjalankan layanan dan terikat kewajiban kerahasiaan.</p>
 
         <h2>6. Retensi (Masa Simpan) Data</h2>
-        <p>Data akun dan link disimpan selama akun masih aktif. Link anonim otomatis kedaluwarsa dalam 3 bulan. Data analytics klik &amp; kunjungan disimpan untuk keperluan statistik, lalu dihapus/dianonimkan lebih lanjut setelah tidak diperlukan. Menghapus akun akan menghapus data terkait secara permanen.</p>
+        <p>Data akun dan link disimpan selama akun masih aktif. Link anonim otomatis kedaluwarsa dalam 3 bulan. Log sistem — login, aktivitas, keamanan, dan kunjungan situs — disimpan selama <strong>14 hari</strong> lalu dihapus otomatis oleh sistem tanpa tindakan manual. File log error harian juga dibersihkan otomatis dalam rentang yang sama. Menghapus akun akan menghapus data terkait secara permanen.</p>
 
         <h2>7. Cookie &amp; Penyimpanan Lokal</h2>
-        <p>Kami hanya menggunakan <strong>cookie sesi</strong> untuk autentikasi login dan <strong>cookie XSRF-TOKEN</strong> untuk perlindungan CSRF. Cookie ini penting agar layanan berfungsi. Untuk fitur yang dikelola di sisi browser (mis. riwayat pemakaian pada dashboard), kami memakai <strong>localStorage</strong> di perangkat kamu, bukan cookie. Kami <strong>tidak</strong> menggunakan cookie pelacakan iklan atau profil lintas situs.</p>
+        <p>Kami hanya menggunakan <strong>cookie sesi</strong> untuk autentikasi login dan <strong>cookie XSRF-TOKEN</strong> untuk perlindungan CSRF. Cookie ini penting agar layanan berfungsi. Untuk fitur yang dikelola di sisi browser (mis. riwayat pemakaian pada dashboard), kami memakai <strong>localStorage</strong> di perangkat kamu, bukan cookie. Kami <strong>tidak</strong> menggunakan cookie pelacakan iklan di halaman-halaman inti.</p>
+        <p><strong>Iklan di halaman pengalihan:</strong> halaman pengalihan (splash) dapat menampilkan iklan dari penyedia iklan pihak ketiga. Penyedia tersebut dapat memasang cookie atau teknologi serupa di perangkat kamu saat halaman pengalihan dimuat, untuk menampilkan dan mengukur iklan. Kamu dapat mengelola preferensi atau menonaktifkan iklan yang dipersonalisasi melalui pengaturan penyedia iklan yang bersangkutan. Halaman selain splash <em>tidak</em> memuat iklan.</p>
 
         <h2>8. Keamanan</h2>
         <p>Password di-hash dengan bcrypt, seluruh data dienkripsi saat dikirim (HTTPS), koneksi dilindungi CSRF, dan input divalidasi untuk mencegah injeksi. Meski demikian, tidak ada sistem yang 100% aman.</p>

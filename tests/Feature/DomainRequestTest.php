@@ -87,7 +87,7 @@ class DomainRequestTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('domain-requests.store'), $this->validPayload())
-            ->assertRedirect(route('domain-requests.index'))
+            ->assertRedirect(route('user-domains.index'))
             ->assertSessionHas('status');
 
         $this->assertDatabaseHas('domain_requests', [
@@ -256,10 +256,17 @@ class DomainRequestTest extends TestCase
         DomainRequest::factory()->for($other)->create(['requested_host' => 'links.lain.com']);
 
         $this->actingAs($user)
-            ->get(route('domain-requests.index'))
+            ->get(route('user-domains.index'))
             ->assertOk()
             ->assertSee('links.saya.com')
             ->assertDontSee('links.lain.com');
+    }
+
+    public function test_domain_requests_index_redirects_to_merged_domains_page(): void
+    {
+        $this->actingAs($this->user())
+            ->get(route('domain-requests.index'))
+            ->assertRedirect(route('user-domains.index'));
     }
 
     public function test_user_cannot_view_another_users_request(): void

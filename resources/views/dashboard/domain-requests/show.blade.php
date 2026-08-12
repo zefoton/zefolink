@@ -2,7 +2,7 @@
     <div class="mx-auto max-w-3xl space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <a href="{{ route('domain-requests.index') }}" class="text-sm text-ice-300 transition-colors duration-fast hover:text-ice-200">&larr; Kembali</a>
+                <a href="{{ route('user-domains.index') }}" class="text-sm text-ice-300 transition-colors duration-fast hover:text-ice-200">&larr; Kembali</a>
                 <h1 class="mt-1 text-xl font-medium tracking-tightest text-ink-50">{{ $request->requested_host }}</h1>
             </div>
             <span class="badge {{ $request->isVerified() ? 'bg-emerald-900/20 border border-emerald-700/60 text-emerald-300' : ($request->isAccepted() ? 'bg-blue-900/20 border border-blue-700/60 text-blue-300' : ($request->isDeclined() ? 'bg-red-900/20 border border-red-700/60 text-red-300' : 'bg-amber-900/20 border border-amber-700/60 text-amber-300')) }}">

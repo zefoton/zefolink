@@ -1,7 +1,7 @@
 <x-layouts.dashboard title="Biolink Analytics">
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h2 class="text-lg font-medium tracking-tightest text-ink-50">Biolink @{{ $biolink->username }}</h2>
+            <h2 class="text-lg font-medium tracking-tightest text-ink-50">Biolink {{ '@'.$biolink->username }}</h2>
             <p class="text-sm text-ink-400">{{ $biolink->publicUrl() }}</p>
         </div>
         <div class="flex gap-2">

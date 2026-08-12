@@ -62,10 +62,7 @@
             <a href="{{ route('reports.index') }}" class="sidebar-link {{ request()->routeIs('reports.*') ? 'sidebar-link-active' : '' }}">
                 <x-icon name="flag" class="h-4 w-4 shrink-0" /> Laporan
             </a>
-            <a href="{{ route('domain-requests.index') }}" class="sidebar-link {{ request()->routeIs('domain-requests.*') ? 'sidebar-link-active' : '' }}">
-                <x-icon name="globe" class="h-4 w-4 shrink-0" /> Req Domain
-            </a>
-            <a href="{{ route('user-domains.index') }}" class="sidebar-link {{ request()->routeIs('user-domains.*') ? 'sidebar-link-active' : '' }}">
+            <a href="{{ route('user-domains.index') }}" class="sidebar-link {{ request()->routeIs('user-domains.*', 'domain-requests.*') ? 'sidebar-link-active' : '' }}">
                 <x-icon name="globe" class="h-4 w-4 shrink-0" /> Domain Saya
             </a>
             <a href="{{ route('dashboard.logs') }}" class="sidebar-link {{ request()->routeIs('dashboard.logs') ? 'sidebar-link-active' : '' }}">

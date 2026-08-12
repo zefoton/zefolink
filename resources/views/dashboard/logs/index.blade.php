@@ -7,6 +7,10 @@
             <p class="mt-1 text-sm text-ink-400">
                 Riwayat login dan aktivitas akun kamu. Semua IP sudah dianonimkan.
             </p>
+            <p class="mt-1 text-xs text-ink-500">
+                <x-icon name="clock" class="mb-0.5 inline h-3.5 w-3.5" />
+                Log disimpan otomatis selama 14 hari (2 minggu) lalu dihapus.
+            </p>
         </div>
 
         {{-- Tab bar --}}

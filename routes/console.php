@@ -1,6 +1,9 @@
 <?php
 
+use App\Models\ActivityLog;
 use App\Models\Biolink;
+use App\Models\LoginLog;
+use App\Models\SiteVisit;
 use App\Models\User;
 use App\Services\DatabaseRestoreService;
 use Illuminate\Foundation\Inspiring;
@@ -24,6 +27,19 @@ Schedule::command('beznlink:prune-expired')->dailyAt('03:10')->withoutOverlappin
 // Token reset & batch job basi tidak menumpuk di database.
 Schedule::command('auth:clear-resets')->dailyAt('03:20');
 Schedule::command('queue:prune-batches --hours=48')->dailyAt('03:30');
+
+/*
+|--------------------------------------------------------------------------
+| beznlink:prune-logs
+|--------------------------------------------------------------------------
+| Log punya masa simpan tetap: 14 hari (2 minggu). Setiap hari pukul 03:40
+| baris login_logs, activity_logs, dan site_visits yang lebih
+| tua dari 14 hari dihapus, begitu juga file laravel-YYYY-MM-DD.log yang
+| usianya lebih dari 14 hari. User/admin tidak perlu membersihkan manual —
+| ini yang tertulis di keterangan halaman log.
+|   php artisan beznlink:prune-logs --dry-run
+*/
+Schedule::command('beznlink:prune-logs')->dailyAt('03:40')->withoutOverlapping();
 
 /*
 |--------------------------------------------------------------------------
@@ -123,6 +139,58 @@ Artisan::command('beznlink:make-admin {email} {--name=} {--username=} {--passwor
 |   php artisan beznlink:cleanup-orphaned-biolinks
 |   php artisan beznlink:cleanup-orphaned-biolinks --dry-run
 */
+Artisan::command('beznlink:prune-logs {--dry-run : tampilkan saja tanpa menghapus}', function () {
+    $cutoff = now()->subDays(14);
+    $dryRun = $this->option('dry-run');
+
+    $targets = [
+        'login_logs' => LoginLog::where('created_at', '<', $cutoff),
+        'activity_logs' => ActivityLog::where('created_at', '<', $cutoff),
+        'site_visits' => SiteVisit::where('created_at', '<', $cutoff),
+    ];
+
+    foreach ($targets as $table => $query) {
+        $count = (clone $query)->count();
+
+        if ($count === 0) {
+            continue;
+        }
+
+        if ($dryRun) {
+            $this->line("  {$table}: {$count} baris akan dihapus");
+
+            continue;
+        }
+
+        $deleted = $query->delete();
+        $this->info("{$table}: {$deleted} baris lebih tua dari 14 hari dihapus.");
+    }
+
+    // Daily Laravel log files older than the retention window.
+    $files = array_filter(glob(storage_path('logs/laravel-*.log')) ?: [], function (string $file) use ($cutoff) {
+        return filemtime($file) < $cutoff->getTimestamp();
+    });
+
+    foreach ($files as $file) {
+        if ($dryRun) {
+            $this->line('  '.basename($file).' akan dihapus');
+
+            continue;
+        }
+
+        @unlink($file);
+        $this->info(basename($file).' dihapus.');
+    }
+
+    if ($dryRun) {
+        $this->comment('Dry-run: tidak ada yang dihapus. Hapus --dry-run untuk membersihkan.');
+    }
+
+    $this->info('Prune log selesai.');
+
+    return Command::SUCCESS;
+})->purpose('Hapus semua log (login, aktivitas, kunjungan, file) lebih tua dari 14 hari');
+
 Artisan::command('beznlink:cleanup-orphaned-biolinks {--dry-run : tampilkan saja tanpa menghapus}', function () {
     $orphans = Biolink::query()
         ->leftJoin('users', 'biolinks.user_id', '=', 'users.id')

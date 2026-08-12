@@ -30,7 +30,7 @@
                         <p class="font-medium">Request kamu masih diproses admin</p>
                         <p class="mt-1 text-xs leading-relaxed text-amber-100/70">
                             Kamu masih memiliki request yang sedang ditinjau. Cek statusnya di
-                            <a href="{{ route('domain-requests.index') }}" class="font-medium text-amber-300 underline decoration-amber-300/30 underline-offset-4">halaman Req Domain</a>.
+                            <a href="{{ route('user-domains.index') }}" class="font-medium text-amber-300 underline decoration-amber-300/30 underline-offset-4">halaman Domain Saya</a>.
                         </p>
                     </div>
                 </div>

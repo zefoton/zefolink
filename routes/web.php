@@ -213,6 +213,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     // Logs viewer — error logs, system logs, login logs, activity logs
     Route::get('/logs', [AdminController::class, 'logs'])->name('logs');
+    Route::get('/logs/{type}/download', [AdminController::class, 'downloadLogs'])->name('logs.download');
     Route::delete('/logs/{type}', [AdminController::class, 'clearLogs'])->name('logs.clear');
 });
 

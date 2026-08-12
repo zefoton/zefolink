@@ -1,3 +1,7 @@
+<div class="mb-6 rounded-lg border border-morph-700 bg-morph-900/20 p-4">
+    <p class="text-sm text-morph-200"><strong>Catatan rilis v1.4.0–1.4.1:</strong> selain stempel <code class="code">last_login_at</code> di tabel user, jejak login kini juga direkam di tabel <code class="code">login_logs</code> dan <code class="code">activity_logs</code> (listener <code class="code">App\Listeners\WriteLoginLog</code>, <code class="code">WriteFailedLoginLog</code>, <code class="code">WriteLogoutLog</code> + <code class="code">ActivityLogger</code>). Semua log ini ditampilkan di <code class="code">/admin/logs</code> (4 tab) dan dihapus otomatis setelah <strong>14 hari</strong> oleh <code class="code">beznlink:prune-logs</code>.</p>
+</div>
+
 <h3 class="mb-2 font-semibold text-bio-100">Apa yang Dicatat</h3>
 <p class="mb-4">Setiap login yang <em>berhasil</em> memicu <code class="code">App\Listeners\RecordLoginActivity</code> (mendengarkan event <code class="code">Illuminate\Auth\Events\Login</code>). Login gagal tidak mencatat apa pun.</p>
 

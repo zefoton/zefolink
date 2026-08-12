@@ -14,26 +14,19 @@
         <div>
             <h2 class="text-xl font-semibold text-ink-50">Log Sistem</h2>
             <p class="mt-1 text-sm text-ink-400">
-                Semua jejak sistem: error, log sistem, login, dan aktivitas pengguna. Semua IP sudah dianonimkan.
+                Semua jejak sistem: error server, log sistem, login, dan aktivitas pengguna. Semua IP sudah dianonimkan.
+            </p>
+            <p class="mt-1 text-xs text-ink-500">
+                <x-icon name="clock" class="mb-0.5 inline h-3.5 w-3.5" />
+                Hanya 2 minggu (14 hari) terakhir yang ditampilkan. Log sebelum itu otomatis terhapus oleh penjadwal tanpa perlu tindakan manual.
             </p>
         </div>
-        <form method="GET" class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-1.5 text-sm text-ink-300">
-                <x-icon name="clock" class="h-4 w-4 text-ink-500" />
-                <span>Rentang:</span>
-            </div>
-            <select name="range" class="input text-sm" onchange="this.form.submit()">
-                <option value="7" @selected($range === 7)>7 hari</option>
-                <option value="30" @selected($range === 30)>30 hari</option>
-                <option value="90" @selected($range === 90)>90 hari</option>
-            </select>
-        </form>
     </div>
 
     {{-- Tab bar --}}
     <div class="mb-6 flex flex-wrap gap-1 rounded-card border border-ink-700 bg-ink-900 p-1">
         @foreach ($tabs as $tabKey => $t)
-            <a href="{{ route('admin.logs', ['tab' => $tabKey, 'range' => $range]) }}"
+            <a href="{{ route('admin.logs', ['tab' => $tabKey]) }}"
                class="flex flex-1 items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold transition-colors duration-fast
                    {{ $tab === $tabKey
                        ? 'bg-ice-300 text-ink-950'
@@ -45,25 +38,31 @@
         @endforeach
     </div>
 
-    {{-- Tab: Error logs --}}
-    @if ($tab === 'error')
-        <div class="mb-4 flex justify-end">
+    <div class="mb-4 flex flex-wrap justify-end gap-2">
+        <form method="GET" action="{{ route('admin.logs.download', ['type' => $tab]) }}">
+            <button type="submit" class="btn-secondary text-sm">
+                <x-icon name="download" class="h-4 w-4" /> Unduh Log (.log)
+            </button>
+        </form>
+        @if ($tab === 'error')
             <form method="POST" action="{{ route('admin.logs.clear', ['type' => 'error']) }}" class="inline">
                 @csrf @method('DELETE')
-                <input type="hidden" name="range" value="{{ $range }}">
                 <button type="button"
                         class="btn-secondary text-sm text-red-300 hover:bg-red-900/20"
                         @click="confirmDialog({
                             title: 'Hapus semua log error?',
-                            message: 'Log error dalam rentang {{ $range }} hari akan dihapus permanen.',
+                            message: 'Semua log error 14 hari terakhir akan dihapus permanen.',
                             danger: true,
                             callback: () => $el.closest('form').submit()
                         })">
                     <x-icon name="trash" class="h-4 w-4" /> Bersihkan Log Error
                 </button>
             </form>
-        </div>
+        @endif
+    </div>
 
+    {{-- Tab: Error logs --}}
+    @if ($tab === 'error')
         <div class="space-y-3">
             @forelse ($data as $entry)
                 <div class="rounded-input border border-red-900/40 bg-red-900/10 px-4 py-3">
@@ -74,10 +73,11 @@
                         <span class="text-xs text-ink-500">{{ $entry['timestamp'] }}</span>
                     </div>
                     <p class="mt-2 font-mono text-sm text-red-200 break-all">{{ $entry['message'] }}</p>
+                    <p class="mt-1 text-xs text-ink-500">{{ $entry['source'] }}</p>
                 </div>
             @empty
                 <div class="organic-card text-center text-sm text-ink-400">
-                    Tidak ada error pada {{ now()->format('d M Y') }}.
+                    Tidak ada error dalam 14 hari terakhir.
                 </div>
             @endforelse
         </div>

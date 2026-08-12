@@ -37,4 +37,14 @@
         </a>
     </div>
 </section>
+
+{{-- Iklan — hanya di halaman pengalihan (splash), dikelola dari /admin/settings --}}
+@if (\App\Support\SiteSettings::splashAd())
+<section class="mx-auto mt-8 max-w-xl px-4 pb-10">
+    <p class="mb-2 text-center text-[10px] uppercase tracking-widest text-ink-500">Iklan</p>
+    <div class="flex justify-center overflow-hidden rounded-input border border-ink-800 bg-ink-900/60">
+        {!! \App\Support\SiteSettings::splashAd() !!}
+    </div>
+</section>
+@endif
 @endsection

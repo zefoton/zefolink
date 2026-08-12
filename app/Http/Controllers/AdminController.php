@@ -16,6 +16,7 @@ use App\Services\AccountEraser;
 use App\Services\DatabaseRestoreService;
 use App\Services\ShortcodeGenerator;
 use App\Services\SiteAnalyticsService;
+use App\Support\LogInspector;
 use App\Support\SiteSettings;
 use Carbon\Carbon;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -51,10 +52,12 @@ class AdminController extends Controller
     }
 
     /**
-     * System-wide log viewer. Four tabs:
-     *  - error:  ERROR/CRITICAL lines from today's Laravel log file
-     *  - system:  site_visits (anonymous visitor tracking)
-     *  - login:   login_logs table
+     * System-wide log viewer. Four tabs, always scoped to the 14-day
+     * retention window (logs older than that are pruned automatically):
+     *  - error:    ERROR/CRITICAL/ALERT/EMERGENCY entries from ALL daily log
+     *              files (storage/logs/laravel-*.log), server-side.
+     *  - system:   site_visits (anonymous visitor tracking)
+     *  - login:    login_logs table
      *  - activity: activity_logs table
      */
     public function logs(Request $request)
@@ -63,12 +66,11 @@ class AdminController extends Controller
             ? $request->query('tab')
             : 'error';
 
-        $range = $request->query('range', 30);
-        $range = in_array((int) $range, [7, 30, 90], true) ? (int) $range : 30;
+        $range = 14;
         $since = now()->subDays($range);
 
         $counts = [
-            'error' => $this->countLogErrors($since),
+            'error' => LogInspector::errorCount($since),
             'system' => SiteVisit::where('created_at', '>=', $since)->count(),
             'login' => LoginLog::where('created_at', '>=', $since)->count(),
             'activity' => ActivityLog::where('created_at', '>=', $since)->count(),
@@ -89,15 +91,89 @@ class AdminController extends Controller
                 ->orderByDesc('created_at')
                 ->limit(200)
                 ->get(),
-            default => $this->readErrorLogs($since),
+            default => LogInspector::errors($since),
         };
 
         return view('admin.logs.index', compact('tab', 'range', 'counts', 'data'));
     }
 
     /**
+     * Download the entries of one log tab as a plain .log file (14-day window).
+     *  - "error"    streams the raw content of the Laravel daily log files.
+     *  - "system"/"login"/"activity" export the matching table rows.
+     */
+    public function downloadLogs(Request $request, string $type)
+    {
+        abort_unless($request->user()->isAdmin(), 403);
+        abort_if(! in_array($type, ['error', 'system', 'login', 'activity'], true), 404);
+
+        $since = now()->subDays(14);
+
+        $lines = collect();
+
+        if ($type === 'error') {
+            foreach (glob(storage_path('logs/laravel-*.log')) ?: [] as $file) {
+                if (filemtime($file) < $since->getTimestamp()) {
+                    continue;
+                }
+
+                $lines->push('=== '.basename($file).' ===');
+
+                foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+                    $lines->push($line);
+                }
+            }
+        } else {
+            $rows = match ($type) {
+                'system' => SiteVisit::where('created_at', '>=', $since)->orderByDesc('created_at')->get(),
+                'login' => LoginLog::with('user')->where('created_at', '>=', $since)->orderByDesc('created_at')->get(),
+                'activity' => ActivityLog::with('user')->where('created_at', '>=', $since)->orderByDesc('created_at')->get(),
+            };
+
+            foreach ($rows as $row) {
+                $lines->push(match ($type) {
+                    'system' => sprintf(
+                        '[%s] %s %s %s %s',
+                        $row->created_at->format('Y-m-d H:i:s'),
+                        $row->path,
+                        $row->device_type,
+                        $row->browser_name,
+                        $row->referrer_domain ?: '-',
+                    ),
+                    'login' => sprintf(
+                        '[%s] %s %s %s',
+                        $row->created_at->format('Y-m-d H:i:s'),
+                        $row->status === \App\Models\LoginLog::STATUS_SUCCESS ? 'SUCCESS' : 'FAILED',
+                        $row->email ?: '-',
+                        $row->ip_address ?: '-',
+                    ),
+                    default => sprintf(
+                        '[%s] %s %s %s',
+                        $row->created_at->format('Y-m-d H:i:s'),
+                        $row->user?->name ?: 'Sistem',
+                        $row->action,
+                        $row->description ?: '',
+                    ),
+                });
+            }
+        }
+
+        if ($lines->isEmpty()) {
+            $lines->push('# Tidak ada entri untuk rentang 14 hari terakhir.');
+        }
+
+        $filename = sprintf('beznlink-%s-%s.log', $type, now()->format('Y-m-d-Hi'));
+
+        return response($lines->implode("\n")."\n", 200, [
+            'Content-Type' => 'text/plain; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+            'Cache-Control' => 'no-store',
+        ]);
+    }
+
+    /**
      * Clear log entries of a given type.
-     *  - "error" truncates the Laravel log file.
+     *  - "error" truncates the Laravel log files.
      *  - "system"/"login"/"activity" delete rows in the related table.
      */
     public function clearLogs(Request $request, string $type)
@@ -105,9 +181,7 @@ class AdminController extends Controller
         abort_unless($request->user()->isAdmin(), 403);
         abort_if(! in_array($type, ['error', 'system', 'login', 'activity'], true), 404);
 
-        $range = $request->query('range', 30);
-        $range = in_array((int) $range, [7, 30, 90], true) ? (int) $range : 30;
-        $since = now()->subDays($range);
+        $since = now()->subDays(14);
 
         match ($type) {
             'error' => $this->truncateErrorLog(),
@@ -116,108 +190,17 @@ class AdminController extends Controller
             'activity' => ActivityLog::where('created_at', '>=', $since)->delete(),
         };
 
-        return redirect()->route('admin.logs', ['tab' => $type, 'range' => $range])
+        return redirect()->route('admin.logs', ['tab' => $type])
             ->with('status', 'Log '.ucfirst($type).' berhasil dibersihkan.');
     }
 
     /**
-     * Read ERROR/CRITICAL log lines from today's Laravel log file, filtered
-     * by the given date range.
-     *
-     * @return array<int, array{timestamp: string, level: string, message: string, context: array}>
+     * Truncate every Laravel daily log file in storage/logs.
      */
-    protected function readErrorLogs(\Illuminate\Support\Carbon $since): array
-    {
-        $logFile = storage_path('logs/laravel-'.now()->format('Y-m-d').'.log');
-
-        if (! file_exists($logFile)) {
-            return [];
-        }
-
-        $contents = file_get_contents($logFile);
-        $entries = [];
-
-        // Each log line starts with "[YYYY-MM-DD HH:MM:SS] channel.LEVEL:"
-        $lines = explode("\n", $contents);
-        foreach ($lines as $line) {
-            if (! preg_match('/^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\]\s+\w+\.(\w+):\s+(.*)$/', $line, $m)) {
-                continue;
-            }
-
-            $timestamp = $m[1];
-            $level = $m[2];
-
-            if (! in_array(strtoupper($level), ['ERROR', 'CRITICAL', 'EMERGENCY', 'ALERT'], true)) {
-                continue;
-            }
-
-            $date = \Illuminate\Support\Carbon::parse($timestamp);
-            if ($date->lt($since)) {
-                continue;
-            }
-
-            $entries[] = [
-                'timestamp' => $timestamp,
-                'level' => strtoupper($level),
-                'message' => $this->extractLogMessage($m[3]),
-                'context' => [],
-            ];
-        }
-
-        return array_reverse($entries);
-    }
-
-    /**
-     * Extract a human-readable message from the raw log payload (handles the
-     * JSON-context suffix Laravel appends after the main message).
-     */
-    protected function extractLogMessage(string $raw): string
-    {
-        // Strip trailing JSON context: "message {"userId":"...","exception":"..."}"
-        $raw = preg_replace('/\s+\{[^{}]*\}$/', '', $raw);
-
-        // Truncate very long stack traces
-        if (strlen($raw) > 500) {
-            $raw = substr($raw, 0, 500).'...';
-        }
-
-        return trim($raw);
-    }
-
-    protected function countLogErrors(\Illuminate\Support\Carbon $since): int
-    {
-        $logFile = storage_path('logs/laravel-'.now()->format('Y-m-d').'.log');
-
-        if (! file_exists($logFile)) {
-            return 0;
-        }
-
-        $contents = file_get_contents($logFile);
-        $count = 0;
-        $lines = explode("\n", $contents);
-
-        foreach ($lines as $line) {
-            if (preg_match('/^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\]\s+\w+\.(\w+):\s+/', $line, $m)) {
-                if (! in_array(strtoupper($m[2]), ['ERROR', 'CRITICAL', 'EMERGENCY', 'ALERT'], true)) {
-                    continue;
-                }
-
-                $date = \Illuminate\Support\Carbon::parse($m[1]);
-                if (! $date->lt($since)) {
-                    $count++;
-                }
-            }
-        }
-
-        return $count;
-    }
-
     protected function truncateErrorLog(): void
     {
-        $logFile = storage_path('logs/laravel-'.now()->format('Y-m-d').'.log');
-
-        if (file_exists($logFile)) {
-            file_put_contents($logFile, '');
+        foreach (glob(storage_path('logs/laravel-*.log')) ?: [] as $file) {
+            @file_put_contents($file, '');
         }
     }
 
@@ -844,6 +827,7 @@ class AdminController extends Controller
             'configuredBaseUrl' => (string) SiteSettings::get('base_url', config('shortlink.base_url')),
             'appName' => SiteSettings::name(),
             'appTagline' => SiteSettings::tagline(),
+            'splashAdCode' => SiteSettings::splashAd(),
         ]);
     }
 
@@ -853,11 +837,13 @@ class AdminController extends Controller
             'app_name' => ['required', 'string', 'max:120'],
             'app_tagline' => ['nullable', 'string', 'max:255'],
             'base_url' => ['required', 'url:http,https', 'max:255'],
+            'splash_ad_code' => ['nullable', 'string'],
         ]);
 
         SiteSettings::set('app_name', trim($data['app_name']));
         SiteSettings::set('app_tagline', trim($data['app_tagline'] ?? ''));
         SiteSettings::set('base_url', rtrim($data['base_url'], '/'));
+        SiteSettings::set('splash_ad_code', trim($data['splash_ad_code'] ?? ''));
 
         return back()->with('status', 'Pengaturan berhasil disimpan.');
     }
