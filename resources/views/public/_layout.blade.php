@@ -87,6 +87,10 @@
         <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     @endif
 
+    @if (\App\Models\Ad::where('is_active', true)->exists())
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2790164942130887" crossorigin="anonymous"></script>
+    @endif
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-ink-900 font-sans text-ink-50 antialiased">
