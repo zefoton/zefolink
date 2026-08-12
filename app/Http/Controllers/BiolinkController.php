@@ -57,51 +57,22 @@ class BiolinkController extends Controller
         $rules = [
             'display_name' => ['nullable', 'string', 'max:255'],
             'bio' => ['nullable', 'string', 'max:500'],
-            'background_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            // v1.4.0 — design presets + color pickers replace the free-form
-            // custom CSS gradient input (background_gradient is no longer
-            // editable/persisted from this form).
-            'theme' => ['nullable', Rule::in(BiolinkTheme::THEMES)],
-            'button_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            'button_text_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            'text_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            'secondary_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            'button_style' => ['required', Rule::in(['solid', 'outline', 'gradient', 'rounded'])],
-            'theme_mode' => ['required', Rule::in(['light', 'dark'])],
-            'font_family' => ['nullable', Rule::in(['sans', 'serif', 'mono', 'poppins', 'jakarta'])],
-            'buttons_align' => ['nullable', Rule::in(['center', 'left'])],
             'profile_image' => ['nullable', 'max:3072'],
         ];
 
         $data = $request->validate($rules);
 
-        $appearance = [
-            'button_style' => $data['button_style'],
-            'theme_mode' => $data['theme_mode'],
-            'font_family' => $data['font_family'] ?? 'sans',
-            'buttons_align' => $data['buttons_align'] ?? 'center',
-            'theme' => $data['theme'] ?? 'classic',
-            'button_color' => $data['button_color'] ?? null,
-            'button_text_color' => $data['button_text_color'] ?? null,
-            'text_color' => $data['text_color'] ?? null,
-            'secondary_color' => $data['secondary_color'] ?? null,
+        $profileData = [
+            'display_name' => $data['display_name'] ?? $user->name,
+            'bio' => $data['bio'] ?? null,
         ];
 
         if (! $biolink) {
-            $biolink = $user->biolink()->create($appearance + [
-                'display_name' => $data['display_name'] ?? $user->name,
-                'bio' => $data['bio'] ?? null,
-                'background_color' => $data['background_color'] ?? null,
-                'background_gradient' => null,
+            $biolink = $user->biolink()->create($profileData + [
                 'profile_image' => $this->storeProfileImage($request),
             ]);
         } else {
-            $updateData = $appearance + [
-                'display_name' => $data['display_name'] ?? $biolink->display_name,
-                'bio' => $data['bio'] ?? null,
-                'background_color' => $data['background_color'] ?? $biolink->background_color,
-                'background_gradient' => null,
-            ];
+            $updateData = $profileData;
 
             if ($request->hasFile('profile_image')) {
                 $this->deleteProfileImage($biolink);
@@ -111,9 +82,7 @@ class BiolinkController extends Controller
             $biolink->update($updateData);
         }
 
-        ActivityLogger::log($user, 'biolink.update', 'Tampilan biolink diperbarui', [
-            'theme' => $data['theme'] ?? 'classic',
-        ]);
+        ActivityLogger::log($user, 'biolink.update', 'Profil biolink diperbarui');
 
         return redirect()->route('biolink.edit')->with('status', 'Biolink disimpan. URL kamu: '.$biolink->publicUrl());
     }
@@ -245,7 +214,7 @@ class BiolinkController extends Controller
 
         $request->merge(['type' => $type]);
 
-        if (in_array($type, ['link', 'social', 'donate'], true)) {
+        if (in_array($type, ['link', 'social'], true)) {
             $rules['url'] = ['required', 'url:http,https', 'max:2048'];
         } else {
             $rules['url'] = ['nullable', 'url:http,https', 'max:2048'];

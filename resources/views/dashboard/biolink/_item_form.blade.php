@@ -12,7 +12,6 @@
             <option value="link">Link Card</option>
             <option value="social">Tombol Sosial Media</option>
             <option value="contact">Kontak</option>
-            <option value="donate">Tombol Donasi</option>
         </select>
     </div>
 
@@ -107,11 +106,5 @@
             <label class="label">Alamat</label>
             <input type="text" name="contact_address" value="{{ old('contact_address', $content['address'] ?? '') }}" placeholder="Kota / alamat" class="input">
         </div>
-    </div>
-
-    {{-- Donate --}}
-    <div x-show="type === 'donate'">
-        <label class="label">URL Donasi</label>
-        <input type="url" name="url" value="{{ old('url', $item->url ?? config('shortlink.donate_url')) }}" placeholder="{{ config('shortlink.donate_url') }}" class="input">
     </div>
 </div>

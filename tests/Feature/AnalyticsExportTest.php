@@ -91,7 +91,7 @@ class AnalyticsExportTest extends TestCase
     public function test_biolink_pdf_export_returns_pdf(): void
     {
         $user = User::factory()->create(['username' => 'bioexp']);
-        $user->biolink()->create(['username' => 'bioexp', 'button_style' => 'solid', 'theme_mode' => 'light']);
+        $user->biolink()->create(['display_name' => 'Bio Export']);
         $item = $user->biolink->items()->create(['title' => 'L', 'type' => 'link', 'url' => 'https://a.com', 'order' => 1]);
         $user->biolink->increment('view_count');
 

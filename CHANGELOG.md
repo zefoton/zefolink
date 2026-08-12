@@ -10,13 +10,14 @@ ini menggunakan [Semantic Versioning](https://semver.org/).
 ## [1.4.3] — 2026-08-12
 
 ### Fokus
-Penangguhan akun pengguna oleh admin dan manajemen iklan Google AdSense di halaman pengalihan.
+Penangguhan akun pengguna oleh admin, manajemen iklan Google AdSense di halaman pengalihan, dan penyederhanaan profil biolink.
 
 ### Perubahan
 - **Penangguhan akun pengguna** — admin bisa menonaktifkan/menangguhkan akun user dari daftar pengguna (`/admin/users`) dan halaman detail pengguna. Akun yang ditangguhkan otomatis di-logout dan tidak bisa login kembali.
 - **Middleware `EnsureUserIsActive`** — memeriksa status `is_active` di setiap request; jika `false`, pengguna di-logout dan diarahkan ke login dengan pesan error.
 - **Login rejection** — `LoginRequest::authenticate()` menolak percobaan login dari akun yang ditangguhkan sebelum verifikasi password.
 - **Iklan Google AdSense** — dikelola dari halaman admin baru `/admin/ads` (sidebar **Iklan**). Halaman ini menyediakan textarea untuk script AdSense, tombol aktif/nonaktif, analitik impressions, dan panduan langkah demi langkah membuat akun AdSense.
+- **Biolink disederhanakan** — hapus tipe item `donate` dari editor biolink, hapus opsi kustomisasi tema/warna/font/alignment, dan gunakan font Poppins + rata tengah sebagai default untuk semua halaman biolink.
 
 ### Fitur Baru
 - **Kolom status akun** di tabel admin users (Aktif/Ditangguhkan).
@@ -27,12 +28,18 @@ Penangguhan akun pengguna oleh admin dan manajemen iklan Google AdSense di halam
 ### Teknis
 - Migrasi: `2026_08_12_000006_add_is_active_to_users_table`.
 - Migrasi: `2026_08_12_000007_create_ads_table` (`App\Models\Ad`).
+- Migrasi: `2026_08_12_000008_remove_biolink_custom_styling` (hapus kolom tema/warna/font/alignment dari tabel `biolinks`).
+- Migrasi: `2026_08_12_000009_remove_donate_biolink_items` (hapus item bertipe `donate` yang ada).
 - Model `User`: fillable + cast + default `is_active = true`.
+- Model `BiolinkItem`: `TYPES` sekarang hanya `link`, `social`, `contact`.
 - Route baru: `admin.users.toggle-active` (POST), `admin.ads` (GET), `admin.ads.update` (POST).
 - AdminController: method `toggleActive()`.
 - AdminAdController: method `index()` + `update()`.
 - RedirectController: melacak impressions iklan saat splash dimuat.
 - `public/splash.blade.php`: memuat script iklan dari DB, bukan hardcoded.
+- `public/_biolink_render.blade.php`: di sederhanakan, default Poppins + center align.
+- `resources/views/dashboard/biolink/settings.blade.php`: di sederhanakan, hanya profil (tema/warna/font dihapus).
+- `resources/views/dashboard/biolink/_item_form.blade.php`: tipe `donate` dihapus dari form.
 - Pengaturan lama `splash_ad_code` di `/admin/settings` dihapus; ad sekarang dikelola via `/admin/ads`.
 
 ---

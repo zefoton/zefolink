@@ -16,7 +16,6 @@ class BiolinkItem extends Model
         'link',
         'social',
         'contact',
-        'donate',
     ];
 
     protected $fillable = [
@@ -66,7 +65,6 @@ class BiolinkItem extends Model
         return match ($this->type) {
             'social' => 'Sosial media',
             'contact' => 'Kontak',
-            'donate' => 'Donasi',
             default => 'Link',
         };
     }
@@ -81,7 +79,6 @@ class BiolinkItem extends Model
 
         return match ($this->type) {
             'contact' => 'mail',
-            'donate' => 'heart',
             default => 'link',
         };
     }
