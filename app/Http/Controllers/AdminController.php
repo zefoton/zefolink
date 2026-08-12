@@ -423,6 +423,18 @@ class AdminController extends Controller
     }
 
     /**
+     * Toggle a user's active status (suspend/activate account).
+     */
+    public function toggleActive(Request $request, User $user)
+    {
+        abort_if($user->id === $request->user()->id, 403, 'Tidak bisa menonaktifkan akun sendiri.');
+
+        $user->update(['is_active' => ! $user->is_active]);
+
+        return back()->with('status', "Akun {$user->email} ".($user->is_active ? 'diaktifkan' : 'ditangguhkan').'.');
+    }
+
+    /**
      * Delete a user account (for violating the terms of service).
      */
     public function destroyUser(Request $request, User $user, AccountEraser $eraser)

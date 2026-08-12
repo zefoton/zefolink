@@ -11,6 +11,7 @@
 --}}
 @push('head')
     <meta http-equiv="refresh" content="4; url={{ $url }}">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2790164942130887" crossorigin="anonymous"></script>
 @endpush
 
 @section('content')
@@ -47,4 +48,15 @@
     </div>
 </section>
 @endif
+<section class="mx-auto mt-4 max-w-xl px-4 pb-10">
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-2790164942130887"
+         data-ad-slot="auto"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>
+         (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+</section>
 @endsection

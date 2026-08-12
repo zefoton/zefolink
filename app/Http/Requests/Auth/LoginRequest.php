@@ -47,7 +47,17 @@ class LoginRequest extends FormRequest
         $login = trim($this->string('login'));
         $user = User::query()->findByLogin($login)->first();
 
-        if (! $user || ! Auth::attempt([
+        if (! $user || ! $user->is_active) {
+            RateLimiter::hit($this->throttleKey());
+
+            throw ValidationException::withMessages([
+                'login' => $user && ! $user->is_active
+                    ? 'Akun Anda telah ditangguhkan. Silakan hubungi dukungan.'
+                    : trans('auth.failed'),
+            ]);
+        }
+
+        if (! Auth::attempt([
             'email' => $user->email,
             'password' => $this->string('password'),
         ], $this->boolean('remember'))) {

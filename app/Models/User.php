@@ -22,6 +22,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'is_active',
         'profile_image',
         'plan',
         'plan_expires_at',
@@ -34,6 +35,7 @@ class User extends Authenticatable
 
     protected $attributes = [
         'login_count' => 0,
+        'is_active' => true,
     ];
 
     protected function casts(): array
@@ -44,6 +46,7 @@ class User extends Authenticatable
             'last_login_at' => 'datetime',
             'previous_login_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
     }
 

@@ -24,7 +24,7 @@ return [
     | canonical reference for the changelog page (/changelog).
     |
     */
-    'version' => env('SHORTLINK_VERSION', '1.4.1'),
+    'version' => env('SHORTLINK_VERSION', '1.4.2'),
 
     /*
     |--------------------------------------------------------------------------

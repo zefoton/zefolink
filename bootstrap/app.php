@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureAdminConfigured;
 use App\Http\Middleware\EnsureUserDashboard;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\ResolveCustomDomain;
 use App\Http\Middleware\SecurityHeaders;
@@ -23,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'track-visit' => TrackSiteVisit::class,
             'user-dashboard' => EnsureUserDashboard::class,
             'resolve-custom-domain' => ResolveCustomDomain::class,
+            'active' => EnsureUserIsActive::class,
         ]);
 
         // Authenticated users hitting guest-only pages (login/register) go to
@@ -33,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(prepend: [
             EnsureAdminConfigured::class,
+            EnsureUserIsActive::class,
             SecurityHeaders::class,
         ]);
 

@@ -10,6 +10,7 @@
                 <div>
                     <p class="font-semibold text-gray-100">{{ $user->name }}</p>
                     <span class="badge {{ $user->isAdmin() ? 'bg-red-900/40 text-red-300 border border-red-700' : 'bg-gray-700 text-gray-300' }} uppercase">{{ $user->role }}</span>
+                    <span class="badge {{ $user->is_active ? 'bg-green-900/40 text-green-300 border border-green-700' : 'bg-red-900/40 text-red-300 border border-red-700' }} uppercase ml-2">{{ $user->is_active ? 'Aktif' : 'Ditangguhkan' }}</span>
                 </div>
             </div>
             <dl class="mt-4 space-y-2 text-sm">
@@ -42,6 +43,10 @@
             <form method="POST" action="{{ route('admin.users.toggle-role', $user) }}" class="mt-4">
                 @csrf
                 <button class="btn-secondary w-full">Jadikan {{ $user->isAdmin() ? 'User Biasa' : 'Admin' }}</button>
+            </form>
+            <form method="POST" action="{{ route('admin.users.toggle-active', $user) }}" class="mt-2" onsubmit="return confirm('{{ $user->is_active ? 'Tangguhkan' : 'Aktifkan' }} akun {{ $user->name }}?');">
+                @csrf
+                <button type="submit" class="btn-secondary w-full">{{ $user->is_active ? 'Tangguhkan Akun' : 'Aktifkan Akun' }}</button>
             </form>
         </div>
 

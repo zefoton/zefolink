@@ -7,6 +7,31 @@ ini menggunakan [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.4.3] — 2026-08-12
+
+### Fokus
+Penangguhan akun pengguna oleh admin dan integrasi iklan Google Ads di halaman pengalihan.
+
+### Perubahan
+- **Penangguhan akun pengguna** — admin bisa menonaktifkan/menangguhkan akun user dari daftar pengguna (`/admin/users`) dan halaman detail pengguna. Akun yang ditangguhkan otomatis di-logout dan tidak bisa login kembali.
+- **Middleware `EnsureUserIsActive`** — memeriksa status `is_active` di setiap request; jika `false`, pengguna di-logout dan diarahkan ke login dengan pesan error.
+- **Login rejection** — `LoginRequest::authenticate()` menolak percobaan login dari akun yang ditangguhkan sebelum verifikasi password.
+- **Iklan Google Ads di splash** — script Google Ads (`adsbygoogle.js`) ditambahkan HANYA di `public/splash.blade.php` sesuai ToS, tidak ada di halaman lain.
+
+### Fitur Baru
+- **Kolom status akun** di tabel admin users (Aktif/Ditangguhkan).
+- **Tombol aksi cepat** gembok/buka gembok di daftar pengguna untuk toggle status.
+- **Tombol penangguhan/aktivasi** di halaman detail pengguna.
+- **Ad unit Google Ads** di halaman pengalihan shortlink (splash page).
+
+### Teknis
+- Migrasi: `2026_08_12_000006_add_is_active_to_users_table`.
+- Model `User`: fillable + cast + default `is_active = true`.
+- Route baru: `admin.users.toggle-active` (POST).
+- AdminController: method `toggleActive()`.
+
+---
+
 ## [1.4.2] — 2026-08-12
 
 ### Fokus

@@ -27,7 +27,7 @@
                         <x-icon name="globe" class="h-4 w-4" />
                     </span>
                     <div class="min-w-0">
-                        <p class="truncate font-mono text-sm text-ice-300">{{ \App\Support\SiteSettings::baseUrl() }}/{{ auth()->user()->username }}</p>
+                        <p class="truncate font-mono text-sm text-ice-300">{{ \App\Support\SiteSettings::baseUrl() }}/&#64;{{ auth()->user()->username }}</p>
                         <p class="text-xs text-ink-400">Domain utama (default)</p>
                     </div>
                 </div>

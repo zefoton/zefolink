@@ -498,6 +498,29 @@ setelah **14 hari (2 minggu)** oleh `php artisan beznlink:prune-logs`
 (dijadwalkan tiap hari 03:40 di `routes/console.php`). Admin/user tidak perlu
 membersihkan manual; keterangan retensi ini ditampilkan di halaman log.
 
+### Penangguhan Akun Pengguna
+
+Admin bisa menonaktifkan akun user dari dua tempat:
+
+- **Daftar Pengguna** (`/admin/users`) — kolom **Status** menampilkan badge
+  **Aktif** (hijau) atau **Ditangguhkan** (merah). Tombol gembok/buka gembok
+  memanggil `POST /admin/users/{user}/toggle-active` (`AdminController::toggleActive`).
+- **Detail Pengguna** (`/admin/users/{user}`) — tombol **Tangguhkan Akun** /
+  **Aktifkan Akun** di sidebar kiri.
+
+Saat akun ditangguhkan:
+
+- Middleware `EnsureUserIsActive` (`app/Http/Middleware/EnsureUserIsActive.php`)
+  memeriksa `is_active` di setiap request. Jika `false`, pengguna di-logout,
+  session di-invalidate, dan diarahkan ke `/login` dengan pesan:
+  *"Akun Anda telah ditangguhkan. Silakan hubungi dukungan untuk bantuan."*
+- `LoginRequest::authenticate()` menolak login sejak awal (sebelum cek password)
+  jika `is_active = false`, mencegah brute-force yang tidak perlu.
+- Kolom `is_active` (boolean, default `true`) ditambahkan via migrasi
+  `2026_08_12_000006_add_is_active_to_users_table`.
+
+Admin tidak bisa menangguhkan akun sendiri (guard `abort_if` di controller).
+
 ### Log Aktivitas User (`/dashboard/logs`)
 
 Setiap user bisa melihat audit trail pribadi mereka — hanya 2 tab:
@@ -518,8 +541,14 @@ iklan ditampilkan:
 - Kode iklan (HTML/JS, mis. AdSense) diisi admin di `/admin/settings` →
   **"Iklan Halaman Pengalihan (Splash)"** → disimpan ke setting `splash_ad_code`
   (`SiteSettings::splashAd()`).
-- Bila kosong, iklan tidak dirender sama sekali. Rendering memakai `{!! !!}`
-  karena kode dikelola admin (dianggap tepercaya) — jangan isi dengan input user.
+- **Google Ads AdSense** secara default dimuat di halaman splash:
+  script `adsbygoogle.js` (client `ca-pub-2790164942130887`) ditambahkan di
+  `@push('head')` splash, dan ad unit responsif (`<ins class="adsbygoogle">`)
+  dirender di bawah bagian admin-managed ad. Keduanya HANYA ada di splash.
+- Bila `splash_ad_code` kosong, hanya ad unit Google Ads yang tampil (bukan
+  sebaliknya — Google Ads script selalu ada di splash).
+- Rendering admin-managed ad memakai `{!! !!}` karena kode dikelola admin
+  (dianggap tepercaya) — jangan isi dengan input user.
 - Beranda, dashboard, biolink, dan halaman lain TIDAK pernah memuat iklan.
 - ToS & Privacy sudah memuat pasal disclosure iklan + cookie pihak ketiga
   (`/terms`, `/privacy`).

@@ -30,6 +30,7 @@
                         <th class="px-3 py-3 hidden md:table-cell">Links</th>
                         <th class="px-3 py-3 hidden lg:table-cell">Login</th>
                         <th class="px-3 py-3 hidden lg:table-cell">Terakhir Login</th>
+                        <th class="px-3 py-3">Status</th>
                         <th class="px-3 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -54,9 +55,18 @@
                                 @endif
                             </td>
                             <td class="px-3 py-3">
+                                <span class="badge {{ $u->is_active ? 'bg-green-900/40 text-green-300 border border-green-700' : 'bg-red-900/40 text-red-300 border border-red-700' }}">{{ $u->is_active ? 'Aktif' : 'Ditangguhkan' }}</span>
+                            </td>
+                            <td class="px-3 py-3">
                                 <div class="flex items-center justify-end gap-2">
                                     <a href="{{ route('admin.users.show', $u) }}" class="btn-secondary px-2 py-1 text-xs">Detail</a>
                                     <a href="{{ route('admin.users.edit', $u) }}" class="btn-secondary px-2 py-1 text-xs">Edit</a>
+                                    <form method="POST" action="{{ route('admin.users.toggle-active', $u) }}" class="inline" onsubmit="return confirm('{{ $u->is_active ? 'Tangguhkan' : 'Aktifkan' }} akun {{ $u->name }}?');">
+                                        @csrf
+                                        <button type="submit" class="rounded-lg p-1.5 {{ $u->is_active ? 'text-yellow-400 hover:bg-yellow-900/20' : 'text-green-400 hover:bg-green-900/20' }} transition-colors" title="{{ $u->is_active ? 'Tangguhkan' : 'Aktifkan' }}">
+                                            <x-icon name="{{ $u->is_active ? 'lock' : 'unlock' }}" class="h-4 w-4" />
+                                        </button>
+                                    </form>
                                     <form method="POST" action="{{ route('admin.users.destroy', $u) }}" class="inline">
                                         @csrf @method('DELETE')
                                         <input type="hidden" name="reason" value="">
@@ -78,7 +88,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="px-3 py-10 text-center text-gray-400">Tidak ada pengguna.</td></tr>
+                        <tr><td colspan="8" class="px-3 py-10 text-center text-gray-400">Tidak ada pengguna.</td></tr>
                     @endforelse
                 </tbody>
             </table>
