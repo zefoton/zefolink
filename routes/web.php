@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminAdController;
 use App\Http\Controllers\AdminDomainRequestController;
 use App\Http\Controllers\BiolinkController;
 use App\Http\Controllers\BiolinkPageController;
@@ -193,6 +194,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Settings
     Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
     Route::put('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
+
+    // Ads management
+    Route::get('/ads', [AdminAdController::class, 'index'])->name('ads');
+    Route::post('/ads', [AdminAdController::class, 'update'])->name('ads.update');
 
     // Site analytics (visitor tracking — TrackSiteVisit middleware)
     Route::get('/analytics', [AdminController::class, 'analytics'])->name('analytics');

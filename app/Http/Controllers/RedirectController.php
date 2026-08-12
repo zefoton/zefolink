@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Ad;
 use App\Models\Domain;
 use App\Models\Shortlink;
 use App\Services\ClickTracker;
@@ -36,7 +37,14 @@ class RedirectController extends Controller
 
         $this->registerClick($shortlink, $request);
 
-        return response()->view('public.splash', ['url' => $shortlink->original_url]);
+        $ad = Ad::where('is_active', true)->first();
+
+        if ($ad) {
+            $ad->increment('impressions');
+            $ad->update(['last_impression_at' => now()]);
+        }
+
+        return response()->view('public.splash', ['url' => $shortlink->original_url, 'ad' => $ad]);
     }
 
     /**
@@ -57,7 +65,14 @@ class RedirectController extends Controller
 
         $this->registerClick($shortlink, $request);
 
-        return response()->view('public.splash', ['url' => $shortlink->original_url]);
+        $ad = Ad::where('is_active', true)->first();
+
+        if ($ad) {
+            $ad->increment('impressions');
+            $ad->update(['last_impression_at' => now()]);
+        }
+
+        return response()->view('public.splash', ['url' => $shortlink->original_url, 'ad' => $ad]);
     }
 
     /**

@@ -11,7 +11,6 @@
 --}}
 @push('head')
     <meta http-equiv="refresh" content="4; url={{ $url }}">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2790164942130887" crossorigin="anonymous"></script>
 @endpush
 
 @section('content')
@@ -39,24 +38,21 @@
     </div>
 </section>
 
-{{-- Iklan — hanya di halaman pengalihan (splash), dikelola dari /admin/settings --}}
-@if (\App\Support\SiteSettings::splashAd())
-<section class="mx-auto mt-8 max-w-xl px-4 pb-10">
-    <p class="mb-2 text-center text-[10px] uppercase tracking-widest text-ink-500">Iklan</p>
-    <div class="flex justify-center overflow-hidden rounded-input border border-ink-800 bg-ink-900/60">
-        {!! \App\Support\SiteSettings::splashAd() !!}
-    </div>
-</section>
-@endif
-<section class="mx-auto mt-4 max-w-xl px-4 pb-10">
-    <ins class="adsbygoogle"
-         style="display:block"
-         data-ad-client="ca-pub-2790164942130887"
-         data-ad-slot="auto"
-         data-ad-format="auto"
-         data-full-width-responsive="true"></ins>
+{{-- Iklan — hanya di halaman pengalihan (splash), dikelola dari /admin/ads --}}
+@if ($ad && $ad->script)
+    <section class="mx-auto mt-8 max-w-xl px-4 pb-10">
+        <p class="mb-2 text-center text-[10px] uppercase tracking-widest text-ink-500">Iklan</p>
+        <div class="flex justify-center overflow-hidden rounded-input border border-ink-800 bg-ink-900/60">
+            {!! $ad->script !!}
+        </div>
+    </section>
     <script>
-         (adsbygoogle = window.adsbygoogle || []).push({});
+        document.addEventListener('DOMContentLoaded', function () {
+            var adContainer = document.querySelector('.adsbygoogle');
+            if (adContainer && window.adsbygoogle) {
+                try { (adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+            }
+        });
     </script>
-</section>
+@endif
 @endsection

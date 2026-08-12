@@ -155,13 +155,4 @@ class SiteSettings
     {
         return (string) self::get('app_tagline', '');
     }
-
-    /**
-     * Raw ad HTML/JS injected on the splash (redirect) page only. Empty string
-     * means ads are disabled. Managed from the admin panel settings page.
-     */
-    public static function splashAd(): string
-    {
-        return (string) self::get('splash_ad_code', '');
-    }
 }

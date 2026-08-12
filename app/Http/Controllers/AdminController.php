@@ -839,7 +839,6 @@ class AdminController extends Controller
             'configuredBaseUrl' => (string) SiteSettings::get('base_url', config('shortlink.base_url')),
             'appName' => SiteSettings::name(),
             'appTagline' => SiteSettings::tagline(),
-            'splashAdCode' => SiteSettings::splashAd(),
         ]);
     }
 
@@ -849,13 +848,11 @@ class AdminController extends Controller
             'app_name' => ['required', 'string', 'max:120'],
             'app_tagline' => ['nullable', 'string', 'max:255'],
             'base_url' => ['required', 'url:http,https', 'max:255'],
-            'splash_ad_code' => ['nullable', 'string'],
         ]);
 
         SiteSettings::set('app_name', trim($data['app_name']));
         SiteSettings::set('app_tagline', trim($data['app_tagline'] ?? ''));
         SiteSettings::set('base_url', rtrim($data['base_url'], '/'));
-        SiteSettings::set('splash_ad_code', trim($data['splash_ad_code'] ?? ''));
 
         return back()->with('status', 'Pengaturan berhasil disimpan.');
     }

@@ -52,6 +52,7 @@
                 <x-admin.nav-badge :count="$adminBadges['reports'] ?? 0" />
             </a>
             <a href="{{ route('admin.settings') }}" class="sidebar-link {{ request()->routeIs('admin.settings*') ? 'sidebar-link-active' : '' }}"><x-icon name="cog" /> Pengaturan</a>
+            <a href="{{ route('admin.ads') }}" class="sidebar-link {{ request()->routeIs('admin.ads*') ? 'sidebar-link-active' : '' }}"><x-icon name="eye" /> Iklan</a>
             <a href="{{ route('admin.backups') }}" class="sidebar-link {{ request()->routeIs('admin.backups*') ? 'sidebar-link-active' : '' }}"><x-icon name="download" /> Backup Database</a>
             <p class="px-3 pb-1 pt-5 text-[11px] font-medium uppercase tracking-wider text-ink-500">Navigasi</p>
             <a href="{{ route('admin.docs') }}" class="sidebar-link {{ request()->routeIs('admin.docs*') ? 'sidebar-link-active' : '' }}"><x-icon name="file-text" /> Dokumentasi Developer</a>

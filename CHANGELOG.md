@@ -10,25 +10,30 @@ ini menggunakan [Semantic Versioning](https://semver.org/).
 ## [1.4.3] — 2026-08-12
 
 ### Fokus
-Penangguhan akun pengguna oleh admin dan integrasi iklan Google Ads di halaman pengalihan.
+Penangguhan akun pengguna oleh admin dan manajemen iklan Google AdSense di halaman pengalihan.
 
 ### Perubahan
 - **Penangguhan akun pengguna** — admin bisa menonaktifkan/menangguhkan akun user dari daftar pengguna (`/admin/users`) dan halaman detail pengguna. Akun yang ditangguhkan otomatis di-logout dan tidak bisa login kembali.
 - **Middleware `EnsureUserIsActive`** — memeriksa status `is_active` di setiap request; jika `false`, pengguna di-logout dan diarahkan ke login dengan pesan error.
 - **Login rejection** — `LoginRequest::authenticate()` menolak percobaan login dari akun yang ditangguhkan sebelum verifikasi password.
-- **Iklan Google Ads di splash** — script Google Ads (`adsbygoogle.js`) ditambahkan HANYA di `public/splash.blade.php` sesuai ToS, tidak ada di halaman lain.
+- **Iklan Google AdSense** — dikelola dari halaman admin baru `/admin/ads` (sidebar **Iklan**). Halaman ini menyediakan textarea untuk script AdSense, tombol aktif/nonaktif, analitik impressions, dan panduan langkah demi langkah membuat akun AdSense.
 
 ### Fitur Baru
 - **Kolom status akun** di tabel admin users (Aktif/Ditangguhkan).
 - **Tombol aksi cepat** gembok/buka gembok di daftar pengguna untuk toggle status.
 - **Tombol penangguhan/aktivasi** di halaman detail pengguna.
-- **Ad unit Google Ads** di halaman pengalihan shortlink (splash page).
+- **Halaman `/admin/ads`** — kelola script Google AdSense, lihat analytics impressions/clicks, dan ikuti panduan setup AdSense.
 
 ### Teknis
 - Migrasi: `2026_08_12_000006_add_is_active_to_users_table`.
+- Migrasi: `2026_08_12_000007_create_ads_table` (`App\Models\Ad`).
 - Model `User`: fillable + cast + default `is_active = true`.
-- Route baru: `admin.users.toggle-active` (POST).
+- Route baru: `admin.users.toggle-active` (POST), `admin.ads` (GET), `admin.ads.update` (POST).
 - AdminController: method `toggleActive()`.
+- AdminAdController: method `index()` + `update()`.
+- RedirectController: melacak impressions iklan saat splash dimuat.
+- `public/splash.blade.php`: memuat script iklan dari DB, bukan hardcoded.
+- Pengaturan lama `splash_ad_code` di `/admin/settings` dihapus; ad sekarang dikelola via `/admin/ads`.
 
 ---
 

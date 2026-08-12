@@ -538,18 +538,16 @@ Klik shortlink aktif menampilkan halaman pengalihan (`public/splash.blade.php`,
 countdown 3 detik) sebelum redirect ke tujuan. Halaman ini **satu-satunya** tempat
 iklan ditampilkan:
 
-- Kode iklan (HTML/JS, mis. AdSense) diisi admin di `/admin/settings` →
-  **"Iklan Halaman Pengalihan (Splash)"** → disimpan ke setting `splash_ad_code`
-  (`SiteSettings::splashAd()`).
-- **Google Ads AdSense** secara default dimuat di halaman splash:
-  script `adsbygoogle.js` (client `ca-pub-2790164942130887`) ditambahkan di
-  `@push('head')` splash, dan ad unit responsif (`<ins class="adsbygoogle">`)
-  dirender di bawah bagian admin-managed ad. Keduanya HANYA ada di splash.
-- Bila `splash_ad_code` kosong, hanya ad unit Google Ads yang tampil (bukan
-  sebaliknya — Google Ads script selalu ada di splash).
-- Rendering admin-managed ad memakai `{!! !!}` karena kode dikelola admin
-  (dianggap tepercaya) — jangan isi dengan input user.
-- Beranda, dashboard, biolink, dan halaman lain TIDAK pernah memuat iklan.
+- **Google AdSense** dikelola di halaman admin baru **`/admin/ads`** (sidebar
+  **Iklan**). Admin menempelkan script AdSense ke textarea, mengaktifkan/nonaktifkan,
+  dan melihat analitik impressions.
+- Model `Ad` (`app/Models/Ad.php`) menyimpan script AdSense + flag `is_active`
+  + counter `impressions`/`clicks`. Tabel `ads` dibuat via migrasi
+  `2026_08_12_000007_create_ads_table`.
+- Saat halaman splash dimuat, `RedirectController::show()`/`unlock()` mengambil
+  record `Ad` aktif, menambahkan `impressions`, dan meneruskannya ke view.
+- Halaman lain (beranda, dashboard, biolink, docs, logs, settings) **TIDAK**
+  pernah memuat iklan.
 - ToS & Privacy sudah memuat pasal disclosure iklan + cookie pihak ketiga
   (`/terms`, `/privacy`).
 

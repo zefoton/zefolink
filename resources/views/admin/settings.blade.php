@@ -54,17 +54,6 @@
                     </p>
                 </div>
 
-                <div>
-                    <label class="label">Iklan Halaman Pengalihan (Splash)</label>
-                    <textarea name="splash_ad_code" rows="4" class="input font-mono text-xs"
-                              placeholder="&lt;!-- Kode HTML/JS iklan (AdSense, ad network, dll.) — kosongkan untuk menonaktifkan --&gt;">{{ old('splash_ad_code', $splashAdCode) }}</textarea>
-                    <p class="mt-1 text-xs text-gray-400">
-                        Kode iklan tampil <strong class="text-gray-300">hanya di halaman pengalihan (splash)</strong> — tidak di beranda,
-                        dashboard, atau halaman lain. Kosongkan untuk menonaktifkan. Sesuaikan kebijakan privasi/kuki bila penyedia iklan memakai cookie.
-                    </p>
-                    <x-input-error :messages="$errors->get('splash_ad_code')" class="mt-1" />
-                </div>
-
                 <div class="flex justify-end pt-2">
                     <button type="submit" class="btn-primary">Simpan Pengaturan</button>
                 </div>

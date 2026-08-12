@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\ActivityLog;
+use App\Models\Ad;
 use App\Models\LoginLog;
 use App\Models\Shortlink;
 use App\Models\SiteVisit;
@@ -169,15 +170,17 @@ class LogsAndSecurityTest extends TestCase
         $this->linkFor($user, 'iklan1');
 
         $response = $this->get('/iklan1')->assertOk();
-        $response->assertDontSee('<ins class="iklan-x">', false);
+        $response->assertDontSee('<ins class="adsbygoogle">', false);
 
-        SiteSettings::set('splash_ad_code', '<ins class="iklan-x">Iklan Test</ins>');
-        SiteSettings::flush();
+        $ad = Ad::create(['script' => '<ins class="adsbygoogle">Iklan Test</ins>', 'is_active' => true]);
 
         $this->get('/iklan1')
             ->assertOk()
-            ->assertSee('<ins class="iklan-x">Iklan Test</ins>', false)
+            ->assertSee('<ins class="adsbygoogle">Iklan Test</ins>', false)
             ->assertSee('Iklan');
+
+        $ad->refresh();
+        $this->assertSame(1, $ad->impressions);
 
         // Iklan tidak tampil di halaman non-splash.
         $this->get('/')->assertDontSee('Iklan Test');
@@ -188,15 +191,13 @@ class LogsAndSecurityTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin', 'username' => 'bosiklan']);
 
         $this->actingAs($admin)
-            ->put(route('admin.settings.update'), [
-                'app_name' => 'BeznLink',
-                'app_tagline' => 'Tagline',
-                'base_url' => 'https://bezn.me',
-                'splash_ad_code' => '<div>ADS</div>',
+            ->post(route('admin.ads.update'), [
+                'script' => '<div>ADS</div>',
+                'is_active' => '1',
             ])
             ->assertRedirect();
 
-        $this->assertSame('<div>ADS</div>', SiteSettings::splashAd());
+        $this->assertSame('<div>ADS</div>', Ad::first()->script);
     }
 
     public function test_domain_page_shows_the_real_username(): void
