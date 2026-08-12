@@ -89,7 +89,11 @@ services:
 
   # Queue worker — consumes the database queue (jobs table created by migrations).
   worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
     image: beznlink:latest
+    pull_policy: never
     restart: unless-stopped
     env_file: .env.docker
     environment:
@@ -105,7 +109,11 @@ services:
 
   # Scheduler — runs scheduled tasks (schedule:work keeps one foreground loop).
   scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
     image: beznlink:latest
+    pull_policy: never
     restart: unless-stopped
     env_file: .env.docker
     environment:
@@ -124,7 +132,12 @@ services:
   # newest BACKUP_KEEP files (default 5) and deleting older ones in full.
   # Restore with ./restore.sh <file>.
   backup:
+    build:
+      context: .
+      dockerfile: Dockerfile
     image: beznlink:latest
+    pull_policy: never
+    pull_policy: never
     restart: unless-stopped
     env_file: .env.docker
     environment:
