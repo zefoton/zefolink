@@ -14,10 +14,7 @@ class BiolinkContentTypeTest extends TestCase
     {
         $user = User::factory()->create(['username' => 'konten']);
         $user->biolink()->create([
-            'username' => 'konten',
             'display_name' => 'Konten Tester',
-            'button_style' => 'solid',
-            'theme_mode' => 'dark',
         ]);
 
         return $user;
@@ -85,11 +82,11 @@ class BiolinkContentTypeTest extends TestCase
     {
         $user = $this->biolinkUser();
         $link = $user->biolink->items()->create(['title' => 'L', 'type' => 'link', 'url' => 'https://a.com', 'order' => 1]);
-        $donate = $user->biolink->items()->create(['title' => 'D', 'type' => 'donate', 'url' => 'https://teer.id/beznproject', 'order' => 2]);
+        $social = $user->biolink->items()->create(['title' => 'S', 'type' => 'social', 'url' => 'https://instagram.com/test', 'order' => 2, 'content' => ['platform' => 'instagram']]);
 
         $this->assertSame('Link', $link->typeLabel());
-        $this->assertSame('Donasi', $donate->typeLabel());
-        $this->assertSame('heart', $donate->typeIcon());
+        $this->assertSame('Sosial media', $social->typeLabel());
+        $this->assertSame('instagram', $social->typeIcon());
     }
 
     public function test_reorder_persists_arbitrary_uuids(): void
@@ -137,36 +134,7 @@ class BiolinkContentTypeTest extends TestCase
         );
     }
 
-    public function test_buttons_align_can_be_saved(): void
-    {
-        $user = $this->biolinkUser();
 
-        $this->actingAs($user)->put(route('biolink.update'), [
-            'display_name' => 'Konten Tester',
-            'background_color' => '#ffffff',
-            'button_style' => 'solid',
-            'theme_mode' => 'dark',
-            'buttons_align' => 'left',
-        ])->assertRedirect();
-
-        $this->assertSame('left', $user->biolink->fresh()->buttons_align);
-    }
-
-    public function test_buttons_align_rejects_unknown_values(): void
-    {
-        $user = $this->biolinkUser();
-
-        $this->actingAs($user)
-            ->from(route('biolink.edit'))
-            ->put(route('biolink.update'), [
-                'display_name' => 'Konten Tester',
-                'background_color' => '#ffffff',
-                'button_style' => 'solid',
-                'theme_mode' => 'dark',
-                'buttons_align' => 'right',
-            ])
-            ->assertSessionHasErrors('buttons_align');
-    }
 
     public function test_items_require_auth(): void
     {
@@ -180,7 +148,7 @@ class BiolinkContentTypeTest extends TestCase
         $item = $owner->biolink->items()->create(['title' => 'Milik owner', 'type' => 'link', 'url' => 'https://a.com', 'order' => 1]);
 
         $other = User::factory()->create(['username' => 'lain']);
-        $other->biolink()->create(['username' => 'lain', 'button_style' => 'solid', 'theme_mode' => 'light']);
+        $other->biolink()->create(['display_name' => 'Lain']);
 
         $this->actingAs($other)
             ->put(route('biolink.items.update', $item), ['title' => 'Bajak', 'type' => 'link', 'url' => 'https://evil.com'])

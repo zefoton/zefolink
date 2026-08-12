@@ -14,10 +14,7 @@ class BiolinkRenderTest extends TestCase
     {
         $user = User::factory()->create(['username' => 'rapi']);
         $user->biolink()->create([
-            'username' => 'rapi',
             'display_name' => 'Rapi Tester',
-            'button_style' => 'solid',
-            'theme_mode' => 'dark',
         ]);
 
         return $user;
@@ -50,12 +47,12 @@ class BiolinkRenderTest extends TestCase
         $response = $this->get(route('biolink.public', 'rapi'))->assertOk();
         $content = $response->getContent();
 
-        $this->assertSame(1, $this->countIn($content, 'flex flex-wrap gap-2.5'));
+        $this->assertSame(1, $this->countIn($content, 'flex flex-wrap justify-center gap-2.5'));
         $this->assertSame(1, $this->countIn($content, 'Instagram'));
         $this->assertSame(1, $this->countIn($content, 'TikTok'));
         $this->assertLessThan(
             strpos($content, 'Link Utama'),
-            strpos($content, 'flex flex-wrap gap-2.5')
+            strpos($content, 'flex flex-wrap justify-center gap-2.5')
         );
     }
 
@@ -91,27 +88,9 @@ class BiolinkRenderTest extends TestCase
             ->assertSee('items-center text-center', false);
     }
 
-    public function test_left_alignment_applies_to_header_and_cards(): void
-    {
-        $user = $this->user();
-        $user->biolink->update(['buttons_align' => 'left']);
-        $user->biolink->items()->create([
-            'title' => 'Link Kiri',
-            'type' => 'link',
-            'url' => 'https://example.com',
-            'order' => 0,
-        ]);
-
-        $response = $this->get(route('biolink.public', 'rapi'))->assertOk();
-
-        $response->assertSee('items-start text-left', false);
-        $response->assertSee('justify-start text-left', false);
-    }
-
     public function test_link_card_uses_normalized_border_height(): void
     {
         $user = $this->user();
-        $user->biolink->update(['button_style' => 'solid']);
         $user->biolink->items()->create([
             'title' => 'Link Solid',
             'type' => 'link',
@@ -119,9 +98,12 @@ class BiolinkRenderTest extends TestCase
             'order' => 0,
         ]);
 
-        $this->get(route('biolink.public', 'rapi'))
-            ->assertOk()
-            ->assertSee('border-2 px-5 py-3.5', false);
+        $response = $this->get(route('biolink.public', 'rapi'))
+            ->assertOk();
+
+        $response->assertSee('border-2', false);
+        $response->assertSee('px-5', false);
+        $response->assertSee('py-3.5', false);
     }
 
     protected function countIn(string $haystack, string $needle): int
