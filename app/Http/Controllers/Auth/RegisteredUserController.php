@@ -24,6 +24,31 @@ class RegisteredUserController extends Controller
     }
 
     /**
+     * Realtime username availability check (AJAX) — mirrors the store()
+     * validation so the register form rejects taken usernames before submit.
+     */
+    public function checkUsername(Request $request)
+    {
+        $username = strtolower(trim((string) $request->string('username')));
+
+        if (! preg_match('/^[A-Za-z0-9_.]+$/', $username) || mb_strlen($username) < 3 || mb_strlen($username) > 100) {
+            return response()->json([
+                'available' => false,
+                'message' => 'Format salah — 3-100 karakter: huruf, angka, titik, atau underscore.',
+            ]);
+        }
+
+        $taken = User::query()->whereRaw('LOWER(username) = ?', [$username])->exists();
+
+        return response()->json([
+            'available' => ! $taken,
+            'message' => $taken
+                ? 'Username sudah dipakai. Coba kombinasi lain.'
+                : 'Username tersedia — bisa langsung dipakai.',
+        ]);
+    }
+
+    /**
      * Handle an incoming registration request.
      *
      * @throws ValidationException
@@ -35,6 +60,7 @@ class RegisteredUserController extends Controller
             'username' => ['required', 'string', 'min:3', 'max:100', 'regex:/^[A-Za-z0-9_.]+$/', 'unique:'.User::class],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'cf-turnstile-response' => ['turnstile'],
         ], [], [
             'name' => 'nama lengkap',
         ]);
@@ -49,9 +75,8 @@ class RegisteredUserController extends Controller
             'role' => 'user',
         ]);
 
-        // Auto-provision a biolink using the chosen username.
+        // Auto-provision a biolink; its public URL follows users.username.
         $user->biolink()->create([
-            'username' => $username,
             'display_name' => $validated['name'],
         ]);
 

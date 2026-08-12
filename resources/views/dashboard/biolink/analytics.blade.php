@@ -1,4 +1,15 @@
 <x-layouts.dashboard title="Biolink Analytics">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h2 class="text-lg font-medium tracking-tightest text-ink-50">Biolink {{ '@'.$biolink->username }}</h2>
+            <p class="text-sm text-ink-400">{{ $biolink->publicUrl() }}</p>
+        </div>
+        <div class="flex gap-2">
+            <a href="{{ route('biolink.analytics.export', ['format' => 'csv']) }}" class="btn-secondary"><x-icon name="file-down" class="h-4 w-4" /> CSV</a>
+            <a href="{{ route('biolink.analytics.export', ['format' => 'pdf']) }}" class="btn-secondary"><x-icon name="file-text" class="h-4 w-4" /> PDF</a>
+        </div>
+    </div>
+
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <x-stat label="Profile Views" :value="number_format($data['views'])" icon="eye" accent="brand" />
         <x-stat label="Total Klik Link" :value="number_format($data['summary']['total'])" icon="link" accent="accent" />
@@ -22,10 +33,10 @@
                 @forelse ($topItems as $item)
                     <div class="flex items-center justify-between gap-2">
                         <span class="truncate">{{ $item->icon }} {{ $item->title }}</span>
-                        <span class="badge bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300">{{ $item->click_count }}</span>
+                        <span class="badge bg-ice-400/10 text-ice-300">{{ $item->click_count }}</span>
                     </div>
                 @empty
-                    <p class="text-sm text-gray-400">Belum ada data.</p>
+                    <p class="text-sm text-ink-400">Belum ada data.</p>
                 @endforelse
             </div>
         </div>
@@ -37,7 +48,7 @@
             const gridColor = document.documentElement.classList.contains('dark') ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
             new Chart(document.getElementById('bioTrend'), {
                 type: 'line',
-                data: { labels: @json($data['trend']['labels']), datasets: [{ data: @json($data['trend']['data']), borderColor: '#ec4899', backgroundColor: 'rgba(236,72,153,0.12)', fill: true, tension: 0.35, pointRadius: 2 }] },
+                data: { labels: @json($data['trend']['labels']), datasets: [{ data: @json($data['trend']['data']), borderColor: '#B2D5FF', backgroundColor: 'rgba(178,213,255,0.12)', fill: true, tension: 0.35, pointRadius: 2 }] },
                 options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: gridColor } }, x: { grid: { display: false } } } },
             });
             new Chart(document.getElementById('bioDevices'), {

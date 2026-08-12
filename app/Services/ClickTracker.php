@@ -3,28 +3,27 @@
 namespace App\Services;
 
 use App\Models\Click;
+use App\Support\IpAnonymizer;
 use Illuminate\Http\Request;
 
 class ClickTracker
 {
-    public function __construct(protected GeoipService $geoip)
-    {
-    }
+    public function __construct(protected GeoipService $geoip) {}
 
     /**
      * Record a click for a given link.
      */
-    public function record(int $linkId, string $linkType, Request $request): Click
+    public function record(int|string $linkId, string $linkType, Request $request): Click
     {
         $agent = $request->userAgent() ?? '';
         $ua = $this->parseUserAgent($agent);
         $referrer = $request->headers->get('referer');
-        $geo = $this->geoip->lookup($request->ip());
+        $geo = $this->geoip->fromRequest($request);
 
         return Click::create([
             'link_id' => $linkId,
             'link_type' => $linkType,
-            'ip_address' => $this->anonymizeIp($request->ip()),
+            'ip_address' => IpAnonymizer::anonymize($request->ip()),
             'country_code' => $geo['country_code'] ?? null,
             'country_name' => $geo['country_name'] ?? null,
             'city' => $geo['city'] ?? null,
@@ -37,32 +36,6 @@ class ClickTracker
             'referrer_domain' => $referrer ? parse_url($referrer, PHP_URL_HOST) : null,
             'user_agent' => $agent,
         ]);
-    }
-
-    /**
-     * Anonymize an IP by zeroing the last octet (IPv4) / segment (IPv6).
-     */
-    public function anonymizeIp(?string $ip): ?string
-    {
-        if (! $ip) {
-            return null;
-        }
-
-        if (str_contains($ip, '.')) {
-            $parts = explode('.', $ip);
-            $parts[count($parts) - 1] = '0';
-
-            return implode('.', $parts);
-        }
-
-        if (str_contains($ip, ':')) {
-            $parts = explode(':', $ip);
-            $parts[count($parts) - 1] = '0';
-
-            return implode(':', $parts);
-        }
-
-        return $ip;
     }
 
     /**

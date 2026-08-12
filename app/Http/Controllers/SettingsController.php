@@ -21,7 +21,6 @@ class SettingsController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
-            'timezone' => ['required', 'string', 'max:64'],
         ]);
 
         if ($user->email !== $data['email']) {
@@ -45,23 +44,5 @@ class SettingsController extends Controller
         ]);
 
         return back()->with('status', 'Password diperbarui.');
-    }
-
-    public function preferences(Request $request)
-    {
-        return view('dashboard.settings.preferences', ['user' => $request->user()]);
-    }
-
-    public function updatePreferences(Request $request)
-    {
-        $request->validate([
-            'theme_preference' => ['nullable', Rule::in(['light', 'dark', 'auto'])],
-        ]);
-
-        if ($request->filled('theme_preference')) {
-            $request->user()->update(['theme_preference' => $request->input('theme_preference')]);
-        }
-
-        return back()->with('status', 'Preferensi disimpan.');
     }
 }

@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\UsesOrderedUuids;
 use Illuminate\Database\Eloquent\Model;
 
 class Click extends Model
 {
+    use UsesOrderedUuids;
+
     protected $fillable = [
         'link_id',
         'link_type',

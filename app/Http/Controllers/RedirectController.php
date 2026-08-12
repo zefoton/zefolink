@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Ad;
+use App\Models\Domain;
 use App\Models\Shortlink;
 use App\Services\ClickTracker;
 use Illuminate\Http\Request;
@@ -9,9 +11,7 @@ use Illuminate\Support\Facades\Hash;
 
 class RedirectController extends Controller
 {
-    public function __construct(protected ClickTracker $tracker)
-    {
-    }
+    public function __construct(protected ClickTracker $tracker) {}
 
     /**
      * Resolve a short code and redirect to the destination.
@@ -37,7 +37,14 @@ class RedirectController extends Controller
 
         $this->registerClick($shortlink, $request);
 
-        return redirect()->away($shortlink->original_url, 301);
+        $ad = Ad::where('is_active', true)->first();
+
+        if ($ad) {
+            $ad->increment('impressions');
+            $ad->update(['last_impression_at' => now()]);
+        }
+
+        return response()->view('public.splash', ['url' => $shortlink->original_url, 'ad' => $ad]);
     }
 
     /**
@@ -58,7 +65,14 @@ class RedirectController extends Controller
 
         $this->registerClick($shortlink, $request);
 
-        return redirect()->away($shortlink->original_url, 301);
+        $ad = Ad::where('is_active', true)->first();
+
+        if ($ad) {
+            $ad->increment('impressions');
+            $ad->update(['last_impression_at' => now()]);
+        }
+
+        return response()->view('public.splash', ['url' => $shortlink->original_url, 'ad' => $ad]);
     }
 
     /**
@@ -69,7 +83,7 @@ class RedirectController extends Controller
     protected function resolve(Request $request, string $code): ?Shortlink
     {
         $host = strtolower($request->getHost());
-        $domain = \App\Models\Domain::where('host', $host)->where('is_verified', true)->first();
+        $domain = Domain::where('host', $host)->where('is_verified', true)->first();
 
         $query = Shortlink::whereRaw('LOWER(short_code) = ?', [strtolower($code)]);
 

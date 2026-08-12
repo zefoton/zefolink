@@ -7,41 +7,201 @@ window.Alpine = Alpine;
 window.Chart = Chart;
 window.Sortable = Sortable;
 
-window.beznChartColors = ['#6366f1', '#ec4899', '#95a35a', '#f59e0b', '#3b82f6', '#a78bfa', '#5e7059', '#ef4444', '#eab308', '#64748b'];
+// =========================================================
+// Custom short code availability — shared by the public homepage form and the
+// dashboard create form so both reject reserved/taken codes before submit.
+// =========================================================
+Alpine.data('codeChecker', (endpoint, open = false, initial = '') => ({
+    open,
+    code: initial || '',
+    status: 'idle',
+    message: '',
+    suggestions: [],
+
+    init() {
+        if (this.code) {
+            this.check();
+        }
+    },
+
+    async check() {
+        const code = this.code.trim();
+
+        if (! code) {
+            this.reset();
+            return;
+        }
+
+        this.status = 'checking';
+
+        try {
+            const { data } = await axios.get(endpoint, { params: { code } });
+            this.status = data.available ? 'available' : 'unavailable';
+            this.message = data.message || '';
+            this.suggestions = data.suggestions || [];
+        } catch (e) {
+            // Network hiccup — let the server decide on submit.
+            this.reset();
+        }
+    },
+
+    reset() {
+        this.status = 'idle';
+        this.message = '';
+        this.suggestions = [];
+    },
+
+    canSubmit() {
+        return this.status !== 'unavailable';
+    },
+}));
 
 // =========================================================
-// Nature Splash — organic particles & countdown
+// Username availability — live check on the register form so a taken
+// username (user or biolink) is rejected before the form is submitted.
 // =========================================================
-function initSplash() {
-    const container = document.getElementById('nature-particles');
-    if (!container) return;
+Alpine.data('usernameChecker', (endpoint, open = false, initial = '') => ({
+    open,
+    username: initial || '',
+    status: 'idle',
+    message: '',
 
-    const count = 25;
-    const fragment = document.createDocumentFragment();
-    for (let i = 0; i < count; i++) {
-        const leaf = document.createElement('div');
-        const size = Math.random() * 16 + 8;
-        leaf.className = 'absolute rounded-full opacity-60';
-        leaf.style.width = size + 'px';
-        leaf.style.height = size + 'px';
-        leaf.style.left = Math.random() * 100 + '%';
-        leaf.style.top = -(Math.random() * 40) + 'px';
-        leaf.style.background = ['#95a35a', '#a3c9a8', '#78894a', '#b3bd8a', '#7d9178'][Math.floor(Math.random() * 5)];
-        leaf.style.animation = `leafFall ${12 + Math.random() * 8}s linear ${Math.random() * 8}s infinite`;
-        leaf.style.filter = 'blur(0.5px)';
-        fragment.appendChild(leaf);
-    }
-    container.appendChild(fragment);
+    init() {
+        if (this.username) {
+            this.check();
+        }
+    },
 
-    const btn = document.getElementById('splash-skip');
-    if (btn) {
-        btn.addEventListener('click', (e) => {
-            e.preventDefault();
-            const target = btn.getAttribute('href');
-            if (target) window.location.href = target;
-        });
+    async check() {
+        const username = this.username.trim();
+
+        if (! username) {
+            this.reset();
+            return;
+        }
+
+        this.status = 'checking';
+
+        try {
+            const { data } = await axios.get(endpoint, { params: { username } });
+            this.status = data.available ? 'available' : 'unavailable';
+            this.message = data.message || '';
+        } catch (e) {
+            // Network hiccup — let the server decide on submit.
+            this.reset();
+        }
+    },
+
+    reset() {
+        this.status = 'idle';
+        this.message = '';
+    },
+}));
+
+// =========================================================
+// Global confirmation dialog — replaces confirm()/prompt()
+// for every destructive action. Opened via window.confirmDialog().
+// =========================================================
+Alpine.store('confirm', {
+    open: false,
+    title: '',
+    message: '',
+    confirmText: 'Ya, lanjutkan',
+    cancelText: 'Batal',
+    danger: false,
+    inputLabel: null,
+    inputPlaceholder: '',
+    inputRequired: false,
+    callback: null,
+
+    ask({
+        title,
+        message = '',
+        confirmText,
+        cancelText,
+        danger = false,
+        inputLabel = null,
+        inputPlaceholder = '',
+        inputRequired = false,
+        callback,
+    }) {
+        this.title = title || 'Konfirmasi';
+        this.message = message;
+        this.confirmText = confirmText || (danger ? 'Hapus' : 'Ya, lanjutkan');
+        this.cancelText = cancelText || 'Batal';
+        this.danger = danger;
+        this.inputLabel = inputLabel;
+        this.inputPlaceholder = inputPlaceholder;
+        this.inputRequired = inputRequired;
+        this.callback = callback;
+        this.open = true;
+
+        if (inputLabel) {
+            setTimeout(() => {
+                const el = document.getElementById('confirm-input');
+                if (el) el.focus();
+            }, 50);
+        }
+    },
+
+    accept() {
+        let value;
+        if (this.inputLabel) {
+            const el = document.getElementById('confirm-input');
+            value = el ? el.value : '';
+            if (this.inputRequired && ! value.trim()) {
+                return;
+            }
+        }
+        const cb = this.callback;
+        this.close();
+        if (cb) cb(value);
+    },
+
+    cancel() {
+        this.close();
+    },
+
+    close() {
+        this.open = false;
+        this.callback = null;
+    },
+});
+
+window.confirmDialog = (opts) => Alpine.store('confirm').ask(opts);
+
+Alpine.start();
+
+window.beznChartColors = ['#B2D5FF', '#DFD1FF', '#8FBFF7', '#C1DDFF', '#6BA5E8', '#C9B6F5', '#4E86C9', '#AE97E4', '#F7F8F8', '#8A8F98'];
+
+// =========================================================
+// Clipboard helper — Clipboard API with execCommand fallback
+// =========================================================
+window.copyToClipboard = async function (text) {
+    if (navigator.clipboard && window.isSecureContext) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return true;
+        } catch (e) {
+            // fall through to legacy path
+        }
     }
-}
+
+    try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        return ok;
+    } catch (e) {
+        return false;
+    }
+};
 
 // =========================================================
 // Scroll reveal observer
@@ -169,7 +329,6 @@ function initRippleEffects() {
 // Init
 // =========================================================
 document.addEventListener('DOMContentLoaded', () => {
-    initSplash();
     initScrollReveal();
     initProximityEffects();
     initMorphicDashboard();

@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\UsesOrderedUuids;
+use App\Services\QRCodeGenerator;
+use App\Support\SiteSettings;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Shortlink extends Model
 {
-    use HasFactory;
+    use HasFactory, UsesOrderedUuids;
 
     protected $fillable = [
         'user_id',
@@ -23,6 +26,7 @@ class Shortlink extends Model
         'is_active',
         'password',
         'click_count',
+        'creator_ip',
     ];
 
     protected $hidden = ['password'];
@@ -33,6 +37,17 @@ class Shortlink extends Model
             'expires_at' => 'datetime',
             'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * `clicks` has no foreign key (link_id is polymorphic across link types),
+     * so analytics rows are purged here instead of by a DB cascade.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (self $shortlink) {
+            Click::where('link_type', 'shortlink')->where('link_id', $shortlink->id)->delete();
+        });
     }
 
     public function user(): BelongsTo
@@ -67,7 +82,7 @@ class Shortlink extends Model
 
     /**
      * The base domain used to build this link's short URL. Prefers an attached
-     * custom domain, then falls back to the configured base URL.
+     * custom domain, then falls back to the system-wide configured base URL.
      */
     public function baseUrl(): string
     {
@@ -78,28 +93,23 @@ class Shortlink extends Model
             }
         }
 
-        // Primary system domain (available to all users)
-        $primaryDomain = \App\Models\Domain::where('is_primary', true)
-            ->where('is_verified', true)
-            ->whereNull('user_id')
-            ->first();
-
-        if ($primaryDomain) {
-            return $primaryDomain->baseUrl();
-        }
-
-        // Admin setting override
-        $setting = \App\Models\Setting::where('key', 'base_url')->value('value');
-        if ($setting) {
-            return $setting;
-        }
-
-        return config('shortlink.base_url');
+        return SiteSettings::baseUrl();
     }
 
     public function shortUrl(): string
     {
         return $this->baseUrl().'/'.$this->short_code;
+    }
+
+    /**
+     * (Re)generate the embedded QR code for this link's current short URL.
+     */
+    public function regenerateQr(): void
+    {
+        $this->refresh();
+        $this->forceFill([
+            'qr_code' => app(QRCodeGenerator::class)->dataUri($this->shortUrl()),
+        ])->save();
     }
 
     public function getRouteKeyName(): string

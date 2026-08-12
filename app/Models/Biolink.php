@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\UsesOrderedUuids;
+use App\Support\SiteSettings;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,11 +11,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Biolink extends Model
 {
-    use HasFactory;
+    use HasFactory, UsesOrderedUuids;
 
     protected $fillable = [
         'user_id',
-        'username',
         'display_name',
         'bio',
         'profile_image',
@@ -22,6 +23,13 @@ class Biolink extends Model
         'background_image',
         'button_style',
         'theme_mode',
+        'font_family',
+        'buttons_align',
+        'theme',
+        'button_color',
+        'button_text_color',
+        'text_color',
+        'secondary_color',
         'custom_domain',
         'view_count',
     ];
@@ -43,6 +51,43 @@ class Biolink extends Model
 
     public function publicUrl(): string
     {
-        return url('/@'.$this->username);
+        return SiteSettings::baseUrl().'/@'.$this->username;
+    }
+
+    /**
+     * The custom domain (verified, biolink-targeting) the owner picked to serve
+     * this biolink, or null when the default base URL is used.
+     */
+    public function accessDomain(): ?Domain
+    {
+        if (! $this->custom_domain) {
+            return null;
+        }
+
+        return Domain::where('host', $this->custom_domain)->first();
+    }
+
+    /**
+     * Fully-resolved public URL honoring the selected access domain.
+     */
+    public function effectiveUrl(): string
+    {
+        $domain = $this->accessDomain();
+
+        if ($domain) {
+            return $domain->baseUrl();
+        }
+
+        return $this->publicUrl();
+    }
+
+    /**
+     * The biolink page username comes from the owner's account — there is no
+     * separate biolinks.username column. Kept as an accessor so all existing
+     * `$biolink->username` usages keep working.
+     */
+    public function getUsernameAttribute(): ?string
+    {
+        return $this->user?->username;
     }
 }

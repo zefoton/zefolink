@@ -9,8 +9,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('clicks', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('link_id');
+            $table->uuid('id')->primary();
+            $table->uuid('link_id');
             $table->enum('link_type', ['shortlink', 'biolink'])->default('shortlink');
             $table->string('ip_address', 45)->nullable();
             $table->string('country_code', 2)->nullable();

@@ -7,24 +7,27 @@
                 <div>
                     <label class="label">Short URL</label>
                     <div class="flex items-center gap-2">
-                        <code class="rounded-lg bg-gray-700 px-3 py-2 font-mono text-sm text-morph-400">{{ $shortlink->shortUrl() }}</code>
+                        <code class="code text-sm">{{ $shortlink->shortUrl() }}</code>
                     </div>
                 </div>
 
                 <div>
-                    <label class="label">URL Tujuan <span class="text-xs text-gray-400">(tidak bisa diubah)</span></label>
-                    <input type="text" value="{{ $shortlink->original_url }}" disabled class="input font-mono opacity-60">
+                    <label class="label">URL Tujuan</label>
+                    <input type="url" name="original_url" value="{{ old('original_url', $shortlink->original_url) }}" required class="input font-mono">
                 </div>
 
                 @if ($domains->isNotEmpty())
                     <div>
                         <label class="label">Domain</label>
                         <select name="domain_id" class="input">
-                            <option value="">{{ preg_replace('#^https?://#', '', config('shortlink.base_url')) }} (default)</option>
+                            <option value="">{{ \App\Support\SiteSettings::baseHost() }} (default)</option>
                             @foreach ($domains as $domain)
-                                <option value="{{ $domain->id }}" @selected(old('domain_id', $shortlink->domain_id) == $domain->id)>{{ $domain->host }}</option>
+                                <option value="{{ $domain->id }}" @selected(old('domain_id', $shortlink->domain_id) == $domain->id)>
+                                    {{ $domain->host }}@if (! $domain->isSystem()) · domain kamu @endif
+                                </option>
                             @endforeach
                         </select>
+                        <p class="mt-1 text-xs text-ink-400">Pilih domain yang disediakan, atau biarkan default.</p>
                     </div>
                 @endif
 
@@ -47,34 +50,34 @@
                     <label class="label">Password</label>
                     <input type="text" name="password" placeholder="{{ $shortlink->isProtected() ? '•••• (isi untuk mengganti)' : 'Kosongkan jika publik' }}" class="input">
                     @if ($shortlink->isProtected())
-                        <label class="flex items-center gap-2 text-sm text-gray-400">
-                            <input type="checkbox" name="remove_password" value="1" class="rounded border-gray-600 text-morph-500 bg-gray-700"> Hapus proteksi password
+                        <label class="flex items-center gap-2 text-sm text-ink-400">
+                            <input type="checkbox" name="remove_password" value="1" class="rounded bg-ink-900 text-ice-300"> Hapus proteksi password
                         </label>
                     @endif
                 </div>
 
-                <label class="flex items-center gap-2 text-sm text-gray-300">
-                    <input type="checkbox" name="is_active" value="1" @checked($shortlink->is_active) class="rounded border-gray-600 text-morph-500 bg-gray-700">
+                <label class="flex items-center gap-2 text-sm text-ink-200">
+                    <input type="checkbox" name="is_active" value="1" @checked($shortlink->is_active) class="rounded bg-ink-900 text-ice-300">
                     Link aktif
                 </label>
 
                 <div class="flex items-center justify-end gap-2 pt-2">
                     <a href="{{ route('shortlinks.index') }}" class="btn-secondary">Batal</a>
-                    <button type="submit" class="btn-morph">Simpan Perubahan</button>
+                    <button type="submit" class="btn-primary">Simpan Perubahan</button>
                 </div>
             </form>
         </div>
 
         <div class="organic-card text-center">
-            <h3 class="mb-3 font-semibold text-nature-800 dark:text-bio-100">QR Code</h3>
+            <h3 class="mb-3 font-semibold text-ink-100">QR Code</h3>
             @if ($shortlink->qr_code)
                 <img src="{{ $shortlink->qr_code }}" alt="QR" class="mx-auto h-44 w-44 rounded-lg bg-white p-2">
             @endif
             <a href="{{ $shortlink->qr_code }}" download="{{ $shortlink->short_code }}-qr.svg" class="btn-secondary mt-4 w-full">Download QR</a>
-            <div class="mt-4 rounded-xl bg-gray-700/50 p-3 text-left text-sm">
-                <p class="text-gray-400">Total Clicks</p>
-                <p class="text-2xl font-bold text-gray-100">{{ number_format($shortlink->click_count) }}</p>
-                <a href="{{ route('shortlinks.analytics', $shortlink) }}" class="mt-1 inline-block text-sm text-morph-400 hover:text-morph-300 transition-colors">Lihat analytics →</a>
+            <div class="mt-4 rounded-card bg-ink-900 p-3 text-left text-sm shadow-hairline">
+                <p class="text-ink-400">Total Clicks</p>
+                <p class="text-2xl font-medium tracking-tightest text-ink-50">{{ number_format($shortlink->click_count) }}</p>
+                <a href="{{ route('shortlinks.analytics', $shortlink) }}" class="mt-1 inline-block text-sm text-ice-300 transition-colors duration-fast hover:text-ice-200">Lihat analytics →</a>
             </div>
         </div>
     </div>

@@ -21,41 +21,37 @@
                 </div>
 
                 <div>
-                    <label class="label">Username</label>
-                    <input type="text" name="username" value="{{ old('username', $user?->username) }}" class="input">
+                    <label class="label">Username <span class="text-red-500">*</span></label>
+                    <input type="text" name="username" value="{{ old('username', $user?->username) }}" required minlength="3" maxlength="100" pattern="[A-Za-z0-9_.]+" class="input">
+                    <p class="mt-1 text-xs text-gray-500">Terpisah dari email — dipakai untuk halaman biolink (@username). Huruf, angka, titik, underscore.</p>
                     <x-input-error :messages="$errors->get('username')" class="mt-1" />
                 </div>
 
                 <div>
-                    <label class="label">{{ $user ? 'Password Baru (kosongkan jika tidak diubah)' : 'Password <span class=\"text-red-500\">*</span>' }}</label>
+                    <label class="label">
+                        @if ($user)
+                            Password Baru <span class="text-xs font-normal text-gray-400">(kosongkan jika tidak diubah)</span>
+                        @else
+                            Password <span class="text-red-500">*</span>
+                        @endif
+                    </label>
                     <input type="password" name="password" value="{{ old('password') }}" {{ $user ? '' : 'required' }} class="input">
                     <x-input-error :messages="$errors->get('password')" class="mt-1" />
                 </div>
 
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                        <label class="label">Role <span class="text-red-500">*</span></label>
-                        <select name="role" class="input">
-                            @foreach (['user' => 'User', 'admin' => 'Admin'] as $val => $lbl)
-                                <option value="{{ $val }}" @selected(old('role', $user?->role ?? 'user') === $val)>{{ $lbl }}</option>
-                            @endforeach
-                        </select>
-                        <x-input-error :messages="$errors->get('role')" class="mt-1" />
-                    </div>
-                    <div>
-                        <label class="label">Plan <span class="text-red-500">*</span></label>
-                        <select name="plan" class="input">
-                            @foreach (['free' => 'Free', 'pro' => 'Pro', 'business' => 'Business'] as $val => $lbl)
-                                <option value="{{ $val }}" @selected(old('plan', $user?->plan ?? 'free') === $val)>{{ $lbl }}</option>
-                            @endforeach
-                        </select>
-                        <x-input-error :messages="$errors->get('plan')" class="mt-1" />
-                    </div>
+                <div>
+                    <label class="label">Role <span class="text-red-500">*</span></label>
+                    <select name="role" class="input">
+                        @foreach (['user' => 'User', 'admin' => 'Admin'] as $val => $lbl)
+                            <option value="{{ $val }}" @selected(old('role', $user?->role ?? 'user') === $val)>{{ $lbl }}</option>
+                        @endforeach
+                    </select>
+                    <x-input-error :messages="$errors->get('role')" class="mt-1" />
                 </div>
 
                 <div class="flex items-center justify-end gap-2 pt-2">
                     <a href="{{ route('admin.users') }}" class="btn-secondary">Batal</a>
-                    <button type="submit" class="btn-morph">{{ $user ? 'Simpan Perubahan' : 'Tambah Pengguna' }}</button>
+                    <button type="submit" class="btn-primary">{{ $user ? 'Simpan Perubahan' : 'Tambah Pengguna' }}</button>
                 </div>
             </form>
         </div>

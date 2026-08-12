@@ -9,8 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('biolink_items', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('biolink_id')->constrained()->cascadeOnDelete();
+            $table->uuid('id')->primary();
+            $table->uuid('biolink_id');
+            $table->foreign('biolink_id')->references('id')->on('biolinks')->cascadeOnDelete();
             $table->string('title');
             $table->text('url');
             $table->string('icon', 50)->nullable();

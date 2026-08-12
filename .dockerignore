@@ -1,0 +1,34 @@
+# VCS
+.git
+.gitignore
+.gitlab-ci.yml
+
+# Local env & secrets
+.env
+.env.docker
+.env.production
+
+# Dependencies (installed by build stages)
+node_modules
+vendor
+public/build
+
+# Local storage (mounts/shared volume at runtime)
+storage/*
+!storage/.gitignore
+
+# Local database (recreated at boot in Docker)
+database/*.sqlite
+
+# Framework caches (regenerated at boot)
+bootstrap/cache/*
+!bootstrap/cache/.gitignore
+
+# Dev tooling / misc
+tests
+.editorconfig
+.idea
+.vscode
+*.md
+start.sh
+stop.sh

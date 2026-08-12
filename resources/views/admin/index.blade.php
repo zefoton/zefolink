@@ -8,12 +8,39 @@
         <x-stat label="Klik Hari Ini" :value="number_format($stats['clicks_today'])" icon="eye" accent="purple" />
     </div>
 
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-3 organic-card">
+        <div class="flex items-center gap-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-morph-600/20 text-morph-400">
+                <x-icon name="globe" class="h-5 w-5" />
+            </div>
+            <div>
+                <p class="text-xs text-gray-400">Domain utama (base URL shortlink)</p>
+                <p class="font-mono text-base font-semibold text-morph-300">{{ \App\Support\SiteSettings::baseUrl() }}</p>
+            </div>
+        </div>
+        <a href="{{ route('admin.domains') }}" class="btn-secondary text-sm">Kelola Domain</a>
+    </div>
+
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-3 organic-card">
+        <div class="flex items-center gap-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-nature-600/20 text-nature-400">
+                <x-icon name="download" class="h-5 w-5" />
+            </div>
+            <div>
+                <p class="text-xs text-gray-400">Backup database (format PostgreSQL custom, restore dari panel)</p>
+                <p class="font-mono text-base font-semibold text-nature-300">Kelola backup otomatis & manual</p>
+            </div>
+        </div>
+        <a href="{{ route('admin.backups') }}" class="btn-secondary text-sm"><x-icon name="download" class="h-4 w-4" /> Kelola Backup</a>
+    </div>
+
     <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div class="organic-card">
             <div class="mb-4 flex items-center justify-between">
                 <h2 class="font-semibold text-nature-800 dark:text-bio-100">Pengguna Terbaru</h2>
                 <a href="{{ route('admin.users') }}" class="text-sm text-morph-400 hover:text-morph-300 transition-colors">Lihat semua</a>
             </div>
+
             <div class="space-y-3">
                 @foreach ($recentUsers as $u)
                     <div class="flex items-center justify-between gap-2">

@@ -5,26 +5,18 @@ namespace App\Http\Controllers;
 use App\Models\Domain;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class DomainController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $user = $request->user();
-        $isAdmin = $user->isAdmin();
-        $allowed = $isAdmin || $user->canUseCustomDomains();
+        // Halaman ini khusus domain sistem; domain user dikelola di /admin/domain-requests.
+        $domains = Domain::with('user')->whereNull('user_id')->latest()->get();
 
-        if ($isAdmin) {
-            $domains = Domain::with('user')->latest()->get();
-        } else {
-            $domains = $user->domains()->latest()->get();
-        }
-
-        return view('dashboard.domains.index', compact('domains', 'allowed', 'isAdmin'));
+        return view('dashboard.domains.index', compact('domains'));
     }
 
     protected function ensureAllowed(Request $request): void
@@ -80,21 +72,19 @@ class DomainController extends Controller
 
         // If setting as primary, unset other primary domains
         if ($isPrimary) {
-            Domain::where('is_primary', true)->update(['is_primary' => false]);
+            Domain::clearPrimary();
         }
 
-        DB::transaction(function () use ($host, $scheme, $ownerId, $isPrimary, $isSystem) {
-            Domain::create([
-                'host' => $host,
-                'scheme' => $scheme,
-                'user_id' => $ownerId,
-                'is_verified' => $isSystem, // System domains are auto-verified
-                'is_primary' => $isPrimary,
-            ]);
-        });
+        Domain::create([
+            'host' => $host,
+            'scheme' => $scheme,
+            'user_id' => $ownerId,
+            'is_verified' => false, // domain baru selalu butuh verifikasi DNS
+            'is_primary' => $isPrimary,
+        ]);
 
         $ownerName = $ownerId ? User::findOrFail($ownerId)->name : 'Semua User';
-        $message = "Domain {$host} ditambahkan" . ($isSystem ? ' sebagai domain sistem' : " untuk akun {$ownerName}") . ".";
+        $message = "Domain {$host} ditambahkan".($isSystem ? ' sebagai domain sistem' : " untuk akun {$ownerName}").'. Belum terverifikasi — ikuti langkah verifikasi di bawah.';
 
         return redirect()->route('domains.index')->with('status', $message);
     }
@@ -110,23 +100,18 @@ class DomainController extends Controller
         }
 
         if (config('shortlink.auto_verify_domains', false)) {
-            $domain->update(['is_verified' => true, 'verified_at' => now()]);
+            $domain->markVerified();
 
             return back()->with('status', "Domain {$domain->host} terverifikasi (mode otomatis).");
         }
 
-        $records = @dns_get_record($domain->host, DNS_TXT) ?: [];
-        $values = array_map(fn ($r) => $r['txt'] ?? '', $records);
-
-        if (! in_array($domain->expectedTxt(), $values, true)) {
+        if (! $domain->verifyWithDns()) {
             throw ValidationException::withMessages([
                 'host' => 'TXT record belum ditemukan. Pastikan DNS sudah menyebar (bisa perlu beberapa menit).',
             ]);
         }
 
-        $domain->update(['is_verified' => true, 'verified_at' => now()]);
-
-        return back()->with('status', "Domain {$domain->host} berhasil diverifikasi! 🎉");
+        return back()->with('status', "Domain {$domain->host} berhasil diverifikasi!");
     }
 
     public function destroy(Request $request, Domain $domain)
@@ -145,7 +130,7 @@ class DomainController extends Controller
     {
         abort_if(! $request->user()->isAdmin(), 403);
 
-        Domain::where('is_primary', true)->update(['is_primary' => false]);
+        Domain::clearPrimary();
         $domain->update(['is_primary' => true]);
 
         return back()->with('status', "Domain {$domain->baseUrl()} sekarang menjadi domain utama.");

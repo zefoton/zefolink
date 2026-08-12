@@ -1,2 +1,21 @@
 User-agent: *
-Disallow:
+Allow: /$
+Allow: /bio
+Allow: /pricing
+Allow: /docs
+Allow: /contact
+Allow: /report
+Allow: /privacy
+Allow: /terms
+
+# User biolink pages and shortlink utility routes are thin/duplicate pages —
+# kept out of the index. Bare short codes cannot be matched here, so those
+# pages also carry a noindex meta tag.
+Disallow: /@
+Disallow: /s/
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /login
+Disallow: /register
+
+Sitemap: https://bezn.me/sitemap.xml

@@ -1,0 +1,117 @@
+@php
+    $item = $item ?? null;
+    $type = old('type', $item->type ?? 'link');
+    $content = is_array($item->content ?? null) ? $item->content : [];
+    $iconGroups = config('icons.groups');
+@endphp
+
+<div x-data="itemForm(@js($type), @js(old('icon', $item->icon ?? '')))" class="space-y-4">
+    <div>
+        <label class="label">Tipe Konten</label>
+        <select name="type" x-model="type" class="input">
+            <option value="link">Link Card</option>
+            <option value="social">Tombol Sosial Media</option>
+            <option value="contact">Kontak</option>
+            <option value="donate">Tombol Donasi</option>
+        </select>
+    </div>
+
+    <div>
+        <label class="label">Judul</label>
+        <input type="text" name="title" required maxlength="255" value="{{ old('title', $item->title ?? '') }}" placeholder="Judul konten…" class="input">
+    </div>
+
+    {{-- Link card --}}
+    <div x-show="type === 'link'" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+            <label class="label">URL</label>
+            <input type="url" name="url" value="{{ old('url', $item->url ?? '') }}" placeholder="https://…" class="input">
+        </div>
+        <div>
+            <label class="label">Icon (opsional)</label>
+            <input type="hidden" name="icon" x-model="icon" :value="icon">
+            <div class="relative">
+                <button type="button" @click="iconPickerOpen = !iconPickerOpen"
+                        class="flex w-full items-center gap-2 rounded-lg border border-ink-700 bg-ink-900 px-3 py-2">
+                    <span x-show="!icon" class="text-sm text-ink-400"><x-icon name="search" class="inline h-4 w-4" /> Pilih icon…</span>
+                    @foreach ($iconGroups as $group => $icons)
+                        @foreach ($icons as $name)
+                            <span x-show="icon === '{{ $name }}'" class="text-xl">
+                                <x-icon :name="$name" class="inline h-5 w-5" />
+                            </span>
+                        @endforeach
+                    @endforeach
+                    <span class="ml-auto text-ink-400"><x-icon name="chevron-down" class="h-4 w-4" /></span>
+                </button>
+
+                <div x-show="iconPickerOpen" @click.outside="iconPickerOpen = false"
+                     class="absolute z-20 mt-2 w-72 rounded-xl border border-ink-700 bg-ink-900 p-3 shadow-soft">
+                    <input type="search" x-model="iconSearch" placeholder="Cari icon…" class="input mb-3">
+                    <div class="max-h-56 space-y-3 overflow-y-auto pr-1">
+                        @foreach ($iconGroups as $group => $icons)
+                            <div>
+                                <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-400">{{ $group }}</p>
+                                <div class="grid grid-cols-6 gap-1">
+                                    @foreach ($icons as $name)
+                                        <button type="button" title="{{ $name }}" @click="selectIcon('{{ $name }}')"
+                                                x-show="iconSearch === '' || '{{ $name }}'.includes(iconSearch.toLowerCase())"
+                                                class="flex h-9 w-9 items-center justify-center rounded-lg p-1 text-ink-200 hover:bg-ice-400/10 hover:text-ice-300"
+                                                :class="icon === '{{ $name }}' ? 'bg-ice-400/10 text-ice-300 ring-2 ring-ice-300/40' : ''">
+                                            <x-icon :name="$name" class="h-5 w-5" />
+                                        </button>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <label class="label">Warna Icon</label>
+            <input type="color" name="icon_color" value="{{ old('icon_color', $item->icon_color ?? '#6366f1') }}" class="h-10 w-full rounded-lg border-ink-600 bg-ink-900">
+        </div>
+    </div>
+
+    {{-- Social media button --}}
+    <div x-show="type === 'social'" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+            <label class="label">Platform</label>
+            <select name="platform" class="input">
+                @foreach (config('icons.brands') as $p)
+                    <option value="{{ $p }}" @selected(old('platform', $content['platform'] ?? '') === $p)>{{ ucfirst($p) }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="sm:col-span-2">
+            <label class="label">URL Profil</label>
+            <input type="url" name="url" value="{{ old('url', $item->url ?? '') }}" placeholder="https://instagram.com/…" class="input">
+        </div>
+    </div>
+
+    {{-- Contact --}}
+    <div x-show="type === 'contact'" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+            <label class="label">Email</label>
+            <input type="email" name="contact_email" value="{{ old('contact_email', $content['email'] ?? '') }}" placeholder="nama@email.com" class="input">
+        </div>
+        <div>
+            <label class="label">Telepon</label>
+            <input type="text" name="contact_phone" value="{{ old('contact_phone', $content['phone'] ?? '') }}" placeholder="+62 812 3456 7890" class="input">
+        </div>
+        <div>
+            <label class="label">WhatsApp</label>
+            <input type="text" name="contact_whatsapp" value="{{ old('contact_whatsapp', $content['whatsapp'] ?? '') }}" placeholder="6281234567890" class="input">
+        </div>
+        <div>
+            <label class="label">Alamat</label>
+            <input type="text" name="contact_address" value="{{ old('contact_address', $content['address'] ?? '') }}" placeholder="Kota / alamat" class="input">
+        </div>
+    </div>
+
+    {{-- Donate --}}
+    <div x-show="type === 'donate'">
+        <label class="label">URL Donasi</label>
+        <input type="url" name="url" value="{{ old('url', $item->url ?? config('shortlink.donate_url')) }}" placeholder="{{ config('shortlink.donate_url') }}" class="input">
+    </div>
+</div>
