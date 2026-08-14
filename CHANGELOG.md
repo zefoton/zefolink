@@ -7,6 +7,39 @@ ini menggunakan [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.4.4] — 2026-08-14
+
+### Fokus
+Perbaikan zona waktu Asia/Jakarta (WIB) dan bug URL kartu kontak biolink, plus
+perbaikan infrastruktur Docker.
+
+### Perbaikan
+- **Zona waktu WIB** — `config/app.php` sekarang membaca `APP_TIMEZONE` dari env
+  (default `UTC`); `.env.example` / `.env.docker.example` di-set
+  `APP_TIMEZONE=Asia/Jakarta`. Sebelumnya timezone di-hardcode `UTC`, sehingga
+  waktu yang ditampilkan di log meleset 7 jam untuk admin WIB.
+- **Jam OS container** — Dockerfile menambah paket `tzdata` dan
+  `ENV TZ=Asia/Jakarta` (+ `ln -snf` /etc/localtime) agar jam shell container
+  cocok dengan jadwal `BACKUP_AT` di `backup-loop.sh` (yang memakai `date`
+  shell) — `02:00` benar-benar jam 02:00 WIB.
+- **URL kartu kontak biolink** — item `contact` tidak lagi memvalidasi/menyimpan
+  URL. Rule `url` di `BiolinkController` hanya untuk `link`/`social`; form
+  `_item_form` memakai satu input URL bersama (`x-show`) menggantikan duplikat
+  yang membuat input terakhir (kosong) menang saat submit. Sisa URL dari tipe
+  lama tidak lagi tampil di halaman biolink maupun daftar link dashboard.
+- **Pengetesan log** — perbaikan escape `@` di `LogsAndSecurityTest`.
+
+### Teknis
+- `config/app.php`: `'timezone' => env('APP_TIMEZONE', 'UTC')`.
+- `Dockerfile`: `apk add tzdata` + `ENV TZ=Asia/Jakarta`.
+- `BiolinkController`: rule `url` hanya untuk `link`/`social`.
+- `resources/views/dashboard/biolink/_item_form.blade.php`: satu input URL
+  bersama; `links.blade.php`: URL kartu kontak disembunyikan.
+- +`AppTimezoneTest` (2 test), +3 tes konten biolink di
+  `BiolinkContentTypeTest`, fix `LogsAndSecurityTest` — total **298 test hijau**.
+
+---
+
 ## [1.4.3] — 2026-08-12
 
 ### Fokus

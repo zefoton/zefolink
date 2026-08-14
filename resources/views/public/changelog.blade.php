@@ -1,6 +1,6 @@
 @extends('public._layout', [
     'title' => 'Catatan Rilis — BeznLink',
-    'description' => 'Riwayat versi BeznLink: fitur baru, perbaikan, dan perubahan di tiap rilis. Versi 1.1.0 adalah rilis peluncuran (launching).',
+    'description' => 'Riwayat versi BeznLink: fitur baru, perbaikan, dan perubahan di tiap rilis. Versi 1.4.4 adalah pembaruan terbaru.',
 ])
 
 @section('content')
@@ -15,11 +15,95 @@
 
     <div class="mt-12 space-y-8">
 
+        {{-- v1.4.4 --}}
+        <article class="organic-card">
+            <div class="flex flex-wrap items-center gap-3">
+                <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.4.4</h2>
+                <span class="rounded-chip bg-ice-300/12 px-2 py-0.5 text-xs font-medium text-ice-300">Terbaru</span>
+                <time class="text-xs text-ink-500">14 Agustus 2026</time>
+            </div>
+            <p class="mt-3 leading-relaxed text-ink-300">
+                Perbaikan zona waktu Asia/Jakarta (WIB) dan bug URL kartu kontak biolink — waktu log kini
+                benar di jam WIB dan kartu kontak tidak lagi menampilkan URL sisa yang tidak relevan.
+            </p>
+
+            <h3 class="mt-6 text-sm font-medium text-ink-50">Perbaikan</h3>
+            <ul class="mt-3 space-y-2 text-sm text-ink-200">
+                @foreach ([
+                    ['clock', 'Waktu log benar di WIB', 'Zona waktu app kini dibaca dari pengaturan env (Asia/Jakarta). Sebelumnya di-hardcode UTC sehingga waktu di log meleset 7 jam bagi admin WIB.'],
+                    ['server', 'Jam container disamakan', 'Container Docker memakai jam Asia/Jakarta (tzdata + TZ) agar jadwal backup otomatis 02:00 benar-benar jam 02:00 WIB.'],
+                    ['phone', 'Kartu kontak tanpa URL sisa', 'Item kontak tidak lagi menyimpan/menampilkan URL — perbaikan aturan validasi dan input form agar submit memakai nilai yang benar.'],
+                ] as [$icon, $t, $d])
+                    <li class="flex gap-3">
+                        <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-chip bg-ice-300/12 text-ice-300">
+                            <x-icon :name="$icon" class="h-3.5 w-3.5" />
+                        </span>
+                        <span><strong class="text-ink-50">{{ $t }}</strong> — {{ $d }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </article>
+
+        {{-- v1.4.3 --}}
+        <article class="organic-card">
+            <div class="flex flex-wrap items-center gap-3">
+                <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.4.3</h2>
+                <time class="text-xs text-ink-500">12 Agustus 2026</time>
+            </div>
+            <p class="mt-3 leading-relaxed text-ink-300">
+                Penangguhan akun pengguna oleh admin, manajemen iklan Google AdSense di halaman pengalihan,
+                dan penyederhanaan profil biolink.
+            </p>
+
+            <h3 class="mt-6 text-sm font-medium text-ink-50">Fitur Baru</h3>
+            <ul class="mt-3 space-y-2 text-sm text-ink-200">
+                @foreach ([
+                    ['lock', 'Penangguhan akun pengguna', 'Admin bisa menonaktifkan akun dari daftar / detail pengguna. Akun yang ditangguhkan otomatis di-logout dan tidak bisa login lagi.'],
+                    ['megaphone', 'Iklan Google AdSense', 'Halaman admin /admin/ads baru: kelola script AdSense, tombol aktif/nonaktif, dan analitik impressions/clicks — iklan tampil hanya di halaman pengalihan.'],
+                    ['star', 'Biolink disederhanakan', 'Tipe item donasi dihapus, kustomisasi tema/warna/font dihapus, font Poppins + rata tengah jadi default.'],
+                ] as [$icon, $t, $d])
+                    <li class="flex gap-3">
+                        <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-chip bg-ice-300/12 text-ice-300">
+                            <x-icon :name="$icon" class="h-3.5 w-3.5" />
+                        </span>
+                        <span><strong class="text-ink-50">{{ $t }}</strong> — {{ $d }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </article>
+
+        {{-- v1.4.2 --}}
+        <article class="organic-card">
+            <div class="flex flex-wrap items-center gap-3">
+                <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.4.2</h2>
+                <time class="text-xs text-ink-500">12 Agustus 2026</time>
+            </div>
+            <p class="mt-3 leading-relaxed text-ink-300">
+                Log sistem dikunci ke 14 hari terakhir dengan tombol unduh .log, fitur log keamanan ala-WAF
+                dihapus, dan alur Req Domain digabung ke halaman Domain.
+            </p>
+
+            <h3 class="mt-6 text-sm font-medium text-ink-50">Fitur Baru</h3>
+            <ul class="mt-3 space-y-2 text-sm text-ink-200">
+                @foreach ([
+                    ['clock', 'Retensi log 14 hari', 'Semua log (login, aktivitas, kunjungan, file error) dihapus otomatis setelah 2 minggu. Rentang log sistem dikunci ke 14 hari terakhir.'],
+                    ['download', 'Unduh log (.log)', 'Tombol per tab men-download isi tab dalam format file .log (rentang 14 hari).'],
+                    ['shield', 'Penanganan WAF diserahkan', 'Tab log keamanan ala-WAF dihapus; penanganan WAF menjadi tanggung jawab reverse proxy/edge.'],
+                ] as [$icon, $t, $d])
+                    <li class="flex gap-3">
+                        <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-chip bg-ice-300/12 text-ice-300">
+                            <x-icon :name="$icon" class="h-3.5 w-3.5" />
+                        </span>
+                        <span><strong class="text-ink-50">{{ $t }}</strong> — {{ $d }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </article>
+
         {{-- v1.4.1 --}}
         <article class="organic-card">
             <div class="flex flex-wrap items-center gap-3">
                 <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.4.1</h2>
-                <span class="rounded-chip bg-ice-300/12 px-2 py-0.5 text-xs font-medium text-ice-300">Terbaru</span>
                 <time class="text-xs text-ink-500">12 Agustus 2026</time>
             </div>
             <p class="mt-3 leading-relaxed text-ink-300">
@@ -69,7 +153,6 @@
         <article class="organic-card">
             <div class="flex flex-wrap items-center gap-3">
                 <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.4.0</h2>
-                <span class="rounded-chip bg-ice-300/12 px-2 py-0.5 text-xs font-medium text-ice-300">Terbaru</span>
                 <time class="text-xs text-ink-500">11 Agustus 2026</time>
             </div>
             <p class="mt-3 leading-relaxed text-ink-300">
@@ -118,7 +201,6 @@
         <article class="organic-card">
             <div class="flex flex-wrap items-center gap-3">
                 <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.3.0</h2>
-                <span class="rounded-chip bg-ice-300/12 px-2 py-0.5 text-xs font-medium text-ice-300">Terbaru</span>
                 <time class="text-xs text-ink-500">11 Agustus 2026</time>
             </div>
             <p class="mt-3 leading-relaxed text-ink-300">

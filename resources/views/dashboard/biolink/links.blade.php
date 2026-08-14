@@ -35,7 +35,7 @@
                                     {{ $item->title }}
                                 </p>
                                 <p class="truncate text-xs text-ink-400">
-                                    {{ $item->typeLabel() }}{{ $item->url ? ' · '.$item->url : '' }}
+                                    {{ $item->typeLabel() }}{{ $item->type !== 'contact' && $item->url ? ' · '.$item->url : '' }}
                                 </p>
                             </div>
                             <span class="badge bg-ink-700 text-ink-200 mt-1 sm:mt-0">

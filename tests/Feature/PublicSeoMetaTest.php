@@ -96,6 +96,7 @@ class PublicSeoMetaTest extends TestCase
     {
         $html = $this->get(route('changelog'))->assertOk()->getContent();
 
+        $this->assertStringContainsString('v1.4.4', $html, 'Changelog harus mencantumkan rilis terbaru v1.4.4.');
         $this->assertStringContainsString('v1.2.1', $html, 'Changelog harus mencantumkan rilis v1.2.1.');
         $this->assertStringContainsString('v1.2.0', $html, 'Changelog harus mencantumkan rilis v1.2.0.');
         $this->assertStringContainsString('v1.1.0', $html, 'Changelog harus mencantumkan rilis v1.1.0.');

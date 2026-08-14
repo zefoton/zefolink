@@ -3,6 +3,8 @@
     $type = old('type', $item->type ?? 'link');
     $content = is_array($item->content ?? null) ? $item->content : [];
     $iconGroups = config('icons.groups');
+    // Contact items have no URL; older rows may still carry a stray one.
+    $itemUrl = ($item?->type === 'contact') ? '' : ($item->url ?? '');
 @endphp
 
 <div x-data="itemForm(@js($type), @js(old('icon', $item->icon ?? '')))" class="space-y-4">
@@ -20,12 +22,16 @@
         <input type="text" name="title" required maxlength="255" value="{{ old('title', $item->title ?? '') }}" placeholder="Judul konten…" class="input">
     </div>
 
+    {{-- Single shared URL field: multiple inputs named "url" would all be
+         submitted (x-show only hides via CSS), so the last one always won. --}}
+    <div x-show="type === 'link' || type === 'social'">
+        <label class="label" x-text="type === 'social' ? 'URL Profil' : 'URL'"></label>
+        <input type="url" name="url" value="{{ old('url', $itemUrl) }}"
+               :placeholder="type === 'social' ? 'https://instagram.com/…' : 'https://…'" class="input">
+    </div>
+
     {{-- Link card --}}
     <div x-show="type === 'link'" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div class="sm:col-span-2">
-            <label class="label">URL</label>
-            <input type="url" name="url" value="{{ old('url', $item->url ?? '') }}" placeholder="https://…" class="input">
-        </div>
         <div>
             <label class="label">Icon (opsional)</label>
             <input type="hidden" name="icon" x-model="icon" :value="icon">
@@ -73,19 +79,13 @@
     </div>
 
     {{-- Social media button --}}
-    <div x-show="type === 'social'" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
-            <label class="label">Platform</label>
-            <select name="platform" class="input">
-                @foreach (config('icons.brands') as $p)
-                    <option value="{{ $p }}" @selected(old('platform', $content['platform'] ?? '') === $p)>{{ ucfirst($p) }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="sm:col-span-2">
-            <label class="label">URL Profil</label>
-            <input type="url" name="url" value="{{ old('url', $item->url ?? '') }}" placeholder="https://instagram.com/…" class="input">
-        </div>
+    <div x-show="type === 'social'">
+        <label class="label">Platform</label>
+        <select name="platform" class="input">
+            @foreach (config('icons.brands') as $p)
+                <option value="{{ $p }}" @selected(old('platform', $content['platform'] ?? '') === $p)>{{ ucfirst($p) }}</option>
+            @endforeach
+        </select>
     </div>
 
     {{-- Contact --}}

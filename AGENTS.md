@@ -51,11 +51,11 @@ composer dev                           # local dev loop (artisan serve + queue +
 
 ```bash
 composer test                          # config:clear + php artisan test
-php artisan test                       # full suite (PostgreSQL — needs a reachable PG, lihat phpunit.xml) — 283 tests, all passing
+php artisan test                       # full suite (PostgreSQL — needs a reachable PG, lihat phpunit.xml) — 298 tests, all passing
 php artisan test --filter=Name         # single test class
 ```
 
-- 283 tests total, all passing on PostgreSQL (satu-satunya DB; SQLite sudah dihapus dari `phpunit.xml` dan repo).
+- 298 tests total, all passing on PostgreSQL (satu-satunya DB; SQLite sudah dihapus dari `phpunit.xml` dan repo).
 - PHPUnit menargetkan PostgreSQL langsung (`phpunit.xml`): butuh Postgres yang bisa dijangkau dengan DB `beznlink_test` (mis. `docker run -d -p 55432:5432 -e POSTGRES_USER=beznlink -e POSTGRES_PASSWORD=testpass -e POSTGRES_DB=beznlink_test -e POSTGRES_INITDB_ARGS='encoding=UTF8 locale=C' postgres:17-alpine`; host perlu `ext-pgsql`).
 - **Auth note**: forget-password is removed. Login page points to `/contact` instead (`support@beznproject.com`). `routes/auth.php` no longer registers the reset routes.
 

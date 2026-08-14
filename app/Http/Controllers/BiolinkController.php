@@ -214,10 +214,10 @@ class BiolinkController extends Controller
 
         $request->merge(['type' => $type]);
 
+        // A contact item has no URL of its own. Leaving the rule out keeps the
+        // (CSS-hidden, still-submitted) field from being validated or persisted.
         if (in_array($type, ['link', 'social'], true)) {
             $rules['url'] = ['required', 'url:http,https', 'max:2048'];
-        } else {
-            $rules['url'] = ['nullable', 'url:http,https', 'max:2048'];
         }
 
         $platforms = config('icons.brands');
