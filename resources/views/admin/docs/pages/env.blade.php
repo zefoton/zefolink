@@ -5,6 +5,7 @@
     <thead><tr class="text-left uppercase text-gray-400"><th class="py-2 pr-4">Variabel</th><th class="py-2 pr-4">Keterangan</th></tr></thead>
     <tbody class="divide-y divide-gray-700">
         <tr><td class="py-2 pr-4 font-mono">APP_URL</td><td>Hanya fallback terakhir; base URL sebenarnya dari panel admin (<code class="code">SiteSettings</code>)</td></tr>
+        <tr><td class="py-2 pr-4 font-mono">APP_TIMEZONE</td><td>Zona waktu Laravel (<code class="code">Asia/Jakarta</code>). Di Docker jam OS container juga di-set WIB (<code class="code">TZ</code> + <code class="code">tzdata</code>) agar jadwal <code class="code">BACKUP_AT</code> tidak meleset</td></tr>
         <tr><td class="py-2 pr-4 font-mono">SHORTLINK_BASE_URL</td><td>Fallback <code class="code">config('shortlink.base_url')</code></td></tr>
         <tr><td class="py-2 pr-4 font-mono">DB_CONNECTION</td><td><code class="code">pgsql</code> di Docker (<code class="code">.env.docker</code>) dan dev/test — satu-satunya driver</td></tr>
         <tr><td class="py-2 pr-4 font-mono">DB_HOST</td><td>Nama service Postgres di compose (<code class="code">db</code>), port <code class="code">5432</code></td></tr>

@@ -70,6 +70,12 @@ GET /{code}
   `_biolink_render`). Urutan kartu link/kontak tetap sesuai editor.
 - **Tinggi seragam**: semua varian `button_style` memakai `border-2`
   (transparan kecuali `outline`) sehingga tidak ada lompatan tinggi 4px.
+- **Kartu kontak tanpa URL**: item bertipe `contact` tidak punya URL — rule
+  `url` di `BiolinkController` hanya berlaku untuk `link`/`social`, dan form
+  memakai **satu** input URL bersama (`x-show`) untuk kedua tipe itu (duplikat
+  input bernama `url` dulu membuat input terakhir yang kosong menang saat
+  submit). Sisa URL dari tipe lama tidak lagi tampil di halaman biolink maupun
+  daftar link dashboard.
 - **Jarak antar tombol lega**: kontainer item memakai `space-y-5` (20px) agar
   daftar tombol tidak terlihat berdempetan.
 - **Posisi tombol** default rata tengah
@@ -122,6 +128,7 @@ Daftar lengkap ada di `.env.example`. Variabel penting:
 | Variabel | Contoh | Keterangan |
 |---|---|---|
 | `APP_URL` | `http://localhost:8000` | Hanya fallback terakhir; base URL sebenarnya dari panel admin (`SiteSettings`) |
+| `APP_TIMEZONE` | `Asia/Jakarta` | Zona waktu Laravel (`config('app.timezone')`, dibaca dari env, default `UTC`). **Wajib** `Asia/Jakarta` di Docker agar jam OS container (`ENV TZ` + `tzdata` di Dockerfile) cocok dengan jadwal `BACKUP_AT` di `backup-loop.sh` yang memakai `date` shell |
 | `SHORTLINK_BASE_URL` | — | Fallback `config('shortlink.base_url')` |
 | `DB_CONNECTION` | `pgsql` | `pgsql` di Docker (`.env.docker`) dan dev/test — satu-satunya driver |
 | `DB_HOST` | `db` | Nama service Postgres di compose (`db`), port `5432` |
@@ -375,6 +382,10 @@ Autobackup harian (service `backup` di compose):
   ke `./backups/` di host, pruning sesuai `BACKUP_KEEP` (default 5) di kedua
   lokasi.
 - `BACKUP_ON_START=true` untuk backup langsung saat container mulai.
+- **Jam container**: `backup-loop.sh` menjadwalkan dengan `date` shell, jadi jam
+  OS container harus `Asia/Jakarta` — Dockerfile menetapkan `ENV TZ=Asia/Jakarta`
+  (+ paket `tzdata`) sehingga `BACKUP_AT=02:00` benar-benar jam 02:00 WIB.
+  Laravel sendiri membaca `APP_TIMEZONE` dari env.
 
 Restore: `./restore.sh <file.dump.gz>` (bikin backup pengaman dulu, stop
 app/worker/scheduler, `pg_restore --clean --if-exists`, lalu start lagi).
@@ -764,11 +775,11 @@ Catatan migrasi:
 
 ```bash
 composer test                        # config:clear + php artisan test
-php artisan test                     # suite penuh (PostgreSQL) — 283 test hijau
+php artisan test                     # suite penuh (PostgreSQL) — 298 test hijau
 php artisan test --filter=Name       # satu class
 ```
 
-- 283 test, semuanya hijau di PostgreSQL (`phpunit.xml`) — SQLite sudah dihapus
+- 298 test, semuanya hijau di PostgreSQL (`phpunit.xml`) — SQLite sudah dihapus
   (kode, config, test, docs).
 - `phpunit.xml` butuh Postgres yang bisa dijangkau dengan DB `beznlink_test`
   (mis. `docker run -d -p 55432:5432 -e POSTGRES_USER=beznlink -e POSTGRES_PASSWORD=testpass -e POSTGRES_DB=beznlink_test -e POSTGRES_INITDB_ARGS='encoding=UTF8 locale=C' postgres:17-alpine`) dan ekstensi `pdo_pgsql` di host.
