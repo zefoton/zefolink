@@ -207,7 +207,9 @@ class LogsAndSecurityTest extends TestCase
         $this->actingAs($user)
             ->get(route('user-domains.index'))
             ->assertOk()
-            ->assertSee('/namaku01')
+            // The view renders the @ as the HTML entity &#64; (a raw @ would be
+            // swallowed by Blade as a directive escape), so match the entity.
+            ->assertSee('/&#64;namaku01', false)
             ->assertDontSee('auth()->user()->username')
             ->assertDontSee('@{{');
     }

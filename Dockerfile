@@ -38,6 +38,7 @@ RUN set -eux; \
     apk add --no-cache \
         postgresql-client \
         postgresql-dev \
+        tzdata \
         icu-dev \
         oniguruma-dev \
         libxml2-dev \
@@ -58,6 +59,11 @@ RUN set -eux; \
         gd \
     ; \
     rm -rf /var/cache/apk/*
+
+# Container clock. Laravel reads APP_TIMEZONE, but the backup loop schedules
+# with the shell `date`, so the OS clock has to match or BACKUP_AT drifts.
+ENV TZ=Asia/Jakarta
+RUN ln -snf "/usr/share/zoneinfo/$TZ" /etc/localtime && echo "$TZ" > /etc/timezone
 
 # Optimized defaults for production (opcache etc.).
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/beznlink.ini

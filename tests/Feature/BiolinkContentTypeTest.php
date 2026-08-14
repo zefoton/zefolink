@@ -57,6 +57,87 @@ class BiolinkContentTypeTest extends TestCase
         $this->assertSame('6281234567890', $contact->content['whatsapp']);
     }
 
+    public function test_contact_item_never_stores_a_url(): void
+    {
+        $user = $this->biolinkUser();
+
+        // The URL field is only hidden with CSS, so the browser still submits
+        // it. A contact item must not keep that stray value.
+        $this->actingAs($user)->post(route('biolink.items.store'), [
+            'title' => 'Hubungi',
+            'type' => 'contact',
+            'url' => 'https://teer.id/beznproject',
+            'contact_email' => 'halo@example.com',
+        ])->assertRedirect();
+
+        $this->assertNull($user->biolink->items()->first()->url);
+    }
+
+    public function test_contact_item_drops_a_url_left_over_from_an_earlier_type(): void
+    {
+        $user = $this->biolinkUser();
+        $item = $user->biolink->items()->create([
+            'title' => 'Dulu link',
+            'type' => 'link',
+            'url' => 'https://example.com',
+            'order' => 1,
+        ]);
+
+        $this->actingAs($user)->put(route('biolink.items.update', $item), [
+            'title' => 'Sekarang kontak',
+            'type' => 'contact',
+            'contact_email' => 'halo@example.com',
+        ])->assertRedirect();
+
+        $this->assertNull($item->refresh()->url);
+    }
+
+    public function test_link_item_keeps_the_submitted_url(): void
+    {
+        $user = $this->biolinkUser();
+
+        $this->actingAs($user)->post(route('biolink.items.store'), [
+            'title' => 'Situs saya',
+            'type' => 'link',
+            'url' => 'https://situssaya.test/halaman',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->assertSame(
+            'https://situssaya.test/halaman',
+            $user->biolink->items()->first()->url
+        );
+    }
+
+    public function test_links_page_hides_the_url_for_contact_items(): void
+    {
+        $user = $this->biolinkUser();
+        // A stray URL left behind by the old donate item type. The sidebar has
+        // its own donate link, so this uses a URL unique to the item.
+        $user->biolink->items()->create([
+            'title' => 'Kontak saya',
+            'type' => 'contact',
+            'url' => 'https://url-nyasar.test/kontak',
+            'content' => ['email' => 'halo@example.com'],
+            'order' => 1,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('biolink.links'))
+            ->assertOk()
+            ->assertSee('Kontak saya')
+            ->assertDontSee('url-nyasar.test');
+    }
+
+    public function test_item_form_renders_a_single_url_input(): void
+    {
+        $user = $this->biolinkUser();
+
+        $html = $this->actingAs($user)->get(route('biolink.links'))->assertOk()->getContent();
+
+        // Duplicate inputs named "url" made the last (empty) one win on submit.
+        $this->assertSame(1, substr_count($html, 'name="url"'));
+    }
+
     public function test_update_item_preserves_type_and_content(): void
     {
         $user = $this->biolinkUser();
