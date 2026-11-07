@@ -18,6 +18,29 @@ Artisan::command('inspire', function () {
 
 /*
 |--------------------------------------------------------------------------
+| mail:test / beznlink:test-mail
+|--------------------------------------------------------------------------
+| Menguji konektivitas mail server (SMTP / Brevo / Mailgun / dsb.)
+|   php artisan mail:test target@example.com
+*/
+Artisan::command('mail:test {email}', function (string $email) {
+    $this->info("Mengirim email uji coba ke {$email} via driver '".config('mail.default')."'...");
+    try {
+        \Illuminate\Support\Facades\Mail::to($email)->send(new \App\Mail\TestEmailMail('CLI Tester'));
+        $this->info("✓ Sukses: Email berhasil dikirim ke {$email}!");
+        return Command::SUCCESS;
+    } catch (\Throwable $e) {
+        $this->error("✗ Gagal: " . $e->getMessage());
+        return Command::FAILURE;
+    }
+})->purpose('Uji coba pengiriman email dari server ke alamat tujuan');
+
+Artisan::command('beznlink:test-mail {email}', function (string $email) {
+    return $this->call('mail:test', ['email' => $email]);
+})->purpose('Alias untuk mail:test');
+
+/*
+|--------------------------------------------------------------------------
 | Perawatan terjadwal (dijalankan service `scheduler` di docker-compose)
 |--------------------------------------------------------------------------
 */

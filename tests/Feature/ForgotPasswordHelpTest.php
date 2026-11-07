@@ -36,10 +36,11 @@ class ForgotPasswordHelpTest extends TestCase
             ->assertSee('Admin akan mereset');
     }
 
-    public function test_login_page_has_no_forgot_password_link(): void
+    public function test_login_page_has_forgot_password_link(): void
     {
         $this->get(route('login'))
             ->assertOk()
-            ->assertDontSee('/forgot-password');
+            ->assertSee(route('password.request'))
+            ->assertSee('Lupa password?');
     }
 }

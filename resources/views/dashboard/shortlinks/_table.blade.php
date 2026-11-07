@@ -3,13 +3,13 @@
 <div x-data class="overflow-x-auto">
     <table class="min-w-full divide-y divide-ink-800">
         <thead>
-            <tr class="table-head text-left text-xs uppercase tracking-wider">
-                <th class="px-3 py-3 font-medium">Short Link</th>
-                <th class="hidden px-3 py-3 font-medium md:table-cell">Tujuan</th>
-                <th class="px-3 py-3 font-medium">Clicks</th>
-                <th class="px-3 py-3 font-medium">Status</th>
-                <th class="px-3 py-3 font-medium">QR</th>
-                <th class="px-3 py-3 text-right font-medium">Aksi</th>
+            <tr class="text-left text-xs font-medium text-ink-400">
+                <th class="px-3 py-3">Short Link</th>
+                <th class="hidden px-3 py-3 md:table-cell">Tujuan</th>
+                <th class="px-3 py-3">Klik</th>
+                <th class="px-3 py-3">Status</th>
+                <th class="px-3 py-3">QR</th>
+                <th class="px-3 py-3 text-right">Aksi</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-ink-800">

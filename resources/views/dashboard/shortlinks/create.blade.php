@@ -41,7 +41,7 @@
                             <option value="">{{ \App\Support\SiteSettings::baseHost() }} (default)</option>
                             @foreach ($domains as $domain)
                                 <option value="{{ $domain->id }}" @selected(old('domain_id') == $domain->id)>
-                                    {{ $domain->host }}@if (! $domain->isSystem()) · domain kamu @endif
+                                    {{ $domain->host }}
                                 </option>
                             @endforeach
                         </select>

@@ -30,7 +30,8 @@ class UsernameReuseTest extends TestCase
             'email' => 'baru@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
-        ])->assertRedirect(route('dashboard', absolute: false));
+        ])->assertRedirect(route('register.verify.create', absolute: false))
+          ->assertSessionHasNoErrors();
     }
 
     public function test_username_is_available_after_admin_deletes_user(): void
@@ -54,7 +55,8 @@ class UsernameReuseTest extends TestCase
             'email' => 'baru@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
-        ])->assertRedirect(route('dashboard', absolute: false));
+        ])->assertRedirect(route('register.verify.create', absolute: false))
+          ->assertSessionHasNoErrors();
     }
 
     /**

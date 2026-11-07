@@ -1,6 +1,6 @@
 @extends('public._layout', [
-    'title' => 'Ketentuan Layanan — BeznLink',
-    'description' => 'Ketentuan penggunaan BeznLink: tanggung jawab pengguna, larangan penyalahgunaan, penangguhan akun, batasan tanggung jawab, dan mekanisme pelaporan.',
+    'title' => 'Ketentuan Layanan — mysrc.me',
+    'description' => 'Ketentuan penggunaan mysrc.me: tanggung jawab pengguna, larangan penyalahgunaan, penangguhan akun, batasan tanggung jawab, dan mekanisme pelaporan.',
 ])
 
 @section('content')
@@ -9,16 +9,16 @@
     <p class="mt-2 text-sm text-gray-400">Terakhir diperbarui: {{ date('d F Y') }}</p>
 
     <div class="prose prose-sm mt-8 max-w-none dark:prose-invert">
-        <p><strong>BeznLink adalah produk dari Bezn Project</strong> (beznproject.com, <a href="mailto:support@beznproject.com">support@beznproject.com</a>). Dengan mendaftar dan menggunakan BeznLink, kamu setuju untuk terikat pada ketentuan berikut. Mohon dibaca dengan saksama.</p>
+        <p><strong>mysrc.me adalah produk dari Bezn Project</strong> (beznproject.com, <a href="mailto:support@beznproject.com">support@beznproject.com</a>). Dengan mendaftar dan menggunakan mysrc.me, kamu setuju untuk terikat pada ketentuan berikut. Mohon dibaca dengan saksama.</p>
 
         <h2>1. Penggunaan Layanan</h2>
-        <p>BeznLink menyediakan layanan pemendek tautan (shortlink) dan halaman biolink. Kamu bertanggung jawab penuh atas konten dan tautan yang kamu buat. Kami tidak dapat memantau setiap tautan secara langsung, karena itu laporan dari pengguna sangat kami andalkan untuk menjaga keamanan bersama.</p>
+        <p>mysrc.me menyediakan layanan pemendek tautan (shortlink) dan halaman biolink. Kamu bertanggung jawab penuh atas konten dan tautan yang kamu buat. Kami tidak dapat memantau setiap tautan secara langsung, karena itu laporan dari pengguna sangat kami andalkan untuk menjaga keamanan bersama.</p>
 
         <h2>2. Akun</h2>
         <p>Kamu wajib memberikan informasi yang benar saat mendaftar (nama lengkap, username, email). Kamu bertanggung jawab menjaga kerahasiaan password dan seluruh aktivitas pada akunmu.</p>
 
         <h2>3. Larangan</h2>
-        <p>Kamu <strong>dilarang</strong> menggunakan BeznLink untuk:</p>
+        <p>Kamu <strong>dilarang</strong> menggunakan mysrc.me untuk:</p>
         <ul>
             <li>Menyebarkan malware, virus, atau perangkat lunak berbahaya;</li>
             <li>Phishing, penipuan, atau pencurian identitas;</li>
@@ -38,14 +38,14 @@
         <h2>5. Pelaporan Penyalahgunaan</h2>
         <p>Jika kamu menemukan tautan atau akun yang melanggar ketentuan ini, silakan laporkan melalui <a href="{{ route('report') }}">halaman laporan</a> atau kirim email ke <a href="mailto:support@beznproject.com">support@beznproject.com</a>. Setiap laporan akan kami tinjau.</p>
 
-        <h2>6. Donasi &amp; Custom Domain</h2>
-        <p>BeznLink gratis untuk seluruh fitur inti. Donasi adalah tindakan <strong>sukarela</strong> untuk mendukung pengembangan; sebagai ucapan terima kasih, donatur dapat mengajukan <strong>custom domain</strong> lewat alur "Req Domain" di dashboard. Custom domain <strong>bukan</strong> produk berbayar dengan jaminan layanan: permintaan ditinjau oleh tim Bezn Project, dan domain hanya aktif setelah verifikasi DNS oleh kamu berhasil. Kami tidak menjanjikan domain tertentu dapat disetujui atau diaktifkan.</p>
+        <h2>6. Donasi</h2>
+        <p>mysrc.me gratis untuk seluruh fitur inti. Donasi adalah tindakan <strong>sukarela</strong> untuk mendukung operasional dan pengembangan platform.</p>
 
         <h2>7. Iklan di Halaman Pengalihan</h2>
-        <p>BeznLink dapat menampilkan <strong>iklan dari pihak ketiga pada halaman pengalihan (splash)</strong> — yaitu halaman perantara yang muncul sesaat sebelum kamu diarahkan ke tautan tujuan. Iklan tidak ditampilkan di beranda, dashboard, halaman biolink, atau halaman lain selain halaman pengalihan. Penyedia iklan dapat memasang cookie di perangkat kamu saat halaman pengalihan dimuat; rinciannya dijelaskan dalam <a href="{{ route('privacy') }}">Kebijakan Privasi</a>. Dengan menggunakan layanan, kamu menyetujui penayangan iklan tersebut.</p>
+        <p>mysrc.me dapat menampilkan <strong>iklan dari pihak ketiga pada halaman pengalihan (splash)</strong> — yaitu halaman perantara yang muncul sesaat sebelum kamu diarahkan ke tautan tujuan. Iklan tidak ditampilkan di beranda, dashboard, halaman biolink, atau halaman lain selain halaman pengalihan. Penyedia iklan dapat memasang cookie di perangkat kamu saat halaman pengalihan dimuat; rinciannya dijelaskan dalam <a href="{{ route('privacy') }}">Kebijakan Privasi</a>. Dengan menggunakan layanan, kamu menyetujui penayangan iklan tersebut.</p>
 
         <h2>8. Batasan Tanggung Jawab</h2>
-        <p>Layanan disediakan <strong>"sebagaimana adanya"</strong>, tanpa jaminan apa pun (termasuk tanpa jaminan ketersediaan atau kesesuaian untuk tujuan tertentu). BeznLink tidak bertanggung jawab atas kerugian langsung maupun tidak langsung yang timbul dari penggunaan layanan, tautan yang dibuat pengguna, atau gangguan layanan apa pun. Sejauh diizinkan hukum, total tanggung jawab Bezn Project atas semua klaim dibatasi pada jumlah yang benar-benar kamu bayarkan kepada kami (donasi) dalam 12 bulan terakhir.</p>
+        <p>Layanan disediakan <strong>"sebagaimana adanya"</strong>, tanpa jaminan apa pun (termasuk tanpa jaminan ketersediaan atau kesesuaian untuk tujuan tertentu). mysrc.me tidak bertanggung jawab atas kerugian langsung maupun tidak langsung yang timbul dari penggunaan layanan, tautan yang dibuat pengguna, atau gangguan layanan apa pun. Sejauh diizinkan hukum, total tanggung jawab Bezn Project atas semua klaim dibatasi pada jumlah yang benar-benar kamu bayarkan kepada kami (donasi) dalam 12 bulan terakhir.</p>
 
         <h2>9. Ganti Rugi oleh Pengguna</h2>
         <p>Kamu setuju untuk membebaskan dan melindungi Bezn Project beserta staf, afiliasi, dan mitranya dari segala tuntutan, kerugian, atau biaya (termasuk biaya hukum yang wajar) yang timbul karena: (a) konten atau tautan yang kamu buat, (b) pelanggaran ketentuan ini, atau (c) pelanggaran hak pihak ketiga oleh kamu.</p>
@@ -60,7 +60,7 @@
         <p>Ketentuan ini diatur oleh hukum Republik Indonesia (termasuk UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi). Sengketa diselesaikan terlebih dahulu secara musyawarah, dan bila tidak tercapai, melalui pengadilan yang berwenang di Indonesia.</p>
 
         <h2>13. Kontak</h2>
-        <p>BeznLink dikembangkan dan dikelola oleh <strong>Bezn Project</strong>. Ada pertanyaan? Hubungi kami di <a href="mailto:support@beznproject.com">support@beznproject.com</a>.</p>
+        <p>mysrc.me dikembangkan dan dikelola oleh <strong>Bezn Project</strong>. Ada pertanyaan? Hubungi kami di <a href="mailto:support@beznproject.com">support@beznproject.com</a>.</p>
     </div>
 
     <div class="mt-10 flex gap-3">

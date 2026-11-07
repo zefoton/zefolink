@@ -15,8 +15,6 @@ class PricingDonateTest extends TestCase
         $this->get(route('pricing'))
             ->assertOk()
             ->assertSee('Donasi')
-            ->assertSee('custom domain')
-            ->assertSee('Ajukan Domain Kustom')
             ->assertSee('teer.id/beznproject')
             ->assertSee('Donasi Sekarang');
     }
@@ -59,18 +57,6 @@ class PricingDonateTest extends TestCase
 
         $this->get(route('shortlink.redirect', $link->short_code))
             ->assertOk()
-            ->assertSee('teer.id/beznproject')
-            ->assertSee('Dukung BeznLink');
-    }
-
-    public function test_dashboard_sidebar_links_to_donation(): void
-    {
-        $user = User::factory()->create(['username' => 'sidb']);
-
-        $this->actingAs($user)
-            ->get(route('dashboard'))
-            ->assertOk()
-            ->assertSee('teer.id/beznproject')
-            ->assertSee('Donasi');
+            ->assertSee('teer.id/beznproject');
     }
 }

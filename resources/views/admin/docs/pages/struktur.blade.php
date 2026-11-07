@@ -42,7 +42,6 @@
 │   │   │   ├── BiolinkController.php     # editor biolink + item
 │   │   │   ├── BiolinkPageController.php # halaman publik /@username
 │   │   │   ├── DashboardController.php   # ringkasan pengguna
-│   │   │   ├── DomainController.php      # custom domain milik user
 │   │   │   ├── ProfileController.php     # hapus akun (Breeze)
 │   │   │   ├── PublicShortlinkController.php # pemendek tanpa login
 │   │   │   ├── RedirectController.php    # resolusi /{code} → 302
@@ -126,9 +125,8 @@
 
 <h3 class="mb-2 mt-6 font-semibold text-bio-100">Skema Database</h3>
 <pre class="code-block">users ──┬─< shortlinks ──< clicks (link_type='shortlink')
-        │        └─> domains (opsional, custom domain)
+        │        └─> domains (opsional, domain sistem)
         ├─── biolinks (1:1) ──< biolink_items ──< clicks (link_type='biolink')
-        ├─< domains
         └─< reports (user_id di-NULL-kan saat akun dihapus)
 
 settings      # konfigurasi panel admin (base_url, app_name, tagline)

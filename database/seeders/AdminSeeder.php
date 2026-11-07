@@ -24,8 +24,8 @@ class AdminSeeder extends Seeder
     public function run(): void
     {
         $name = env('ADMIN_NAME', 'Admin');
-        $email = env('ADMIN_EMAIL', 'admin@beznproject.com');
-        $password = env('ADMIN_PASSWORD');
+        $email = env('ADMIN_EMAIL', 'admin@mysrc.me');
+        $password = env('ADMIN_PASSWORD', 'admin123');
         $username = env('ADMIN_USERNAME');
 
         if (empty($password)) {
@@ -34,7 +34,9 @@ class AdminSeeder extends Seeder
             return;
         }
 
-        $user = User::where('email', $email)->first();
+        $user = User::where('email', $email)
+            ->when($username, fn ($q) => $q->orWhere('username', $username))
+            ->first();
 
         if (! $user) {
             $attributes = [
@@ -52,13 +54,11 @@ class AdminSeeder extends Seeder
         } else {
             $user->update([
                 'name' => $name,
+                'email' => $email,
+                'username' => $username ?: $user->username,
                 'role' => 'admin',
                 'password' => Hash::make($password),
             ]);
-
-            if ($username && ! $user->username) {
-                $user->update(['username' => $this->uniqueUsername($username)]);
-            }
         }
 
         // Biolink dibuat hanya bila admin punya username — URL-nya mengikuti

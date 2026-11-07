@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Concerns\DomainContext;
 use App\Models\Biolink;
 use App\Models\BiolinkItem;
 use App\Services\AnalyticsExportService;
@@ -16,8 +15,6 @@ use Illuminate\Validation\Rule;
 
 class BiolinkController extends Controller
 {
-    use DomainContext;
-
     public function __construct(protected AnalyticsService $analytics) {}
 
     /**
@@ -26,8 +23,7 @@ class BiolinkController extends Controller
     public function edit(Request $request)
     {
         $user = $request->user();
-        $ctx = $this->domainContext($user);
-        $biolink = $ctx['biolink'];
+        $biolink = $user->biolink;
 
         // Pre-resolve appearance colors so the settings editor can render
         // swatches / pickers with the currently-saved values. Defaults live in
@@ -39,7 +35,8 @@ class BiolinkController extends Controller
         $textColor = $biolink?->text_color ?: BiolinkTheme::defaultText($biolink);
         $theme = $biolink?->theme ?? 'classic';
 
-        return view('dashboard.biolink.settings', $ctx + [
+        return view('dashboard.biolink.settings', [
+            'biolink' => $biolink,
             'bgColor' => $bgColor,
             'secondary' => $secondary,
             'btnColor' => $btnColor,

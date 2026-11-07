@@ -2,7 +2,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
             <h2 class="text-lg font-semibold">Dokumentasi Developer</h2>
-            <p class="text-sm text-gray-400">Panduan teknis BeznLink — sinkron dengan <code class="font-mono">docs-dev/README.md</code>.</p>
+            <p class="text-sm text-gray-400">Panduan teknis mysrc.me — sinkron dengan <code class="font-mono">docs-dev/README.md</code>.</p>
         </div>
         <span class="badge bg-morph-900/40 text-morph-300 border border-morph-700">{{ count($pages) }} topik</span>
     </div>

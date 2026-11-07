@@ -82,7 +82,7 @@ class Shortlink extends Model
 
     /**
      * The base domain used to build this link's short URL. Prefers an attached
-     * custom domain, then falls back to the system-wide configured base URL.
+     * domain, then falls back to the system-wide configured base URL.
      */
     public function baseUrl(): string
     {

@@ -2,19 +2,15 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminAdController;
-use App\Http\Controllers\AdminDomainRequestController;
 use App\Http\Controllers\BiolinkController;
 use App\Http\Controllers\BiolinkPageController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\DomainController;
-use App\Http\Controllers\DomainRequestController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicShortlinkController;
 use App\Http\Controllers\RedirectController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShortlinkController;
-use App\Http\Controllers\UserDomainController;
 use App\Support\SiteSettings;
 use Illuminate\Support\Facades\Route;
 
@@ -24,23 +20,20 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 // Landing page with the public shortener — the first page visitors see.
-// Public marketing pages carry `resolve-custom-domain` so custom/foreign hosts
-// never serve the site: verified biolink-target domains render the biolink at
-// the root, everything else bounces to the primary domain.
 Route::view('/', 'public.home')
-    ->middleware(['resolve-custom-domain', 'track-visit'])->name('home');
+    ->middleware('track-visit')->name('home');
 Route::redirect('/home', '/');
-Route::view('/privacy', 'public.privacy')->middleware(['resolve-custom-domain', 'track-visit'])->name('privacy');
-Route::view('/terms', 'public.terms')->middleware(['resolve-custom-domain', 'track-visit'])->name('terms');
-Route::view('/docs', 'public.docs')->middleware(['resolve-custom-domain', 'track-visit'])->name('docs');
-Route::view('/contact', 'public.contact')->middleware(['resolve-custom-domain', 'track-visit'])->name('contact');
-Route::view('/pricing', 'public.pricing')->middleware(['resolve-custom-domain', 'track-visit'])->name('pricing');
-Route::view('/bio', 'public.bio')->middleware(['resolve-custom-domain', 'track-visit'])->name('bio');
-Route::view('/changelog', 'public.changelog')->middleware(['resolve-custom-domain', 'track-visit'])->name('changelog');
-Route::get('/report', [ReportController::class, 'create'])->middleware(['resolve-custom-domain', 'track-visit'])->name('report');
+Route::view('/privacy', 'public.privacy')->middleware('track-visit')->name('privacy');
+Route::view('/terms', 'public.terms')->middleware('track-visit')->name('terms');
+Route::view('/docs', 'public.docs')->middleware('track-visit')->name('docs');
+Route::view('/contact', 'public.contact')->middleware('track-visit')->name('contact');
+Route::view('/pricing', 'public.pricing')->middleware('track-visit')->name('pricing');
+Route::view('/bio', 'public.bio')->middleware('track-visit')->name('bio');
+Route::view('/changelog', 'public.changelog')->middleware('track-visit')->name('changelog');
+Route::get('/report', [ReportController::class, 'create'])->middleware('track-visit')->name('report');
 Route::post('/report', [ReportController::class, 'store'])->name('report.store')
     ->middleware('throttle:30,1');
-Route::get('/report/bug', [ReportController::class, 'createBug'])->middleware(['resolve-custom-domain', 'track-visit'])->name('report.bug');
+Route::get('/report/bug', [ReportController::class, 'createBug'])->middleware('track-visit')->name('report.bug');
 Route::post('/report/bug', [ReportController::class, 'storeBug'])->name('report.bug.store')
     ->middleware('throttle:30,1');
 
@@ -54,7 +47,7 @@ Route::get('/sitemap.xml', function () {
     return response()
         ->view('public.sitemap', compact('base', 'pages', 'loc', 'lastmod'))
         ->header('Content-Type', 'application/xml; charset=utf-8');
-})->middleware('resolve-custom-domain')->name('sitemap');
+})->name('sitemap');
 
 // Public (no-login) shortlink creation from the homepage.
 Route::post('/shorten', [PublicShortlinkController::class, 'store'])
@@ -81,13 +74,6 @@ Route::middleware(['auth', 'user-dashboard'])->group(function () {
     Route::get('/dashboard/reports', [DashboardController::class, 'reports'])->name('reports.index');
     Route::post('/dashboard/reports', [DashboardController::class, 'storeReport'])->name('reports.store');
 
-    // Custom domain requests (Req Domain)
-    Route::get('/dashboard/domain-requests', [DomainRequestController::class, 'index'])->name('domain-requests.index');
-    Route::get('/dashboard/domain-requests/create', [DomainRequestController::class, 'create'])->name('domain-requests.create');
-    Route::post('/dashboard/domain-requests', [DomainRequestController::class, 'store'])->name('domain-requests.store');
-    Route::get('/dashboard/domain-requests/{domainRequest}', [DomainRequestController::class, 'show'])->name('domain-requests.show');
-    Route::post('/dashboard/domain-requests/{domainRequest}/verify', [DomainRequestController::class, 'verify'])->name('domain-requests.verify');
-
     // Shortlinks
     Route::get('/dashboard/shortlinks', [ShortlinkController::class, 'index'])->name('shortlinks.index');
     Route::get('/dashboard/shortlinks/create', [ShortlinkController::class, 'create'])->name('shortlinks.create');
@@ -98,15 +84,6 @@ Route::middleware(['auth', 'user-dashboard'])->group(function () {
     Route::delete('/dashboard/shortlinks/{shortlink}', [ShortlinkController::class, 'destroy'])->name('shortlinks.destroy');
     Route::get('/dashboard/shortlinks/{shortlink}/analytics', [ShortlinkController::class, 'analytics'])->name('shortlinks.analytics');
     Route::get('/dashboard/shortlinks/{shortlink}/export', [ShortlinkController::class, 'export'])->name('shortlinks.export');
-
-    // Custom domains (admin only — custom domain untuk user belum dirilis)
-    Route::middleware('admin')->group(function () {
-        Route::get('/dashboard/domains', [DomainController::class, 'index'])->name('domains.index');
-        Route::post('/dashboard/domains', [DomainController::class, 'store'])->name('domains.store');
-        Route::post('/dashboard/domains/{domain}/verify', [DomainController::class, 'verify'])->name('domains.verify');
-        Route::post('/dashboard/domains/{domain}/set-primary', [DomainController::class, 'setPrimary'])->name('domains.set-primary');
-        Route::delete('/dashboard/domains/{domain}', [DomainController::class, 'destroy'])->name('domains.destroy');
-    });
 
     // Biolink
     Route::get('/dashboard/biolink', [BiolinkController::class, 'edit'])->name('biolink.edit');
@@ -120,12 +97,6 @@ Route::middleware(['auth', 'user-dashboard'])->group(function () {
     Route::get('/dashboard/biolink/preview', [BiolinkController::class, 'preview'])->name('biolink.preview');
     Route::get('/dashboard/biolink/analytics', [BiolinkController::class, 'analytics'])->name('biolink.analytics');
     Route::get('/dashboard/biolink/analytics/export', [BiolinkController::class, 'export'])->name('biolink.analytics.export');
-
-    // User self-service domain management (biolink access domains + custom domain)
-    Route::get('/dashboard/domains/my', [UserDomainController::class, 'index'])->name('user-domains.index');
-    Route::post('/dashboard/domains/my/select', [UserDomainController::class, 'selectBiolinkDomain'])->name('user-domains.select-biolink-domain');
-    Route::put('/dashboard/domains/my/{domain}/target', [UserDomainController::class, 'updateTarget'])->name('user-domains.update-target');
-    Route::delete('/dashboard/domains/my/{domain}', [UserDomainController::class, 'destroy'])->name('user-domains.destroy');
 
     // Logs (login + activity audit trail, tab-based)
     Route::get('/dashboard/logs', [DashboardController::class, 'logs'])->name('dashboard.logs');
@@ -169,10 +140,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::put('/shortlinks/{shortlink}', [AdminController::class, 'updateShortlink'])->name('shortlinks.update');
     Route::delete('/shortlinks/{shortlink}', [AdminController::class, 'destroyShortlink'])->name('shortlinks.destroy');
 
-    // System domains (base URL / custom domains for users)
+    // System domains (base URL / system domains)
     Route::get('/domains', [AdminController::class, 'domains'])->name('domains');
     Route::post('/domains', [AdminController::class, 'storeDomain'])->name('domains.store');
-    Route::put('/domains/cname-target', [AdminController::class, 'updateCnameTarget'])->name('domains.cname-target');
     Route::put('/domains/{domain}', [AdminController::class, 'updateDomain'])->name('domains.update');
     Route::post('/domains/{domain}/set-primary', [AdminController::class, 'setPrimaryDomain'])->name('domains.set-primary');
     Route::post('/domains/{domain}/verify', [AdminController::class, 'verifyDomain'])->name('domains.verify');
@@ -184,16 +154,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::put('/reports/{report}', [AdminController::class, 'updateReport'])->name('reports.update');
     Route::delete('/reports/{report}', [AdminController::class, 'destroyReport'])->name('reports.destroy');
 
-    // Custom domain requests (Req Domain) — accept/decline + email
-    Route::get('/domain-requests', [AdminDomainRequestController::class, 'index'])->name('domain-requests');
-    Route::get('/domain-requests/{domainRequest}', [AdminDomainRequestController::class, 'show'])->name('domain-requests.show');
-    Route::post('/domain-requests/{domainRequest}/accept', [AdminDomainRequestController::class, 'accept'])->name('domain-requests.accept');
-    Route::post('/domain-requests/{domainRequest}/decline', [AdminDomainRequestController::class, 'decline'])->name('domain-requests.decline');
-    Route::delete('/domain-requests/{domainRequest}', [AdminDomainRequestController::class, 'destroy'])->name('domain-requests.destroy');
-
     // Settings
     Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
     Route::put('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
+    Route::put('/settings/mail', [AdminController::class, 'updateMailSettings'])->name('settings.mail');
+    Route::post('/settings/test-email', [AdminController::class, 'sendTestEmail'])->name('settings.test-email');
 
     // Ads management
     Route::get('/ads', [AdminAdController::class, 'index'])->name('ads');

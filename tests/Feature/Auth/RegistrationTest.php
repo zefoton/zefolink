@@ -26,7 +26,11 @@ class RegistrationTest extends TestCase
             'password_confirmation' => 'password',
         ]);
 
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('register.verify.create'));
+        $this->assertGuest();
+        $this->assertDatabaseHas('email_otps', [
+            'email' => 'test@example.com',
+            'type' => 'register',
+        ]);
     }
 }

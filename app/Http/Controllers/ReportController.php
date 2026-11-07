@@ -91,7 +91,7 @@ class ReportController extends Controller
                 "Pesan:\n{$report->message}",
                 function ($m) use ($report, $label) {
                     $m->to(self::SUPPORT_EMAIL)
-                        ->subject("[BeznLink] {$label} #{$report->id} - {$report->category}");
+                        ->subject("[mysrc.me] {$label} #{$report->id} - {$report->category}");
                 }
             );
         } catch (\Throwable $e) {

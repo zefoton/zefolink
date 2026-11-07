@@ -136,7 +136,7 @@ class DashboardController extends Controller
                 "Pesan:\n{$report->message}",
                 function ($m) use ($report) {
                     $m->to(self::SUPPORT_EMAIL)
-                        ->subject("[BeznLink] Laporan #{$report->id} - {$report->category}");
+                        ->subject("[mysrc.me] Laporan #{$report->id} - {$report->category}");
                 }
             );
         } catch (\Throwable $e) {

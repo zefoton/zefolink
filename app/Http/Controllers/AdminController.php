@@ -23,6 +23,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -584,10 +585,7 @@ class AdminController extends Controller
 
     public function domains(Request $request)
     {
-        // Halaman ini khusus domain sistem (dikelola admin). Domain milik user
-        // dikelola lewat /admin/domain-requests (Domain User).
-        $domains = Domain::with('user')
-            ->whereNull('user_id')
+        $domains = Domain::query()
             ->when(
                 $request->string('search')->toString(),
                 fn ($query, $search) => $query->whereLike('host', "%{$search}%")
@@ -598,30 +596,7 @@ class AdminController extends Controller
 
         return view('admin.domains', [
             'domains' => $domains,
-            'cnameTarget' => SiteSettings::cnameTarget(),
-            'configuredCnameTarget' => (string) SiteSettings::get('cname_target', ''),
         ]);
-    }
-
-    /**
-     * "Domain verifikasi" — the CNAME target users must point their custom
-     * domain at (shown in the Req Domain guide + used by DNS verification).
-     * Stored in the settings table so the admin can edit it from the panel;
-     * falls back to SHORTLINK_CNAME_TARGET, then to the base-URL host.
-     */
-    public function updateCnameTarget(Request $request): RedirectResponse
-    {
-        $data = $request->validate([
-            'cname_target' => ['nullable', 'string', 'max:255', 'regex:#^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$#i'],
-        ], [
-            'cname_target.regex' => 'Isi hostname polos tanpa skema, mis. origin.bezn.me.',
-        ]);
-
-        $value = trim((string) ($data['cname_target'] ?? ''));
-
-        SiteSettings::set('cname_target', $value !== '' ? rtrim(strtolower($value), '/') : '');
-
-        return back()->with('status', 'Domain verifikasi (target CNAME) berhasil disimpan.');
     }
 
     public function storeDomain(Request $request)
@@ -633,27 +608,15 @@ class AdminController extends Controller
                 Rule::unique('domains', 'host'),
             ],
             'scheme' => ['nullable', Rule::in(['http', 'https'])],
-            'user_id' => ['nullable', 'exists:users,id'],
             'is_primary' => ['nullable', 'boolean'],
-            'target_type' => ['nullable', Rule::in(Domain::TARGETS)],
         ], [
-            'host.regex' => 'Masukkan domain valid tanpa http:// atau path, mis. links.brand.com.',
+            'host.regex' => 'Masukkan domain valid tanpa http:// atau path, mis. mysrc.me.',
             'host.unique' => 'Domain ini sudah terdaftar.',
-            'target_type.in' => 'Pilih salah satu opsi tujuan domain.',
         ]);
 
         $host = Str::lower($data['host']);
         $scheme = $data['scheme'] ?? 'https';
-        $ownerId = $data['user_id'] ?? null;
-        $isSystem = $ownerId === null;
         $isPrimary = $request->boolean('is_primary');
-        $targetType = $data['target_type'] ?? Domain::TARGET_REDIRECT;
-
-        if ($ownerId && Domain::where('user_id', $ownerId)->exists()) {
-            throw ValidationException::withMessages([
-                'user_id' => 'User tersebut sudah memiliki 1 domain. Tiap user maksimal 1 domain — hapus domain lamanya dulu atau gunakan user lain.',
-            ]);
-        }
 
         if ($isPrimary) {
             Domain::clearPrimary();
@@ -662,20 +625,15 @@ class AdminController extends Controller
         Domain::create([
             'host' => $host,
             'scheme' => $scheme,
-            'user_id' => $ownerId,
-            'is_verified' => false, // domain baru selalu butuh verifikasi DNS
+            'is_verified' => false,
             'is_primary' => $isPrimary,
-            'target_type' => $targetType,
         ]);
 
-        $message = "Domain {$host} ditambahkan".($isSystem ? ' sebagai domain sistem.' : '.').' Belum terverifikasi — ikuti langkah verifikasi di bawah.';
-
-        return back()->with('status', $message);
+        return back()->with('status', "Domain sistem {$host} ditambahkan.");
     }
 
     /**
-     * Edit a domain in full: host, scheme, owner, primary flag and the
-     * target_type (biolink vs redirect to the main domain) for user domains.
+     * Edit a system domain: host, scheme, primary flag.
      */
     public function updateDomain(Request $request, Domain $domain)
     {
@@ -686,25 +644,14 @@ class AdminController extends Controller
                 Rule::unique('domains', 'host')->ignore($domain->id),
             ],
             'scheme' => ['nullable', Rule::in(['http', 'https'])],
-            'user_id' => ['nullable', 'exists:users,id'],
             'is_primary' => ['nullable', 'boolean'],
-            'target_type' => ['nullable', Rule::in(Domain::TARGETS)],
         ], [
-            'host.regex' => 'Masukkan domain valid tanpa http:// atau path, mis. links.brand.com.',
+            'host.regex' => 'Masukkan domain valid tanpa http:// atau path, mis. mysrc.me.',
             'host.unique' => 'Domain ini sudah terdaftar.',
-            'target_type.in' => 'Pilih salah satu opsi tujuan domain.',
         ]);
 
         $host = Str::lower($data['host']);
-        $ownerId = $data['user_id'] ?? null;
         $isPrimary = $request->boolean('is_primary');
-        $targetType = $data['target_type'] ?? $domain->target_type ?? Domain::TARGET_REDIRECT;
-
-        if ($ownerId && Domain::where('user_id', $ownerId)->where('id', '!=', $domain->id)->exists()) {
-            throw ValidationException::withMessages([
-                'user_id' => 'User tersebut sudah memiliki 1 domain. Tiap user maksimal 1 domain — hapus domain lamanya dulu atau gunakan user lain.',
-            ]);
-        }
 
         if ($isPrimary) {
             Domain::clearPrimary();
@@ -713,9 +660,7 @@ class AdminController extends Controller
         $domain->update([
             'host' => $host,
             'scheme' => $data['scheme'] ?? $domain->scheme,
-            'user_id' => $ownerId,
             'is_primary' => $isPrimary,
-            'target_type' => $targetType,
         ]);
 
         return back()->with('status', "Domain {$host} diperbarui.");
@@ -836,9 +781,17 @@ class AdminController extends Controller
     {
         return view('admin.settings', [
             'baseUrl' => SiteSettings::baseUrl(),
-            'configuredBaseUrl' => (string) SiteSettings::get('base_url', config('shortlink.base_url')),
+            'configuredBaseUrl' => (string) SiteSettings::get('base_url', ''),
             'appName' => SiteSettings::name(),
             'appTagline' => SiteSettings::tagline(),
+            'mailMailer' => (string) SiteSettings::get('mail_mailer', config('mail.default', 'log')),
+            'mailHost' => (string) SiteSettings::get('mail_host', config('mail.mailers.smtp.host', 'smtp-relay.brevo.com')),
+            'mailPort' => (int) SiteSettings::get('mail_port', config('mail.mailers.smtp.port', 587)),
+            'mailEncryption' => (string) SiteSettings::get('mail_encryption', config('mail.mailers.smtp.encryption', 'tls') ?? 'none'),
+            'mailUsername' => (string) SiteSettings::get('mail_username', config('mail.mailers.smtp.username', '')),
+            'hasMailPassword' => ! empty(SiteSettings::get('mail_password', config('mail.mailers.smtp.password'))),
+            'mailFromAddress' => (string) SiteSettings::get('mail_from_address', config('mail.from.address', 'no-reply@mysrc.me')),
+            'mailFromName' => (string) SiteSettings::get('mail_from_name', config('mail.from.name', SiteSettings::name())),
         ]);
     }
 
@@ -855,6 +808,53 @@ class AdminController extends Controller
         SiteSettings::set('base_url', rtrim($data['base_url'], '/'));
 
         return back()->with('status', 'Pengaturan berhasil disimpan.');
+    }
+
+    public function updateMailSettings(Request $request)
+    {
+        $data = $request->validate([
+            'mail_mailer' => ['required', 'string', 'in:smtp,log'],
+            'mail_host' => ['nullable', 'string', 'max:255'],
+            'mail_port' => ['nullable', 'integer', 'between:1,65535'],
+            'mail_encryption' => ['nullable', 'string', 'in:tls,ssl,none'],
+            'mail_username' => ['nullable', 'string', 'max:255'],
+            'mail_password' => ['nullable', 'string', 'max:255'],
+            'mail_from_address' => ['required', 'email', 'max:255'],
+            'mail_from_name' => ['required', 'string', 'max:120'],
+        ]);
+
+        SiteSettings::set('mail_mailer', $data['mail_mailer']);
+        SiteSettings::set('mail_host', trim($data['mail_host'] ?? ''));
+        SiteSettings::set('mail_port', (int) ($data['mail_port'] ?? 587));
+        SiteSettings::set('mail_encryption', $data['mail_encryption'] ?? 'tls');
+        SiteSettings::set('mail_username', trim($data['mail_username'] ?? ''));
+        if (! empty($data['mail_password'])) {
+            SiteSettings::set('mail_password', $data['mail_password']);
+        }
+        SiteSettings::set('mail_from_address', trim($data['mail_from_address']));
+        SiteSettings::set('mail_from_name', trim($data['mail_from_name']));
+
+        SiteSettings::applyMailConfig();
+
+        return back()->with('status', 'Pengaturan mail server berhasil disimpan.');
+    }
+
+    public function sendTestEmail(Request $request)
+    {
+        $data = $request->validate([
+            'test_email' => ['required', 'email', 'max:255'],
+        ]);
+
+        try {
+            SiteSettings::applyMailConfig();
+            Mail::to($data['test_email'])->send(new \App\Mail\TestEmailMail(auth()->user()->name));
+
+            return back()->with('status', 'Email uji coba berhasil dikirim ke '.$data['test_email'].'! Periksa kotak masuk atau spam.');
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->withErrors(['test_email' => 'Gagal mengirim email: '.$e->getMessage()]);
+        }
     }
 
     /*
@@ -895,7 +895,7 @@ class AdminController extends Controller
         'turnstile' => ['title' => 'Cloudflare Turnstile', 'desc' => 'Captcha tanpa geser, fail-closed.'],
         'admin' => ['title' => 'Akun Admin & Gerbang Setup', 'desc' => 'AdminSeeder, username ≠ email, dan halaman 503.'],
         'smtp' => ['title' => 'Email & Notifikasi', 'desc' => 'Konfigurasi SMTP dan pengiriman email.'],
-        'domain' => ['title' => 'Base URL & Custom Domain', 'desc' => 'Cara kerja domain sistem dan custom domain.'],
+        'domain' => ['title' => 'Base URL & Domain Sistem', 'desc' => 'Cara kerja domain sistem.'],
         'backup' => ['title' => 'Database, Backup & Restore', 'desc' => 'PostgreSQL, skrip cadangan, dan pemulihan.'],
         'deploy' => ['title' => 'Deploy: start.sh & Docker', 'desc' => 'Menjalankan produksi di VPS.'],
         'publik' => ['title' => 'Mode Publik (PORT=80, Cloudflare, Reverse Proxy)', 'desc' => 'Menembus port 80/443 dan di belakang proxy.'],

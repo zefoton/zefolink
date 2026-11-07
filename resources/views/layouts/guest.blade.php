@@ -17,25 +17,20 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="bg-ink-900 font-sans text-ink-50 antialiased">
+    <body class="bg-ink-950 font-sans text-ink-50 antialiased selection:bg-ice-300/20 selection:text-ink-50">
         <div class="relative flex min-h-screen flex-col items-center justify-center px-4 py-12 sm:px-6">
-            {{-- Faint grid, fading out toward the edges --}}
-            <div class="surface-grid pointer-events-none absolute inset-0 opacity-40"
-                 style="mask-image: radial-gradient(ellipse 70% 55% at 50% 40%, #000 20%, transparent 100%);
-                        -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 40%, #000 20%, transparent 100%);"></div>
-
-            <div class="relative z-10 w-full max-w-[400px]">
-                <a href="{{ route('home') }}" class="mb-8 flex flex-col items-center gap-3">
-                    <img src="{{ asset('img/logo.png') }}" alt="{{ $siteName }}" class="h-12 w-12 object-contain">
-                    <span class="text-xl font-semibold tracking-tightest text-ink-50">{{ $siteName }}</span>
+            <div class="relative z-10 w-full max-w-[420px]">
+                <a href="{{ route('home') }}" class="mb-8 flex flex-col items-center gap-2.5">
+                    <img src="{{ asset('img/logo.png') }}" alt="{{ $siteName }}" class="h-10 w-10 object-contain">
+                    <span class="text-lg font-semibold tracking-tight text-ink-50">{{ $siteName }}</span>
                 </a>
 
-                <div class="rounded-card bg-ink-800 p-6 shadow-hairline sm:p-8">
+                <div class="rounded-xl border border-ink-800 bg-ink-900 p-6 sm:p-8">
                     {{ $slot }}
                 </div>
 
                 <p class="mt-8 text-center text-xs text-ink-500">
-                    &copy; {{ date('Y') }} {{ $siteName }} &mdash; URL shortener &amp; biolink.
+                    &copy; {{ date('Y') }} {{ $siteName }} &bull; Link Shortener &amp; Bio Link by <a href="https://beznproject.com" target="_blank" rel="noopener noreferrer" class="font-medium text-ink-400 underline decoration-ink-600 underline-offset-4 hover:text-ink-200">Beznproject</a>
                 </p>
             </div>
         </div>

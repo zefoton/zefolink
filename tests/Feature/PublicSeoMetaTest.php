@@ -33,7 +33,7 @@ class PublicSeoMetaTest extends TestCase
             );
 
             $this->assertNotSame('', $title, "Halaman {$page} tidak punya <title>.");
-            $this->assertNotSame('BeznLink', $title, "Halaman {$page} masih memakai judul fallback.");
+            $this->assertNotSame('mysrc.me', $title, "Halaman {$page} masih memakai judul fallback.");
             $this->assertNotSame('', $description, "Halaman {$page} tidak punya meta description.");
 
             $titles[$page] = $title;

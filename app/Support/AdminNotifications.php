@@ -2,7 +2,6 @@
 
 namespace App\Support;
 
-use App\Models\DomainRequest;
 use App\Models\LoginLog;
 use App\Models\Report;
 use Illuminate\Support\Facades\Cache;
@@ -11,10 +10,8 @@ use Illuminate\Support\Facades\File;
 /**
  * Unread-work counters for the admin sidebar badges.
  *
- * "Unread" means work that still needs an admin: reports that are not resolved
- * and domain requests that are still pending review. Counted in a single query
- * per table and cached, so every admin page render costs at most two queries —
- * and zero on a warm cache. Mutating endpoints call flush().
+ * "Unread" means work that still needs an admin: reports that are not resolved.
+ * Counted in a single query per table and cached.
  */
 class AdminNotifications
 {
@@ -23,7 +20,7 @@ class AdminNotifications
     protected const TTL = 60;
 
     /**
-     * @return array{reports: int, reports_abuse: int, reports_bug: int, domain_requests: int, total: int}
+     * @return array{reports: int, reports_abuse: int, reports_bug: int, errors_today: int, total: int}
      */
     public static function counts(): array
     {
@@ -37,19 +34,14 @@ class AdminNotifications
             $abuse = (int) ($reports['abuse'] ?? 0);
             $bug = (int) ($reports['bug'] ?? 0);
 
-            $domainRequests = DomainRequest::query()
-                ->where('status', DomainRequest::STATUS_PENDING)
-                ->count();
-
             $errorsToday = self::countLogErrorsToday();
 
             return [
                 'reports' => $abuse + $bug,
                 'reports_abuse' => $abuse,
                 'reports_bug' => $bug,
-                'domain_requests' => $domainRequests,
                 'errors_today' => $errorsToday,
-                'total' => $abuse + $bug + $domainRequests,
+                'total' => $abuse + $bug,
             ];
         });
     }

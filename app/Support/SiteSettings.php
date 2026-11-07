@@ -60,36 +60,27 @@ class SiteSettings
     }
 
     /**
-     * The canonical base URL used to build short links. Precedence:
-     *
-     *   1. primary verified system domain
-     *   2. admin "base_url" setting
-     *   3. config('shortlink.base_url') → SHORTLINK_BASE_URL env → APP_URL
+     * The canonical base URL used to build short links and public assets.
+     * Controlled directly from the admin panel (/admin/settings).
+     * Defaults to the current request IP/host, or APP_URL.
      */
     public static function baseUrl(): string
     {
-        try {
-            $primary = Domain::query()
-                ->where('is_primary', true)
-                ->where('is_verified', true)
-                ->whereNull('user_id')
-                ->first();
-        } catch (\Throwable) {
-            // DB not ready yet (e.g. during early boot or when no migrations ran).
-            $primary = null;
-        }
-
-        if ($primary) {
-            return $primary->baseUrl();
-        }
-
         $setting = self::get('base_url');
 
-        if ($setting) {
-            return (string) $setting;
+        if (!empty($setting)) {
+            return rtrim((string) $setting, '/');
         }
 
-        return config('shortlink.base_url') ?: config('app.url', 'http://localhost');
+        try {
+            if (app()->bound('request') && request()?->getHost()) {
+                return rtrim(request()->getSchemeAndHttpHost(), '/');
+            }
+        } catch (\Throwable) {
+            // DB not ready or running in console/testing
+        }
+
+        return rtrim(config('app.url', 'http://127.0.0.1:9090'), '/');
     }
 
     /**
@@ -98,35 +89,6 @@ class SiteSettings
     public static function baseHost(): string
     {
         return (string) preg_replace('#^https?://#', '', self::baseUrl());
-    }
-
-    /**
-     * The CNAME target users must point their custom domain at. Shown in the
-     * Req Domain guide and used by live DNS verification. Precedence:
-     *
-     *   1. admin "cname_target" setting (edited on the admin Domains page)
-     *   2. config('shortlink.cname_target') → SHORTLINK_CNAME_TARGET env
-     *   3. the host of the effective base URL
-     *
-     * When the main domain sits behind a CDN such as Cloudflare, set an alias
-     * DNS-only host that resolves straight to the origin (e.g. "origin.bezn.me")
-     * so custom domains reach the app instead of the CDN edge (Error 1014).
-     */
-    public static function cnameTarget(): string
-    {
-        $setting = self::get('cname_target');
-
-        if ($setting) {
-            return strtolower((string) preg_replace('#^https?://#', '', $setting));
-        }
-
-        $configured = config('shortlink.cname_target');
-
-        if ($configured) {
-            return strtolower((string) preg_replace('#^https?://#', '', $configured));
-        }
-
-        return self::baseHost();
     }
 
     /**
@@ -154,5 +116,49 @@ class SiteSettings
     public static function tagline(): string
     {
         return (string) self::get('app_tagline', '');
+    }
+
+    /**
+     * Apply dynamic mail server configuration stored in settings.
+     */
+    public static function applyMailConfig(): void
+    {
+        $mailer = self::get('mail_mailer');
+        if (! $mailer) {
+            return;
+        }
+
+        config(['mail.default' => $mailer]);
+
+        if ($mailer === 'smtp') {
+            $encryption = self::get('mail_encryption');
+            if ($encryption === 'none' || $encryption === 'null' || empty($encryption)) {
+                $encryption = null;
+            }
+
+            config([
+                'mail.mailers.smtp.host' => self::get('mail_host', config('mail.mailers.smtp.host')),
+                'mail.mailers.smtp.port' => (int) self::get('mail_port', config('mail.mailers.smtp.port', 587)),
+                'mail.mailers.smtp.encryption' => $encryption,
+                'mail.mailers.smtp.username' => self::get('mail_username', config('mail.mailers.smtp.username')),
+                'mail.mailers.smtp.password' => self::get('mail_password', config('mail.mailers.smtp.password')),
+            ]);
+        }
+
+        if ($fromAddress = self::get('mail_from_address')) {
+            config(['mail.from.address' => $fromAddress]);
+        }
+
+        if ($fromName = self::get('mail_from_name')) {
+            config(['mail.from.name' => $fromName]);
+        }
+
+        if (app()->bound('mail.manager')) {
+            try {
+                \Illuminate\Support\Facades\Mail::purge();
+            } catch (\Throwable) {
+                // Ignore if not initialized yet
+            }
+        }
     }
 }

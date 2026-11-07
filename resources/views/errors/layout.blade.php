@@ -12,7 +12,7 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" href="/favicon.ico">
-    <title>@yield('title') — BeznLink</title>
+    <title>@yield('title') — mysrc.me</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; }
         body { margin: 0; min-height: 100vh; display: grid; place-items: center;
@@ -40,7 +40,7 @@
     <div class="wrap">
         <a href="{{ url('/') }}" class="badge">
             <img src="/img/logo.png" alt="" class="badge-logo">
-            BeznLink
+            mysrc.me
         </a>
         <p class="code">@yield('code')</p>
         <h1>@yield('heading')</h1>

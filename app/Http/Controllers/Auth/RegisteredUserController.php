@@ -3,12 +3,13 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Mail\RegisterOtpMail;
 use App\Models\User;
-use Illuminate\Auth\Events\Registered;
+use App\Services\OtpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -49,11 +50,12 @@ class RegisteredUserController extends Controller
     }
 
     /**
-     * Handle an incoming registration request.
+     * Handle an incoming registration request: validate details, generate OTP,
+     * send verification email, and redirect to OTP verification screen.
      *
      * @throws ValidationException
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, OtpService $otpService): RedirectResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -66,24 +68,27 @@ class RegisteredUserController extends Controller
         ]);
 
         $username = strtolower($validated['username']);
+        $email = $validated['email'];
 
-        $user = User::create([
+        $payload = [
             'name' => $validated['name'],
             'username' => $username,
-            'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'role' => 'user',
-        ]);
+        ];
 
-        // Auto-provision a biolink; its public URL follows users.username.
-        $user->biolink()->create([
-            'display_name' => $validated['name'],
-        ]);
+        $code = $otpService->generate($email, OtpService::TYPE_REGISTER, $payload);
 
-        event(new Registered($user));
+        try {
+            Mail::to($email)->send(new RegisterOtpMail($code));
+        } catch (\Throwable $e) {
+            report($e);
+            throw ValidationException::withMessages([
+                'email' => 'Gagal mengirim email verifikasi: '.$e->getMessage().'. Periksa mail server Anda.',
+            ]);
+        }
 
-        Auth::login($user);
+        $request->session()->put('register_email', $email);
 
-        return redirect(route('dashboard', absolute: false));
+        return redirect()->route('register.verify.create')->with('status', 'Kode verifikasi 6 digit telah dikirimkan ke '.$email.'. Silakan masukkan kode OTP untuk menyelesaikan pendaftaran.');
     }
 }

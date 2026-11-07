@@ -11,13 +11,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
 
-<div class="relative min-h-screen w-full overflow-hidden px-4 py-12 bg-ink-900 font-['Poppins'] text-ink-50">
+<div class="relative min-h-screen w-full overflow-hidden px-4 py-12 bg-ink-950 font-['Poppins'] text-ink-50">
     <div class="relative mx-auto flex max-w-md flex-col items-center text-center">
-        <div class="mb-5 h-24 w-24 shrink-0 overflow-hidden rounded-full shadow-lg ring-4 ring-ink-700 bg-ink-800">
+        <div class="mb-5 h-24 w-24 shrink-0 overflow-hidden rounded-full border-2 border-ink-700 bg-ink-800">
             @if ($biolink->profile_image)
                 <img src="{{ asset('storage/'.$biolink->profile_image) }}" alt="{{ $displayName ?: $biolink->username }}" loading="lazy" class="h-full w-full rounded-full object-cover">
             @else
-                <div class="flex h-full w-full items-center justify-center rounded-full text-3xl font-bold bg-ice-300 text-ink-950">
+                <div class="flex h-full w-full items-center justify-center rounded-full text-3xl font-bold bg-ink-800 text-ink-100">
                     {{ strtoupper(substr($displayName ?: $biolink->username, 0, 1)) }}
                 </div>
             @endif
@@ -25,7 +25,7 @@
 
         @if ($hasName)
             <h1 class="max-w-full break-words text-xl font-bold text-ink-50">{{ $displayName }}</h1>
-            <p class="mt-1 inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-xs bg-ink-800 text-ink-300">&#64;{{ $biolink->username }}</p>
+            <p class="mt-1 inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-xs bg-ink-900 border border-ink-800 text-ink-400">&#64;{{ $biolink->username }}</p>
         @else
             <h1 class="max-w-full break-words text-xl font-bold text-ink-50">&#64;{{ $biolink->username }}</h1>
         @endif
@@ -39,15 +39,15 @@
                 @foreach ($socials as $item)
                     @php $content = is_array($item->content) ? $item->content : []; @endphp
                     <a href="{{ $target($item) }}" target="_blank" rel="noopener"
-                       class="flex h-12 w-12 items-center justify-center rounded-full bg-ink-800 text-ice-300 transition hover:scale-110 hover:bg-ink-700"
+                       class="flex h-11 w-11 items-center justify-center rounded-full border border-ink-800 bg-ink-900 text-ink-200 transition-colors hover:bg-ink-800 hover:text-white"
                        title="{{ $item->title }}">
-                        <x-icon :name="$content['platform'] ?? 'link'" class="h-5 w-5" />
+                        <x-icon :name="$content['platform'] ?? 'link'" class="h-4 w-4" />
                     </a>
                 @endforeach
             </div>
         @endif
 
-        <div class="mt-6 w-full space-y-5">
+        <div class="mt-6 w-full space-y-4">
             @forelse ($cards as $item)
                 @php $content = is_array($item->content) ? $item->content : []; @endphp
 
@@ -60,25 +60,25 @@
                             $content['address'] ? ['map-pin', $content['address'], null] : null,
                         ])->filter()->all();
                     @endphp
-                    <div class="w-full rounded-2xl border border-ink-700 bg-ink-900 p-4 text-left">
+                    <div class="w-full rounded-xl border border-ink-800 bg-ink-900 p-4 text-left">
                         @if ($item->title)
-                            <p class="mb-3 text-sm font-bold text-ink-100">{{ $item->title }}</p>
+                            <p class="mb-3 text-sm font-semibold text-ink-100">{{ $item->title }}</p>
                         @endif
                         <div class="space-y-2.5">
                             @forelse ($rows as [$icon, $label, $href])
                                 @if ($href)
-                                    <a href="{{ $href }}" class="flex items-center gap-2.5 text-sm text-ink-200 hover:underline">
-                                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink-800 text-ice-300"><x-icon :name="$icon" class="h-3.5 w-3.5" /></span>
+                                    <a href="{{ $href }}" class="flex items-center gap-2.5 text-xs text-ink-300 hover:text-white">
+                                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-ink-800 bg-ink-800 text-ink-300"><x-icon :name="$icon" class="h-3.5 w-3.5" /></span>
                                         <span class="min-w-0 truncate" title="{{ $label }}">{{ $label }}</span>
                                     </a>
                                 @else
-                                    <div class="flex items-center gap-2.5 text-sm text-ink-200">
-                                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink-800 text-ice-300"><x-icon :name="$icon" class="h-3.5 w-3.5" /></span>
+                                    <div class="flex items-center gap-2.5 text-xs text-ink-300">
+                                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-ink-800 bg-ink-800 text-ink-300"><x-icon :name="$icon" class="h-3.5 w-3.5" /></span>
                                         <span class="min-w-0 truncate" title="{{ $label }}">{{ $label }}</span>
                                     </div>
                                 @endif
                             @empty
-                                <p class="text-sm text-ink-400">Belum ada data kontak.</p>
+                                <p class="text-xs text-ink-500">Belum ada data kontak.</p>
                             @endforelse
                         </div>
                     </div>
@@ -86,23 +86,27 @@
                 @endif
 
                 <a href="{{ $target($item) }}" target="_blank" rel="noopener"
-                   class="flex w-full items-center justify-center gap-3 border-2 border-transparent rounded-xl bg-ice-300 px-5 py-3.5 text-sm font-semibold text-ink-950 transition hover:scale-[1.02] hover:shadow-md"
+                   class="flex w-full items-center justify-center gap-2.5 rounded-xl border border-ink-800 bg-ink-900 px-5 py-3.5 text-sm font-medium text-ink-100 transition-colors hover:border-ink-700 hover:bg-ink-800"
                    title="{{ $item->title }}">
-                    <span class="flex w-5 shrink-0 justify-center" style="color: {{ $item->icon_color }}"><x-icon :name="$item->icon ?: 'link'" class="h-5 w-5" /></span>
+                    <span class="flex w-4 shrink-0 justify-center"><x-icon :name="$item->icon ?: 'link'" class="h-4 w-4" /></span>
                     <span class="min-w-0 truncate">{{ $item->title }}</span>
                 </a>
             @empty
-                <p class="text-sm text-ink-400">Belum ada link.</p>
+                <p class="text-xs text-ink-500">Belum ada link.</p>
             @endforelse
         </div>
 
         <a href="{{ config('shortlink.donate_url') }}" target="_blank" rel="noopener noreferrer"
            class="mt-8 inline-flex items-center gap-1.5 text-xs font-medium text-ink-400 transition-colors duration-fast hover:text-ink-200">
-            <x-icon name="heart" class="h-3.5 w-3.5" /> Dukung BeznLink
+            <x-icon name="heart" class="h-3.5 w-3.5" /> Dukung mysrc.me
         </a>
 
         <a href="{{ url('/') }}" class="mt-2 text-xs text-ink-500">
-            <img src="{{ asset('img/logo.png') }}" alt="BeznLink" class="inline h-4 w-4 object-contain -mt-0.5" /> Powered by BeznLink
+            <img src="{{ asset('img/logo.png') }}" alt="mysrc.me" class="inline h-4 w-4 object-contain -mt-0.5" /> Powered by mysrc.me
         </a>
+
+        <p class="mt-1 text-[11px] text-ink-500">
+            Link Shortener &amp; Bio Link by <a href="https://beznproject.com" target="_blank" rel="noopener noreferrer" class="underline hover:text-ink-300">Beznproject</a>
+        </p>
     </div>
 </div>

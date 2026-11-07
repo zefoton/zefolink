@@ -1,6 +1,6 @@
 @extends('public._layout', [
-    'title' => 'Laporkan Penyalahgunaan — BeznLink',
-    'description' => 'Laporkan tautan BeznLink yang melanggar ketentuan: spam, phishing, malware, atau pelanggaran hak cipta. Setiap laporan ditinjau tim moderasi.',
+    'title' => 'Laporkan Penyalahgunaan — mysrc.me',
+    'description' => 'Laporkan tautan mysrc.me yang melanggar ketentuan: spam, phishing, malware, atau pelanggaran hak cipta. Setiap laporan ditinjau tim moderasi.',
 ])
 
 @section('content')
@@ -21,12 +21,12 @@
         </div>
     @endif
 
-    <div class="card mt-6">
+    <div class="rounded-xl border border-ink-800 bg-ink-900 p-6 sm:p-8 mt-6">
         <form method="POST" action="{{ route('report.store') }}" class="space-y-4">
             @csrf
             <div>
                 <label class="label">URL / Link yang dilaporkan <span class="text-red-500">*</span></label>
-                <input type="text" name="reported_url" value="{{ old('reported_url') }}" required placeholder="bezn.me/xxxx atau @username" class="input font-mono">
+                <input type="text" name="reported_url" value="{{ old('reported_url') }}" required placeholder="mysrc.me/xxxx atau @username" class="input font-mono">
                 <x-input-error :messages="$errors->get('reported_url')" class="mt-1" />
             </div>
 

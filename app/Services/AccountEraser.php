@@ -12,7 +12,7 @@ class AccountEraser
 {
     /**
      * Erase an account and every trace it left behind: biolink and its items,
-     * shortlinks, custom domains, click analytics for both link types, and the
+     * shortlinks, click analytics for both link types, and the
      * uploaded profile images on disk.
      *
      * Foreign keys already cascade, but `clicks` is a denormalized table with no
@@ -49,7 +49,6 @@ class AccountEraser
 
             $user->biolink()->delete();
             $user->shortlinks()->delete();
-            $user->domains()->delete();
 
             $user->delete();
         });

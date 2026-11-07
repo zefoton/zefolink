@@ -19,9 +19,9 @@
 </head>
 <body>
     <h1>{{ $title }}</h1>
-    <p class="sub">BeznLink — laporan analytics. Dibuat pada {{ $generatedAt }}.</p>
+    <p class="sub">mysrc.me — laporan analytics. Dibuat pada {{ $generatedAt }}.</p>
     <div style="text-align:center; margin-bottom: 6px;">
-        <img src="{{ public_path('img/logo.png') }}" alt="BeznLink" style="height: 28px;">
+        <img src="{{ public_path('img/logo.png') }}" alt="mysrc.me" style="height: 28px;">
     </div>
 
     @foreach ($sections as $section)
@@ -48,6 +48,6 @@
         </table>
     @endforeach
 
-    <div class="footer">Dibuat dengan BeznLink — bezn.me</div>
+    <div class="footer">Dibuat dengan mysrc.me — Link Shortener &amp; Bio Link by Beznproject (beznproject.com)</div>
 </body>
 </html>

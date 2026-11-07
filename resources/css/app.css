@@ -82,24 +82,24 @@
 }
 
 @layer components {
-    /* ---------- Buttons — pill geometry, 510 weight ---------- */
+    /* ---------- Buttons — clean geometry, solid colours, no glows ---------- */
     .btn {
-        @apply inline-flex select-none items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium leading-none;
+        @apply inline-flex select-none items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium leading-none;
         @apply transition-colors duration-fast ease-standard;
         @apply disabled:pointer-events-none disabled:opacity-40;
     }
 
     /* Primary reads as the brightest thing on the surface. */
     .btn-primary {
-        @apply btn bg-ink-50 text-ink-950 hover:bg-white active:bg-ink-100;
+        @apply btn bg-ink-50 text-ink-950 hover:bg-white active:bg-ink-200;
     }
 
     .btn-secondary {
-        @apply btn bg-ink-700/60 text-ink-100 shadow-hairline hover:bg-ink-700 hover:text-ink-50;
+        @apply btn bg-ink-800 text-ink-100 border border-ink-700/80 hover:bg-ink-700 hover:text-ink-50;
     }
 
     .btn-ghost {
-        @apply btn bg-transparent text-ink-300 hover:bg-ink-700/50 hover:text-ink-50;
+        @apply btn bg-transparent text-ink-300 hover:bg-ink-800 hover:text-ink-50;
     }
 
     .btn-accent {
@@ -107,7 +107,7 @@
     }
 
     .btn-danger {
-        @apply btn bg-red-500/15 text-red-300 shadow-[inset_0_0_0_1px_rgba(248,113,113,0.24)] hover:bg-red-500/25 hover:text-red-200;
+        @apply btn bg-red-500/10 text-red-300 border border-red-500/25 hover:bg-red-500/20 hover:text-red-200;
     }
 
     /* Legacy button aliases retained so existing markup keeps working. */
@@ -115,19 +115,19 @@
     .btn-nature { @apply btn-primary; }
     .btn-bio { @apply btn-secondary; }
 
-    /* ---------- Surfaces — 8px cards, hairline separation ---------- */
+    /* ---------- Surfaces — flat tone steps, quiet 1px separation, NO shadows at rest ---------- */
     .card {
-        @apply rounded-card bg-ink-800 p-6 shadow-hairline;
+        @apply rounded-xl bg-ink-800/80 border border-ink-700/60 p-6;
         @apply transition-colors duration-base ease-standard;
     }
 
     .card-raised {
-        @apply rounded-card bg-ink-700/40 p-6 shadow-hairline;
+        @apply rounded-xl bg-ink-800 border border-ink-700/80 p-6;
     }
 
     /* The workhorse surface — used across dashboard, admin and public pages. */
     .organic-card {
-        @apply relative rounded-card bg-ink-800 p-6 shadow-hairline;
+        @apply relative rounded-xl bg-ink-800/80 border border-ink-700/60 p-6;
         @apply transition-colors duration-base ease-standard;
     }
 
@@ -142,30 +142,29 @@
     }
 
     .panel {
-        @apply rounded-panel bg-ink-800 shadow-hairline;
+        @apply rounded-xl bg-ink-800/80 border border-ink-700/60;
     }
 
     /* ---------- Forms ---------- */
     .input {
-        @apply block w-full rounded-input border-0 bg-ink-900 px-3 py-2 text-sm text-ink-50 shadow-hairline;
+        @apply block w-full rounded-lg border border-ink-700 bg-ink-950/70 px-3.5 py-2 text-sm text-ink-50;
         @apply placeholder:text-ink-500;
-        @apply transition-shadow duration-fast ease-standard;
+        @apply transition-colors duration-fast ease-standard;
     }
 
     .input:focus {
-        @apply outline-none ring-0;
-        box-shadow: inset 0 0 0 1px #B2D5FF, 0 0 0 3px rgba(178, 213, 255, 0.14);
+        @apply outline-none border-ice-300 ring-1 ring-ice-300;
     }
 
     .input-morph { @apply input; }
 
     /* ---------- Inline code — JetBrains Mono, sunken chip ---------- */
     .code {
-        @apply rounded-chip bg-ink-900 px-1.5 py-0.5 font-mono text-[0.8125rem] text-ice-300 shadow-hairline;
+        @apply rounded bg-ink-950 px-1.5 py-0.5 font-mono text-[0.8125rem] text-ice-300 border border-ink-700/50;
     }
 
     .label {
-        @apply mb-2 block text-sm font-medium text-ink-200;
+        @apply mb-1.5 block text-sm font-medium text-ink-200;
     }
 
     .hint {
@@ -174,61 +173,58 @@
 
     /* ---------- Navigation ---------- */
     .sidebar-link {
-        @apply flex items-center gap-3 rounded-input px-3 py-2 text-sm font-medium text-ink-300;
+        @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-ink-400;
         @apply transition-colors duration-fast ease-standard;
-        @apply hover:bg-ink-700/50 hover:text-ink-50;
+        @apply hover:bg-ink-800/80 hover:text-ink-50;
     }
 
     .sidebar-link-active {
-        @apply bg-ink-700/70 text-ink-50 shadow-hairline;
+        @apply bg-ink-800 text-ink-50 border border-ink-700/50;
     }
 
     .nav-link {
-        @apply rounded-full px-3 py-1.5 text-sm font-medium text-ink-300;
-        @apply transition-colors duration-fast ease-standard hover:bg-ink-700/50 hover:text-ink-50;
+        @apply rounded-lg px-3 py-1.5 text-sm font-medium text-ink-400;
+        @apply transition-colors duration-fast ease-standard hover:bg-ink-800/60 hover:text-ink-50;
     }
 
-    /* ---------- Chips & badges — 4px radius ---------- */
+    /* ---------- Chips & badges — subtle geometry ---------- */
     .badge {
-        @apply inline-flex items-center gap-1.5 rounded-chip px-2 py-0.5 text-xs font-medium;
-        @apply bg-ink-700/60 text-ink-200;
+        @apply inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-xs font-medium;
+        @apply bg-ink-800 text-ink-300 border border-ink-700/60;
     }
 
-    .badge-accent { @apply bg-ice-300/12 text-ice-300; }
-    .badge-success { @apply bg-emerald-400/12 text-emerald-300; }
-    .badge-warning { @apply bg-amber-400/12 text-amber-300; }
-    .badge-danger  { @apply bg-red-400/12 text-red-300; }
+    .badge-accent { @apply bg-ice-300/10 text-ice-300 border-ice-300/20; }
+    .badge-success { @apply bg-emerald-400/10 text-emerald-300 border-emerald-400/20; }
+    .badge-warning { @apply bg-amber-400/10 text-amber-300 border-amber-400/20; }
+    .badge-danger  { @apply bg-red-400/10 text-red-300 border-red-400/20; }
 
-    /* ---------- Brand moments ---------- */
+    /* ---------- Brand moments (Solid colour only — no gradients) ---------- */
     .text-gradient,
     .text-gradient-morph,
     .text-gradient-nature {
-        @apply bg-gradient-ice bg-clip-text text-transparent;
+        @apply text-ink-50;
     }
 
     .surface-grid {
-        background-image:
-            linear-gradient(to right, rgba(53, 54, 59, 0.5) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(53, 54, 59, 0.5) 1px, transparent 1px);
-        background-size: 64px 64px;
+        display: none;
     }
 
-    .hairline-t { box-shadow: inset 0 1px 0 0 #35363B; }
-    .hairline-b { box-shadow: inset 0 -1px 0 0 #35363B; }
+    .hairline-t { border-top: 1px solid #35363B; }
+    .hairline-b { border-bottom: 1px solid #35363B; }
 
     .glass,
     .glass-nature,
     .glass-morph {
-        @apply bg-ink-800/80 shadow-hairline backdrop-blur-md;
+        @apply bg-ink-800/90 border border-ink-700/60;
     }
 
     /* ---------- Tables ---------- */
     .table-head {
-        @apply text-xs font-medium uppercase tracking-wider text-ink-400;
+        @apply text-xs font-medium text-ink-400;
     }
 
     .divider {
-        @apply border-ink-700;
+        @apply border-ink-800;
     }
 }
 
@@ -248,9 +244,9 @@
     50% { opacity: 0.8; }
 }
 
-.animate-fade-up { animation: fadeUp 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
+.animate-fade-up { animation: fadeUp 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
 .animate-scale-in { animation: scaleIn 0.16s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
-.animate-pulse-soft { animation: pulseSoft 4s ease-in-out infinite; }
+.animate-pulse-soft { opacity: 0.7; }
 
 /*
  * Retired ornamental motion (blobs, leaves, sway, grain). The class names are

@@ -18,6 +18,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        SiteSettings::applyMailConfig();
+
         // Auth listeners in app/Listeners are auto-discovered by the framework;
         // registering them here as well would fire each one twice per event.
         View::composer('*', function (\Illuminate\View\View $view): void {

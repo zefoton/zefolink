@@ -43,11 +43,6 @@ class AccountErasureTest extends TestCase
             'short_code' => $username.'code',
         ]);
 
-        $domain = Domain::create([
-            'user_id' => $user->id,
-            'host' => $username.'.example.com',
-        ]);
-
         Click::create(['link_id' => $shortlink->id, 'link_type' => 'shortlink']);
         Click::create(['link_id' => $item->id, 'link_type' => 'biolink']);
 
@@ -63,7 +58,6 @@ class AccountErasureTest extends TestCase
             'biolink' => $biolink->id,
             'item' => $item->id,
             'shortlink' => $shortlink->id,
-            'domain' => $domain->id,
             'user_avatar' => storage_path('app/public/'.$user->profile_image),
             'biolink_avatar' => storage_path('app/public/'.$biolink->profile_image),
         ]];
@@ -76,7 +70,6 @@ class AccountErasureTest extends TestCase
         $this->assertDatabaseMissing('biolinks', ['id' => $ids['biolink']]);
         $this->assertDatabaseMissing('biolink_items', ['id' => $ids['item']]);
         $this->assertDatabaseMissing('shortlinks', ['id' => $ids['shortlink']]);
-        $this->assertDatabaseMissing('domains', ['id' => $ids['domain']]);
         $this->assertDatabaseMissing('clicks', ['link_id' => $ids['shortlink']]);
         $this->assertDatabaseMissing('clicks', ['link_id' => $ids['item']]);
         $this->assertFileDoesNotExist($ids['user_avatar']);

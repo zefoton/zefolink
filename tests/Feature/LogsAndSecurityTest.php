@@ -135,10 +135,11 @@ class LogsAndSecurityTest extends TestCase
         $dir = sys_get_temp_dir().'/beznlink-log-test-'.uniqid();
         mkdir($dir);
 
-        $content = "[2026-08-12 04:10:51] production.ERROR: {\"exception\":\"[object] (Illuminate\\\\View\\\\ViewException(code: 0): Cannot end a section without first starting one. (View: /errors/405.blade.php) at /vendor/manageslayouts.php:94)\"}\n"
-            ."[2026-08-12 04:10:52] production.ERROR: error kedua\n";
+        $today = now()->format('Y-m-d');
+        $content = "[{$today} 04:10:51] production.ERROR: {\"exception\":\"[object] (Illuminate\\\\View\\\\ViewException(code: 0): Cannot end a section without first starting one. (View: /errors/405.blade.php) at /vendor/manageslayouts.php:94)\"}\n"
+            ."[{$today} 04:10:52] production.ERROR: error kedua\n";
 
-        file_put_contents($dir.'/laravel-2026-08-12.log', $content);
+        file_put_contents($dir."/laravel-{$today}.log", $content);
 
         try {
             $entries = LogInspector::errors(now()->subDays(30), 50, $dir);
@@ -152,7 +153,7 @@ class LogsAndSecurityTest extends TestCase
             $this->assertSame('error kedua', $entries[0]['message']);
             $this->assertSame(2, LogInspector::errorCount(now()->subDays(30), $dir));
         } finally {
-            @unlink($dir.'/laravel-2026-08-12.log');
+            @unlink($dir."/laravel-{$today}.log");
             @rmdir($dir);
         }
     }
@@ -198,19 +199,5 @@ class LogsAndSecurityTest extends TestCase
             ->assertRedirect();
 
         $this->assertSame('<div>ADS</div>', Ad::first()->script);
-    }
-
-    public function test_domain_page_shows_the_real_username(): void
-    {
-        $user = User::factory()->create(['username' => 'namaku01']);
-
-        $this->actingAs($user)
-            ->get(route('user-domains.index'))
-            ->assertOk()
-            // The view renders the @ as the HTML entity &#64; (a raw @ would be
-            // swallowed by Blade as a directive escape), so match the entity.
-            ->assertSee('/&#64;namaku01', false)
-            ->assertDontSee('auth()->user()->username')
-            ->assertDontSee('@{{');
     }
 }

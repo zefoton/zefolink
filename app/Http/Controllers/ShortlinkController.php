@@ -129,28 +129,19 @@ class ShortlinkController extends Controller
     }
 
     /**
-     * Verified domains the current user may choose from when building a link:
-     * every verified system domain (configured by the admin) plus their own
-     * verified custom domains (paid plan, or an approved domain request).
+     * Verified system domains the user may choose from when building a link.
      */
     protected function verifiedDomains(Request $request)
     {
         return Domain::query()
             ->where('is_verified', true)
-            ->where(function ($query) use ($request) {
-                $query->whereNull('user_id'); // system domains — available to everyone
-                if ($this->userMayUseOwnDomains($request->user())) {
-                    $query->orWhere('user_id', $request->user()->id);
-                }
-            })
             ->orderByDesc('is_primary')
             ->orderBy('host')
             ->get();
     }
 
     /**
-     * Validate that a chosen domain is verified and either a system domain or
-     * one owned by the current user.
+     * Validate that a chosen domain is verified.
      */
     protected function resolveDomainId(Request $request, $domainId): ?string
     {
@@ -161,30 +152,9 @@ class ShortlinkController extends Controller
         $domain = Domain::query()
             ->where('id', $domainId)
             ->where('is_verified', true)
-            ->where(function ($query) use ($request) {
-                $query->whereNull('user_id');
-                if ($this->userMayUseOwnDomains($request->user())) {
-                    $query->orWhere('user_id', $request->user()->id);
-                }
-            })
             ->first();
 
         return $domain?->id;
-    }
-
-    /**
-     * A user may attach their own domains when the plan allows it, or when an
-     * approved (accepted/verified) domain request already exists.
-     */
-    protected function userMayUseOwnDomains(\App\Models\User $user): bool
-    {
-        if ($user->canUseCustomDomains()) {
-            return true;
-        }
-
-        return $user->domainRequests()
-            ->whereIn('status', [\App\Models\DomainRequest::STATUS_ACCEPTED, \App\Models\DomainRequest::STATUS_VERIFIED])
-            ->exists();
     }
 
     public function destroy(Shortlink $shortlink)

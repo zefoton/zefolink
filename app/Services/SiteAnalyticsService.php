@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Biolink;
 use App\Models\Click;
-use App\Models\DomainRequest;
 use App\Models\Report;
 use App\Models\Shortlink;
 use App\Models\SiteVisit;
@@ -293,8 +292,6 @@ class SiteAnalyticsService
             'reports_resolved' => Report::where('status', 'resolved')->count(),
             'reports_abuse' => Report::where('type', 'abuse')->count(),
             'reports_bug' => Report::where('type', 'bug')->count(),
-            'domain_requests_pending' => DomainRequest::where('status', DomainRequest::STATUS_PENDING)->count(),
-            'domain_requests_verified' => DomainRequest::where('status', DomainRequest::STATUS_VERIFIED)->count(),
         ];
     }
 

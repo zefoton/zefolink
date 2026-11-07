@@ -32,7 +32,7 @@ class DemoSeeder extends Seeder
         $user = User::updateOrCreate(
             ['email' => 'demo@example.test'],
             [
-                'name' => 'Demo BeznLink',
+                'name' => 'Demo mysrc.me',
                 'username' => 'demo',
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
@@ -42,7 +42,7 @@ class DemoSeeder extends Seeder
         );
 
         $biolink = $user->biolink()->updateOrCreate([], [
-            'display_name' => 'Demo BeznLink',
+            'display_name' => 'Demo mysrc.me',
             'bio' => 'Platform shortlink & biolink minimalis',
             'button_style' => 'gradient',
             'theme_mode' => 'dark',

@@ -85,7 +85,7 @@
 ./restore.sh file.dump.gz
 php artisan beznlink:restore /path/bebas.dump.gz   # CLI: semua format</pre>
                 <p class="mt-2 text-xs text-gray-500">
-                    CLI menerima format apa pun (nama file bebas) asal isinya dump database BeznLink yang valid
+                    CLI menerima format apa pun (nama file bebas) asal isinya dump database mysrc.me yang valid
                     (format custom <code class="font-mono">pg_dump</code>) — diverifikasi otomatis sebelum restore.
                 </p>
             </div>

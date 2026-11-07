@@ -76,9 +76,9 @@ class RedirectController extends Controller
     }
 
     /**
-     * Resolve a short code, scoped to a custom domain when the request host
+     * Resolve a short code, scoped to a system domain when the request host
      * matches a verified domain. Requests on the primary host only match links
-     * that are NOT tied to a custom domain, so codes can be reused per domain.
+     * that are NOT tied to an alternate domain, so codes can be reused per domain.
      */
     protected function resolve(Request $request, string $code): ?Shortlink
     {

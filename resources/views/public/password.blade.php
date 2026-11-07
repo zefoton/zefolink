@@ -1,5 +1,5 @@
 @extends('public._layout', [
-    'title' => 'Link Terproteksi — BeznLink',
+    'title' => 'Link Terproteksi — mysrc.me',
     'description' => 'Tautan ini dilindungi kata sandi.',
     'robots' => 'noindex,nofollow',
 ])

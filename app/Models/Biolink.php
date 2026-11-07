@@ -30,7 +30,6 @@ class Biolink extends Model
         'button_text_color',
         'text_color',
         'secondary_color',
-        'custom_domain',
         'view_count',
     ];
 
@@ -55,29 +54,10 @@ class Biolink extends Model
     }
 
     /**
-     * The custom domain (verified, biolink-targeting) the owner picked to serve
-     * this biolink, or null when the default base URL is used.
-     */
-    public function accessDomain(): ?Domain
-    {
-        if (! $this->custom_domain) {
-            return null;
-        }
-
-        return Domain::where('host', $this->custom_domain)->first();
-    }
-
-    /**
-     * Fully-resolved public URL honoring the selected access domain.
+     * Fully-resolved public URL for this biolink.
      */
     public function effectiveUrl(): string
     {
-        $domain = $this->accessDomain();
-
-        if ($domain) {
-            return $domain->baseUrl();
-        }
-
         return $this->publicUrl();
     }
 

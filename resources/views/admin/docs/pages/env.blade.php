@@ -18,8 +18,6 @@
         <tr><td class="py-2 pr-4 font-mono">ADMIN_USERNAME</td><td>Username eksplisit admin — <strong class="text-gray-200">terpisah dari email</strong>, tidak pernah diturunkan dari email. Kosong = admin tanpa username/biolink</td></tr>
         <tr><td class="py-2 pr-4 font-mono">ADMIN_PASSWORD</td><td>Password admin awal; <strong class="text-red-300">kosong = seeder di-skip + login/register 503</strong></td></tr>
         <tr><td class="py-2 pr-4 font-mono">MAIL_MAILER</td><td><code class="code">log</code> / <code class="code">smtp</code> — pengiriman email; <code class="code">log</code> untuk dev</td></tr>
-        <tr><td class="py-2 pr-4 font-mono">SHORTLINK_AUTO_VERIFY_DOMAINS</td><td>Auto-verifikasi custom domain tanpa DNS TXT</td></tr>
-        <tr><td class="py-2 pr-4 font-mono">SHORTLINK_CNAME_TARGET</td><td>Host target CNAME custom domain user (tanpa skema). Isi bila domain utama di belakang Cloudflare/CDN agar bebas Error 1014 — kosong = host dari base URL</td></tr>
         <tr><td class="py-2 pr-4 font-mono">BACKUP_AT</td><td>Jadwal autobackup harian (jam container, default <code class="code">02:00</code>)</td></tr>
         <tr><td class="py-2 pr-4 font-mono">BACKUP_KEEP</td><td>Jumlah dump terakhir yang dipertahankan (default <code class="code">14</code>)</td></tr>
         <tr><td class="py-2 pr-4 font-mono">PORT</td><td>Port host nginx (Docker, default <code class="code">9090</code>)</td></tr>

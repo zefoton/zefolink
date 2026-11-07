@@ -95,15 +95,13 @@
             <h2 class="font-semibold text-bio-100">Antrean Moderasi</h2>
             <a href="{{ route('admin.reports') }}" class="text-xs text-morph-300 hover:underline">Buka laporan &rarr;</a>
         </div>
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7 text-center">
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 text-center">
             @foreach ([
                 ['Laporan Open', $mod['reports_open'], 'danger'],
                 ['Sedang Review', $mod['reports_reviewing'], 'warning'],
                 ['Selesai', $mod['reports_resolved'], 'success'],
                 ['Penyalahgunaan', $mod['reports_abuse'], ''],
                 ['Bug', $mod['reports_bug'], ''],
-                ['Req Domain Pending', $mod['domain_requests_pending'], 'warning'],
-                ['Domain Terverifikasi', $mod['domain_requests_verified'], 'success'],
             ] as [$label, $value, $tone])
                 <div class="rounded-card bg-ink-800/40 px-2 py-3">
                     <p class="text-xl font-bold text-ink-50">{{ number_format($value) }}</p>

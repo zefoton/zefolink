@@ -1,6 +1,6 @@
 @extends('public._layout', [
-    'title' => 'Dokumentasi — BeznLink',
-    'description' => 'Panduan BeznLink: membuat shortlink, kode kustom, proteksi password, tanggal kadaluarsa, QR code, halaman biolink, analitik klik, dan cara menghubungkan custom domain lewat DNS.',
+    'title' => 'Dokumentasi — mysrc.me',
+    'description' => 'Panduan mysrc.me: membuat shortlink, kode kustom, proteksi password, tanggal kadaluarsa, QR code, halaman biolink, dan analitik klik.',
 ])
 
 @php($base = \App\Support\SiteSettings::baseHost())
@@ -12,22 +12,21 @@
 
         {{-- Sidebar TOC --}}
         <aside class="lg:sticky lg:top-24 lg:self-start">
-            <p class="mb-2 text-[11px] font-medium uppercase tracking-wider text-ink-500">Daftar Isi</p>
+            <p class="mb-2 text-xs font-medium text-ink-400">Daftar Isi</p>
             <nav class="space-y-0.5 text-sm">
                 @foreach ([
-                    'apa-itu' => 'Apa itu BeznLink',
+                    'apa-itu' => 'Apa itu mysrc.me',
                     'tanpa-login' => 'Pakai tanpa login',
                     'dengan-akun' => 'Fitur setelah login',
                     'shortlink' => 'Membuat shortlink',
                     'password' => 'Password & kadaluarsa',
                     'analytics' => 'Analytics',
                     'biolink' => 'Biolink',
-                    'domain' => 'Custom domain',
                     'qr' => 'QR code',
                     'bantuan' => 'Bantuan & lupa password',
                     'faq' => 'FAQ',
                 ] as $id => $label)
-                    <a href="#{{ $id }}" class="block rounded-input px-3 py-1.5 text-ink-300 transition-colors duration-fast hover:bg-ink-700/50 hover:text-ink-50">{{ $label }}</a>
+                    <a href="#{{ $id }}" class="block rounded-lg px-3 py-1.5 text-xs text-ink-400 transition-colors duration-fast hover:bg-ink-800 hover:text-ink-50">{{ $label }}</a>
                 @endforeach
             </nav>
         </aside>
@@ -37,14 +36,14 @@
             <div>
                 <h1 class="text-3xl font-medium tracking-tightest text-ink-50 sm:text-4xl">Dokumentasi</h1>
                 <p class="mt-3 text-lg text-ink-300">
-                    Panduan lengkap memakai BeznLink — memperpendek URL, biolink, analytics, custom domain, dan lainnya.
+                    Panduan lengkap memakai mysrc.me — memperpendek URL, biolink, analytics, dan lainnya.
                 </p>
             </div>
 
             <section id="apa-itu">
-                <h2 class="text-2xl font-medium tracking-tightest text-ink-50">Apa itu BeznLink?</h2>
+                <h2 class="text-2xl font-medium tracking-tightest text-ink-50">Apa itu mysrc.me?</h2>
                 <p class="mt-3 leading-relaxed text-ink-200">
-                    BeznLink adalah platform <strong>shortlink</strong> (memperpendek URL) sekaligus <strong>biolink</strong>
+                    mysrc.me adalah platform <strong>shortlink</strong> (memperpendek URL) sekaligus <strong>biolink</strong>
                     (satu halaman berisi semua link kamu) dengan <strong>analytics mendalam</strong>. Kamu bisa mengubah
                     URL panjang menjadi ringkas seperti <code class="code">{{ $base }}/promo</code>,
                     lalu memantau setiap klik: perangkat, browser, OS, negara, dan referrer.
@@ -98,7 +97,7 @@
                     <li>Masuk ke <a href="{{ route('dashboard') }}" class="font-medium text-ice-300 underline decoration-ice-300/30 underline-offset-4 transition-colors duration-fast hover:text-ice-200">Dashboard</a> → <strong class="text-ink-50">Shortlinks</strong> → <strong class="text-ink-50">Buat Shortlink</strong>.</li>
                     <li>Isi <strong class="text-ink-50">URL Tujuan</strong> (wajib).</li>
                     <li>(Opsional) isi <strong class="text-ink-50">Custom Code</strong> — ketersediaan dicek realtime; jika terpakai, sistem menyarankan alternatif.</li>
-                    <li>(Opsional) atur nama/deskripsi, kadaluarsa, password, dan custom domain.</li>
+                    <li>(Opsional) atur nama/deskripsi, kadaluarsa, dan password.</li>
                     <li>Klik <strong class="text-ink-50">Buat Shortlink</strong>. QR code dibuat otomatis.</li>
                 </ol>
             </section>
@@ -131,23 +130,6 @@
                     sekaligus — cocok untuk bio Instagram/TikTok. Atur di Dashboard → <strong class="text-ink-50">Biolink</strong>:
                     tambah link, drag & drop untuk mengurutkan, toggle visibility, pilih tema gelap, gaya tombol,
                     dan warna/gradient background.
-                </p>
-            </section>
-
-            <section id="domain">
-                <h2 class="text-2xl font-medium tracking-tightest text-ink-50">Domain</h2>
-                <p class="mt-3 leading-relaxed text-ink-200">
-                    Saat membuat shortlink di dashboard, kamu bisa memilih domain yang disediakan
-                    (mis. <code class="code">{{ $base }}</code> atau domain lain
-                    yang dikonfigurasi tim {{ $siteName }}). Pilih di dropdown <strong class="text-ink-50">Domain</strong>
-                    saat membuat/mengedit link.
-                </p>
-                <p class="mt-3 leading-relaxed text-ink-200">
-                    <strong class="text-ink-50">Custom domain milik sendiri</strong>
-                    (mis. <code class="code">links.brand.com</code>) dapat dihubungkan
-                    ke akunmu untuk rencana yang mendukung custom domain — hubungi
-                    <a href="{{ route('contact') }}" class="font-medium text-ice-300 underline decoration-ice-300/30 underline-offset-4 transition-colors duration-fast hover:text-ice-200">tim kami</a>
-                    untuk informasi lebih lanjut.
                 </p>
             </section>
 

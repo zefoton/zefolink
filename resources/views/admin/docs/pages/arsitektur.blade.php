@@ -10,7 +10,7 @@
 <h3 class="mb-2 mt-6 font-semibold text-bio-100">Alur request publik (shortlink)</h3>
 <pre class="code-block">GET /{code}
   → RedirectController::resolve()
-    1. Cocokkan custom domain terverifikasi dari host request.
+    1. Cocokkan domain terverifikasi dari host request.
     2. Jatuh ke domain_id IS NULL (domain utama).
     3. Fallback pencocokan global agar link tak pernah 404.
   → catat Click (ClickTracker) → redirect 302 ke URL target.</pre>
@@ -22,7 +22,7 @@
     <li><code class="code">app/Http/Controllers/</code> — <code class="code">RedirectController</code>, <code class="code">ShortlinkController</code>, <code class="code">BiolinkController</code>, <code class="code">ReportController</code>, <code class="code">AdminController</code>, dll.</li>
     <li><code class="code">app/Listeners/</code> — <code class="code">RecordLoginActivity</code> (stempel aktivitas login).</li>
     <li><code class="code">app/Models/</code> — <code class="code">User</code>, <code class="code">Shortlink</code>, <code class="code">Biolink</code>, <code class="code">BiolinkItem</code>, <code class="code">Click</code>, <code class="code">Domain</code>, <code class="code">Report</code>, <code class="code">Setting</code>, <code class="code">SiteVisit</code>.</li>
-    <li><code class="code">config/shortlink.php</code> — fallback base URL, TTL anonim, paket custom domain, auto-verify.</li>
+    <li><code class="code">config/shortlink.php</code> — fallback base URL, TTL anonim, auto-verify.</li>
     <li><code class="code">database/seeders/</code> — <code class="code">DatabaseSeeder</code> (tanpa data contoh), <code class="code">SettingSeeder</code> (branding saja), <code class="code">AdminSeeder</code>, <code class="code">DemoSeeder</code> (opsional, lokal).</li>
     <li><code class="code">docs-dev/</code> — dokumentasi pengembang (sumber halaman ini).</li>
 </ul>

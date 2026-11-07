@@ -65,16 +65,6 @@ class User extends Authenticatable
         return $this->hasMany(Report::class);
     }
 
-    public function domains(): HasMany
-    {
-        return $this->hasMany(Domain::class);
-    }
-
-    public function domainRequests(): HasMany
-    {
-        return $this->hasMany(DomainRequest::class);
-    }
-
     public function loginLogs(): HasMany
     {
         return $this->hasMany(LoginLog::class);
@@ -97,14 +87,6 @@ class User extends Authenticatable
     {
         $query->where('email', $login)
             ->orWhereRaw('LOWER(username) = ?', [mb_strtolower(trim($login))]);
-    }
-
-    /**
-     * Whether this user's plan is allowed to attach custom domains.
-     */
-    public function canUseCustomDomains(): bool
-    {
-        return in_array($this->plan, config('shortlink.custom_domain_plans', []), true);
     }
 
     /**

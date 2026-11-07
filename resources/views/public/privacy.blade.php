@@ -1,6 +1,6 @@
 @extends('public._layout', [
-    'title' => 'Kebijakan Privasi — BeznLink',
-    'description' => 'Data yang dikumpulkan BeznLink dan cara pemrosesannya. Alamat IP pengunjung dianonimkan sebelum disimpan. Selaras UU PDP No. 27/2022 dan GDPR.',
+    'title' => 'Kebijakan Privasi — mysrc.me',
+    'description' => 'Data yang dikumpulkan mysrc.me dan cara pemrosesannya. Alamat IP pengunjung dianonimkan sebelum disimpan. Selaras UU PDP No. 27/2022 dan GDPR.',
 ])
 
 @section('content')
@@ -9,16 +9,15 @@
     <p class="mt-2 text-sm text-gray-400">Terakhir diperbarui: {{ date('d F Y') }}</p>
 
     <div class="prose prose-sm mt-8 max-w-none dark:prose-invert">
-        <p><strong>BeznLink adalah produk dari Bezn Project.</strong> BeznLink ("kami", "Bezn Project") menghormati privasi kamu. Halaman ini menjelaskan data apa yang kami kumpulkan dan bagaimana kami menggunakannya, sesuai dengan apa yang benar-benar terjadi di dalam sistem — tanpa klaim yang tidak kami lakukan.</p>
+        <p><strong>mysrc.me adalah produk dari Bezn Project.</strong> mysrc.me ("kami", "Bezn Project") menghormati privasi kamu. Halaman ini menjelaskan data apa yang kami kumpulkan dan bagaimana kami menggunakannya, sesuai dengan apa yang benar-benar terjadi di dalam sistem — tanpa klaim yang tidak kami lakukan.</p>
 
         <h2>1. Data yang Kami Kumpulkan</h2>
         <ul>
             <li><strong>Data akun:</strong> nama lengkap, username, email, dan password (disimpan dalam bentuk hash, tidak pernah plaintext).</li>
             <li><strong>Data link:</strong> URL tujuan, kode shortlink, serta konten biolink yang kamu buat.</li>
             <li><strong>Data analytics klik:</strong> saat seseorang mengklik link kamu, kami mencatat waktu, jenis perangkat, browser, sistem operasi, negara, dan sumber referrer.</li>
-            <li><strong>Data verifikasi domain:</strong> saat mengajukan domain kustom, kami mengumpulkan nama, email, nomor telepon, nama donatur, serta host yang diminta.</li>
             <li><strong>Data kunjungan situs:</strong> halaman yang dikunjungi di situs ini secara anonim (tanpa identitas pengunjung).</li>
-            <li><strong>Log keamanan &amp; aktivitas:</strong> event keamanan (akses ditolak, percobaan login berlebihan, verifikasi captcha gagal) serta jejak aktivitas akun, dengan IP yang dianonimkan.</li>
+            <li><strong>Log aktivitas:</strong> jejak aktivitas akun dan riwayat login, dengan IP yang dianonimkan.</li>
         </ul>
 
         <h2>2. Dasar Hukum Pemrosesan</h2>
@@ -28,7 +27,7 @@
         <p>Alamat IP pengunjung <strong>dianonimkan sebelum disimpan</strong> — oktet/segmen terakhir diganti menjadi <code>0</code> (mis. <code>192.168.1.0</code>). Kami tidak menyimpan IP pengunjung secara utuh.</p>
 
         <h2>4. Penggunaan Data</h2>
-        <p>Data digunakan untuk menyediakan layanan shortlink &amp; biolink, menampilkan analytics kepada pemilik link, memverifikasi kepemilikan domain, mencegah penyalahgunaan, dan meningkatkan kualitas layanan. Kami <strong>tidak menjual</strong> data pribadi kamu kepada pihak ketiga.</p>
+        <p>Data digunakan untuk menyediakan layanan shortlink &amp; biolink, menampilkan analytics kepada pemilik link, mencegah penyalahgunaan, dan meningkatkan kualitas layanan. Kami <strong>tidak menjual</strong> data pribadi kamu kepada pihak ketiga.</p>
 
         <h2>5. Pihak Ketiga &amp; Pemroses Data</h2>
         <p>Sebagian infrastruktur dikelola pihak ketiga yang bertindak sebagai <strong>pemroses data</strong> atas nama kami: penyedia hosting/server, serta Cloudflare (jaringan pengiriman konten/CDN dan perlindungan bot). Mereka hanya memproses data seperlunya untuk menjalankan layanan dan terikat kewajiban kerahasiaan.</p>

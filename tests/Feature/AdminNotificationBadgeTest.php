@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\DomainRequest;
 use App\Models\Report;
 use App\Models\User;
 use App\Support\AdminNotifications;
@@ -26,17 +25,12 @@ class AdminNotificationBadgeTest extends TestCase
         Report::factory()->create(['type' => 'bug', 'status' => 'open']);
         Report::factory()->create(['type' => 'bug', 'status' => 'resolved']);
 
-        DomainRequest::factory()->pending()->create();
-        DomainRequest::factory()->pending()->create();
-        DomainRequest::factory()->accepted()->create();
-
         $counts = AdminNotifications::counts();
 
         $this->assertSame(2, $counts['reports_abuse']);
         $this->assertSame(1, $counts['reports_bug']);
         $this->assertSame(3, $counts['reports']);
-        $this->assertSame(2, $counts['domain_requests']);
-        $this->assertSame(5, $counts['total']);
+        $this->assertSame(3, $counts['total']);
     }
 
     public function test_counts_are_zero_when_nothing_is_pending(): void
@@ -50,14 +44,12 @@ class AdminNotificationBadgeTest extends TestCase
     {
         Report::factory()->count(3)->create(['type' => 'abuse', 'status' => 'open']);
         Report::factory()->count(2)->create(['type' => 'bug', 'status' => 'open']);
-        DomainRequest::factory()->count(4)->pending()->create();
 
         $response = $this->actingAs($this->admin())->get(route('admin.index'));
 
         $response->assertOk()
             ->assertSee('Laporan Penyalahgunaan')
             ->assertSee('Laporan Bug')
-            ->assertSee('Req Domain')
             ->assertSee('butuh tindakan', false);
     }
 
@@ -70,14 +62,5 @@ class AdminNotificationBadgeTest extends TestCase
         $report->update(['status' => 'resolved']);
 
         $this->assertSame(0, AdminNotifications::counts()['reports_abuse']);
-    }
-
-    public function test_cache_is_invalidated_when_a_domain_request_is_created(): void
-    {
-        $this->assertSame(0, AdminNotifications::counts()['domain_requests']);
-
-        DomainRequest::factory()->pending()->create();
-
-        $this->assertSame(1, AdminNotifications::counts()['domain_requests']);
     }
 }

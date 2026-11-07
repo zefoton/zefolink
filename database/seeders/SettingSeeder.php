@@ -17,12 +17,12 @@ class SettingSeeder extends Seeder
         // Branding defaults (editable from /admin/settings)
         Setting::firstOrCreate(
             ['key' => 'app_name'],
-            ['value' => 'BeznLink', 'type' => 'string']
+            ['value' => 'mysrc.me', 'type' => 'string']
         );
 
         Setting::firstOrCreate(
             ['key' => 'app_tagline'],
-            ['value' => 'Shortlink & Biolink minimalis', 'type' => 'string']
+            ['value' => 'Link Shortener & Bio Link by Beznproject', 'type' => 'string']
         );
     }
 }

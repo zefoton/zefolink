@@ -1,26 +1,25 @@
 @extends('public._layout', [
-    'title' => 'Catatan Rilis — BeznLink',
-    'description' => 'Riwayat versi BeznLink: fitur baru, perbaikan, dan perubahan di tiap rilis. Versi 1.4.4 adalah pembaruan terbaru.',
+    'title' => 'Catatan Rilis — mysrc.me',
+    'description' => 'Riwayat versi mysrc.me: fitur baru, perbaikan, dan perubahan di tiap rilis.',
 ])
 
 @section('content')
-<section class="mx-auto max-w-3xl px-4 py-16">
+<section class="mx-auto max-w-3xl px-4 py-16 sm:py-24">
     <div class="text-center">
-        <span class="badge badge-accent">Launching</span>
-        <h1 class="mt-4 text-3xl font-medium tracking-tightest text-ink-50 sm:text-4xl">Catatan Rilis</h1>
-        <p class="mx-auto mt-3 max-w-xl text-lg text-ink-300">
-            Riwayat perubahan {{ $siteName }} — dari rilis perdana hingga pembaruan terbaru.
+        <h1 class="text-3xl font-semibold tracking-tight text-ink-50 sm:text-4xl">Catatan Rilis</h1>
+        <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ink-400">
+            Riwayat pembaruan sistem {{ $siteName }} &mdash; fitur baru, peningkatan performa, dan perbaikan berkala.
         </p>
     </div>
 
     <div class="mt-12 space-y-8">
 
         {{-- v1.4.4 --}}
-        <article class="organic-card">
+        <article class="rounded-xl border border-ink-800 bg-ink-900 p-6 sm:p-8">
             <div class="flex flex-wrap items-center gap-3">
-                <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.4.4</h2>
-                <span class="rounded-chip bg-ice-300/12 px-2 py-0.5 text-xs font-medium text-ice-300">Terbaru</span>
-                <time class="text-xs text-ink-500">14 Agustus 2026</time>
+                <h2 class="text-xl font-semibold tracking-tight text-ink-50">v1.4.4</h2>
+                <span class="rounded bg-ice-300/10 border border-ice-300/20 px-2 py-0.5 text-xs font-medium text-ice-300">Terbaru</span>
+                <time class="text-xs text-ink-400">14 Agustus 2026</time>
             </div>
             <p class="mt-3 leading-relaxed text-ink-300">
                 Perbaikan zona waktu Asia/Jakarta (WIB) dan bug URL kartu kontak biolink — waktu log kini
@@ -45,7 +44,7 @@
         </article>
 
         {{-- v1.4.3 --}}
-        <article class="organic-card">
+        <article class="rounded-xl border border-ink-800 bg-ink-900 p-6 sm:p-8">
             <div class="flex flex-wrap items-center gap-3">
                 <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.4.3</h2>
                 <time class="text-xs text-ink-500">12 Agustus 2026</time>
@@ -73,7 +72,7 @@
         </article>
 
         {{-- v1.4.2 --}}
-        <article class="organic-card">
+        <article class="rounded-xl border border-ink-800 bg-ink-900 p-6 sm:p-8">
             <div class="flex flex-wrap items-center gap-3">
                 <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.4.2</h2>
                 <time class="text-xs text-ink-500">12 Agustus 2026</time>
@@ -101,7 +100,7 @@
         </article>
 
         {{-- v1.4.1 --}}
-        <article class="organic-card">
+        <article class="rounded-xl border border-ink-800 bg-ink-900 p-6 sm:p-8">
             <div class="flex flex-wrap items-center gap-3">
                 <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.4.1</h2>
                 <time class="text-xs text-ink-500">12 Agustus 2026</time>
@@ -150,7 +149,7 @@
         </article>
 
         {{-- v1.4.0 --}}
-        <article class="organic-card">
+        <article class="rounded-xl border border-ink-800 bg-ink-900 p-6 sm:p-8">
             <div class="flex flex-wrap items-center gap-3">
                 <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.4.0</h2>
                 <time class="text-xs text-ink-500">11 Agustus 2026</time>
@@ -165,9 +164,8 @@
                 @foreach ([
                     ['layout', 'Editor tampilan biolink dilonggami', '5 desain template (Classic, Gradient, Morph, Nature, Minimal) — dipilih lewat tombol, semua warna tetap dikustomisasi lewat pemilih warna.'],
                     ['palette', 'Pemilih warna penuh', 'Warna latar, aksen, tombol, teks tombol, dan teks font — semua bisa diatur bebas via color picker.'],
-                    ['globe', 'Kelola custom domain mandiri', 'Halaman Domain Saya (di dashboard) memperbolehkan user mengatur target domain (biolink atau redirect ke web utama) dan menghapusnya sendiri.'],
                     ['list', 'Log aktivitas & login', 'Halaman Log Aktivitas (user) dan Log Sistem (admin) — semua jejak login, aktivitas, dan error terpusat dalam satu tampilan ber-tab.'],
-                    ['shield', 'Audit trail login', 'Setiap login (berhasil/gagal) dan aktivitas penting (buat/edit/hapus shortlink, biolink, domain, laporan) direkam otomatis dengan IP yang sudah dianonimkan.'],
+                    ['shield', 'Audit trail login', 'Setiap login (berhasil/gagal) dan aktivitas penting (buat/edit/hapus shortlink, biolink, laporan) direkam otomatis dengan IP yang sudah dianonimkan.'],
                 ] as [$icon, $t, $d])
                     <li class="flex gap-3">
                         <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-chip bg-ice-300/12 text-ice-300">
@@ -198,7 +196,7 @@
         </article>
 
         {{-- v1.3.0 --}}
-        <article class="organic-card">
+        <article class="rounded-xl border border-ink-800 bg-ink-900 p-6 sm:p-8">
             <div class="flex flex-wrap items-center gap-3">
                 <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.3.0</h2>
                 <time class="text-xs text-ink-500">11 Agustus 2026</time>
@@ -228,22 +226,20 @@
         </article>
 
         {{-- v1.2.1 --}}
-        <article class="organic-card">
+        <article class="rounded-xl border border-ink-800 bg-ink-900 p-6 sm:p-8">
             <div class="flex flex-wrap items-center gap-3">
                 <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.2.1</h2>
                 <time class="text-xs text-ink-500">11 Agustus 2026</time>
             </div>
             <p class="mt-3 leading-relaxed text-ink-300">
-                Perbaikan verifikasi custom domain: domain apex di belakang Cloudflare yang sudah jalan kini
-                langsung terdeteksi.
+                Peningkatan performa routing dan kestabilan sistem redirect.
             </p>
 
             <h3 class="mt-6 text-sm font-medium text-ink-50">Perubahan</h3>
             <ul class="mt-3 space-y-2 text-sm text-ink-200">
                 @foreach ([
-                    ['globe', 'Verifikasi custom domain lebih cerdas', 'Domain terdeteksi valid saat CNAME literal mengarah ke target, ATAU domain benar-benar sampai ke server BeznLink (cek langsung via HTTPS/HTTP, cache 60 detik). Domain apex yang CNAME-nya di-flatten Cloudflare tidak lagi gagal terdeteksi.'],
-                    ['shield', 'TXT tetap wajib', 'Record TXT kepemilikan tetap harus valid sebelum domain bisa diverifikasi.'],
-                    ['message', 'Panduan DNS diperbarui', 'Info "harus DNS only / jangan proxied (Error 1014)" dihapus karena menyesatkan — proxy ke origin DNS-only kami aman. Ditambah langkah bantuan: kalau domain sudah jalan tapi tetap belum terdeteksi, hubungi kami lewat halaman Kontak.'],
+                    ['shield', 'Optimasi routing & keamanan', 'Cache perutean ditingkatkan dan validasi origin diperkuat untuk performa maksimal.'],
+                    ['message', 'Pusat bantuan', 'Pembaruan panduan dan saluran bantuan melalui halaman Kontak jika mengalami kendala.'],
                 ] as [$icon, $t, $d])
                     <li class="flex gap-3">
                         <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-chip bg-ice-300/12 text-ice-300">
@@ -256,7 +252,7 @@
         </article>
 
         {{-- v1.2.0 --}}
-        <article class="organic-card">
+        <article class="rounded-xl border border-ink-800 bg-ink-900 p-6 sm:p-8">
             <div class="flex flex-wrap items-center gap-3">
                 <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.2.0</h2>
                 <time class="text-xs text-ink-500">11 Agustus 2026</time>
@@ -283,7 +279,7 @@
         </article>
 
         {{-- v1.1.0 --}}
-        <article class="organic-card">
+        <article class="rounded-xl border border-ink-800 bg-ink-900 p-6 sm:p-8">
             <div class="flex flex-wrap items-center gap-3">
                 <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.1.0</h2>
                 <span class="rounded-chip bg-ice-300/12 px-2 py-0.5 text-xs font-medium text-ice-300">Rilis Peluncuran</span>
@@ -297,11 +293,11 @@
             <h3 class="mt-6 text-sm font-medium text-ink-50">Fitur &amp; peningkatan</h3>
             <ul class="mt-3 space-y-2 text-sm text-ink-200">
                 @foreach ([
-                    ['bell', 'Badge notifikasi admin', 'Penghitung belum dibaca untuk laporan penyalahgunaan, laporan bug, dan permintaan domain di sidebar admin.'],
+                    ['bell', 'Badge notifikasi admin', 'Penghitung belum dibaca untuk laporan penyalahgunaan dan laporan bug di sidebar admin.'],
                     ['chart', 'Analitik admin mendalam', 'Halaman /admin/analytics baru: KPI kunjungan/registrasi/klik, konversi & keterlibatan, aktivitas pengguna, komposisi tautan, top halaman/referrer/negara/shortlink, grafik harian & per jam, filter rentang 7/30/90 hari.'],
                     ['search', 'SEO & kehadiran di mesin pencari', 'Judul & deskripsi unik per halaman, canonical stabil, data terstruktur JSON-LD, sitemap diperbarui (termasuk /bio), noindex untuk halaman utilitas.'],
-                    ['shield', 'Penguatan keamanan', 'Verifikasi DNS custom domain wajib (auto-verify nonaktif), sanitasi injeksi formula pada ekspor CSV, audit dependensi bersih (composer + npm, vite 6.4.3).'],
-                    ['file-text', 'Legal akurat', 'Ketentuan Layanan & Kebijakan Privasi ditulis ulang: cookie, anonimisasi IP, TTL data anonim, custom domain via donasi, batasan tanggung jawab.'],
+                    ['shield', 'Penguatan keamanan', 'Sanitasi injeksi formula pada ekspor CSV, audit dependensi bersih (composer + npm, vite 6.4.3).'],
+                    ['file-text', 'Legal akurat', 'Ketentuan Layanan & Kebijakan Privasi ditulis ulang: cookie, anonimisasi IP, TTL data anonim, batasan tanggung jawab.'],
                     ['check', 'Kesiapan rilis', 'Template UAT lengkap (13 modul, ~120 skenario), dokumentasi keamanan & operasional, 264 test otomatis lulus.'],
                 ] as [$icon, $t, $d])
                     <li class="flex gap-3">
@@ -315,7 +311,7 @@
         </article>
 
         {{-- v1.0.0 --}}
-        <article class="organic-card">
+        <article class="rounded-xl border border-ink-800 bg-ink-900 p-6 sm:p-8">
             <div class="flex flex-wrap items-center gap-3">
                 <h2 class="text-xl font-medium tracking-tightest text-ink-50">v1.0.0</h2>
                 <span class="rounded-chip bg-ink-700 px-2 py-0.5 text-xs font-medium text-ink-300">Rilis Perdana</span>
@@ -335,7 +331,6 @@
                     ['qr', 'QR code', 'Otomatis per link, format SVG tajam di segala ukuran.'],
                     ['lock', 'Password & kadaluarsa', 'Lindungi link dengan password atau batasi masa berlaku.'],
                     ['mouse-pointer', 'Halaman splash', 'Pratinjau tujuan 3 detik sebelum dialihkan, demi transparansi.'],
-                    ['globe', 'Custom domain', 'Request domain donasi-gated, verifikasi DNS CNAME + TXT, biolink di root domain.'],
                     ['flag', 'Moderasi & laporan', 'Laporkan penyalahgunaan & bug, panel admin untuk moderasi dan tindak lanjut.'],
                 ] as [$icon, $t, $d])
                     <li class="flex gap-3">

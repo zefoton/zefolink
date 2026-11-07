@@ -1,6 +1,6 @@
 @extends('public._layout', [
-    'title' => 'Laporkan Bug/Error — BeznLink',
-    'description' => 'Laporkan bug atau error yang kamu temukan di BeznLink: shortlink, biolink, analitik, dashboard, login, atau QR code. Laporan masuk ke antrean tim kami.',
+    'title' => 'Laporkan Bug/Error — mysrc.me',
+    'description' => 'Laporkan bug atau error yang kamu temukan di mysrc.me: shortlink, biolink, analitik, dashboard, login, atau QR code. Laporan masuk ke antrean tim kami.',
 ])
 
 @section('content')
@@ -22,12 +22,12 @@
         </div>
     @endif
 
-    <div class="card mt-6">
+    <div class="rounded-xl border border-ink-800 bg-ink-900 p-6 sm:p-8 mt-6">
         <form method="POST" action="{{ route('report.bug.store') }}" class="space-y-4">
             @csrf
             <div>
                 <label class="label">Halaman / URL bermasalah <span class="text-xs font-normal text-ink-400">(opsional)</span></label>
-                <input type="text" name="reported_url" value="{{ old('reported_url') }}" placeholder="bezn.me/xxxx, /@username, dashboard/analytics…" class="input font-mono">
+                <input type="text" name="reported_url" value="{{ old('reported_url') }}" placeholder="mysrc.me/xxxx, /@username, dashboard/analytics…" class="input font-mono">
                 <x-input-error :messages="$errors->get('reported_url')" class="mt-1" />
             </div>
 
