@@ -294,9 +294,26 @@ try {
 }
 
 // --------------------------------------------------------------------------
-// 9. Cleanup Test Data
+// 9. Sentry Error Monitoring & Logging
 // --------------------------------------------------------------------------
-echo "\n9. CLEANUP TEST DATA\n";
+echo "\n9. SENTRY ERROR MONITORING & LOGGING\n";
+
+test_assert("Sentry Integration class exists", class_exists(\Sentry\Laravel\Integration::class));
+test_assert("Sentry config is loaded", config('sentry') !== null);
+test_assert("Sentry DSN is configured", !empty(config('sentry.dsn')));
+test_assert("Logging channel 'sentry_logs' is registered", isset(config('logging.channels')['sentry_logs']));
+
+try {
+    $sentryLogger = \Illuminate\Support\Facades\Log::channel('sentry_logs');
+    test_assert("Log channel 'sentry_logs' resolves successfully", $sentryLogger !== null);
+} catch (\Throwable $e) {
+    test_assert("Log channel 'sentry_logs' resolves successfully", false, $e->getMessage());
+}
+
+// --------------------------------------------------------------------------
+// 10. Cleanup Test Data
+// --------------------------------------------------------------------------
+echo "\n10. CLEANUP TEST DATA\n";
 if ($testUser) {
     app(\App\Services\AccountEraser::class)->erase($testUser);
     $testUser->delete();

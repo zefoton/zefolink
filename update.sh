@@ -61,6 +61,7 @@ done
 
 if [ "$HEALTHY" = "true" ]; then
     say "Health check OK (/up → 200)."
+    "${COMPOSE[@]}" exec -T app php artisan optimize:clear >/dev/null 2>&1 || true
     echo ""
     echo "✅ Update selesai! mysrc.me berhasil diperbarui dan berjalan normal."
     echo "   Lokal: http://127.0.0.1:${PORT}"
