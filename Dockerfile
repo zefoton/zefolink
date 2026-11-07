@@ -32,7 +32,7 @@ RUN composer install \
 FROM php:8.4-fpm-alpine AS app
 
 # System deps + PHP extensions needed at runtime: PostgreSQL (pdo_pgsql),
-# fileinfo, intl, opcache, queues (pcntl) and QR generation (gd).
+# fileinfo, intl, opcache, queues (pcntl), QR generation (gd), and Sentry profiling (excimer).
 # postgresql-client ships pg_dump/pg_restore for backup.sh / restore.sh.
 RUN set -eux; \
     apk add --no-cache \
@@ -47,6 +47,9 @@ RUN set -eux; \
         libjpeg-turbo-dev \
         libpng-dev \
     ; \
+    apk add --no-cache --virtual .build-deps $PHPIZE_DEPS; \
+    pecl install excimer; \
+    docker-php-ext-enable excimer; \
     docker-php-ext-configure gd --with-freetype --with-jpeg; \
     docker-php-ext-install -j"$(nproc)" \
         pdo_pgsql \
@@ -58,7 +61,8 @@ RUN set -eux; \
         opcache \
         gd \
     ; \
-    rm -rf /var/cache/apk/*
+    apk del --no-network .build-deps; \
+    rm -rf /var/cache/apk/* /tmp/pear
 
 # Container clock. Laravel reads APP_TIMEZONE, but the backup loop schedules
 # with the shell `date`, so the OS clock has to match or BACKUP_AT drifts.
