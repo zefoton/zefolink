@@ -33,7 +33,7 @@
                 <x-admin.nav-badge :count="$adminBadges['errors_today'] ?? 0" tone="danger" />
             </a>
             <a href="{{ route('admin.shortlinks') }}" class="sidebar-link {{ request()->routeIs('admin.shortlinks*') ? 'sidebar-link-active' : '' }}"><x-icon name="link" /> Semua Shortlink</a>
-            <a href="{{ route('admin.domains') }}" class="sidebar-link {{ request()->routeIs('admin.domains*') ? 'sidebar-link-active' : '' }}"><x-icon name="globe" /> Domain</a>
+            <a href="{{ route('admin.changelogs.index') }}" class="sidebar-link {{ request()->routeIs('admin.changelogs*') ? 'sidebar-link-active' : '' }}"><x-icon name="tag" /> Catatan Rilis</a>
             <a href="{{ route('admin.reports', ['type' => 'abuse']) }}" class="sidebar-link {{ request()->routeIs('admin.reports*') && request('type') === 'abuse' ? 'sidebar-link-active' : '' }}">
                 <x-icon name="flag" /> <span>Laporan Penyalahgunaan</span>
                 <x-admin.nav-badge :count="$adminBadges['reports_abuse'] ?? 0" />

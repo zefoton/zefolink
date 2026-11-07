@@ -18,7 +18,7 @@
                 <p class="font-mono text-base font-semibold text-morph-300">{{ \App\Support\SiteSettings::baseUrl() }}</p>
             </div>
         </div>
-        <a href="{{ route('admin.domains') }}" class="btn-secondary text-sm">Kelola Domain</a>
+        <a href="{{ route('admin.settings') }}" class="btn-secondary text-sm">Pengaturan URL</a>
     </div>
 
     <div class="mt-6 flex flex-wrap items-center justify-between gap-3 organic-card">

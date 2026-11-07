@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminAdController;
+use App\Http\Controllers\AdminChangelogController;
 use App\Http\Controllers\BiolinkController;
 use App\Http\Controllers\BiolinkPageController;
 use App\Http\Controllers\DashboardController;
@@ -29,7 +30,14 @@ Route::view('/docs', 'public.docs')->middleware('track-visit')->name('docs');
 Route::view('/contact', 'public.contact')->middleware('track-visit')->name('contact');
 Route::view('/pricing', 'public.pricing')->middleware('track-visit')->name('pricing');
 Route::view('/bio', 'public.bio')->middleware('track-visit')->name('bio');
-Route::view('/changelog', 'public.changelog')->middleware('track-visit')->name('changelog');
+Route::get('/changelog', function () {
+    $changelogs = \App\Models\Changelog::where('is_published', true)
+        ->orderByDesc('release_date')
+        ->orderByDesc('created_at')
+        ->get();
+
+    return view('public.changelog', compact('changelogs'));
+})->middleware('track-visit')->name('changelog');
 Route::get('/report', [ReportController::class, 'create'])->middleware('track-visit')->name('report');
 Route::post('/report', [ReportController::class, 'store'])->name('report.store')
     ->middleware('throttle:30,1');
@@ -140,14 +148,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::put('/shortlinks/{shortlink}', [AdminController::class, 'updateShortlink'])->name('shortlinks.update');
     Route::delete('/shortlinks/{shortlink}', [AdminController::class, 'destroyShortlink'])->name('shortlinks.destroy');
 
-    // System domains (base URL / system domains)
-    Route::get('/domains', [AdminController::class, 'domains'])->name('domains');
-    Route::post('/domains', [AdminController::class, 'storeDomain'])->name('domains.store');
-    Route::put('/domains/{domain}', [AdminController::class, 'updateDomain'])->name('domains.update');
-    Route::post('/domains/{domain}/set-primary', [AdminController::class, 'setPrimaryDomain'])->name('domains.set-primary');
-    Route::post('/domains/{domain}/verify', [AdminController::class, 'verifyDomain'])->name('domains.verify');
-    Route::post('/domains/{domain}/toggle-verify', [AdminController::class, 'toggleVerifyDomain'])->name('domains.toggle-verify');
-    Route::delete('/domains/{domain}', [AdminController::class, 'destroyDomain'])->name('domains.destroy');
+    // Changelog management
+    Route::resource('changelogs', AdminChangelogController::class);
 
     // User reports moderation
     Route::get('/reports', [AdminController::class, 'reports'])->name('reports');

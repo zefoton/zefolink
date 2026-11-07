@@ -9,7 +9,7 @@
 # 4. Sistem Autentikasi & OTP Email
 # 5. Modul Biolink & Item Link
 # 6. Halaman Dashboard User & Pemisahan Akses (Guard)
-# 7. Modul Panel Admin (User, Link, Domain, Laporan, Iklan, Analitik, Log, Pengaturan, Backup, Dokumen)
+# 7. Modul Panel Admin (User, Link, Catatan Rilis, Laporan, Iklan, Analitik, Log, Pengaturan, Backup, Dokumen)
 # 8. Mail Server & Fitur Uji Kirim Email
 # 9. Pembersihan Otomatis Data Uji Coba
 #
@@ -28,5 +28,7 @@ fi
 echo "→ Menyalin skrip pengujian ke container ${CONTAINER}..."
 docker cp test-system.php "${CONTAINER}:/var/www/html/test-system.php"
 
+KEY=$(docker exec "${CONTAINER}" cat /var/www/html/storage/.app_key 2>/dev/null || true)
+
 echo "→ Menjalankan pengujian modul & fitur..."
-docker exec -t "${CONTAINER}" php test-system.php
+docker exec -e APP_KEY="${KEY}" -t "${CONTAINER}" php test-system.php
