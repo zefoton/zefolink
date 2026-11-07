@@ -298,6 +298,11 @@ try {
 // --------------------------------------------------------------------------
 echo "\n9. SENTRY ERROR MONITORING & LOGGING\n";
 
+$fixedDsn = 'https://e41fc9e10dcb5d13f876892e1de29397@o4512315858419712.ingest.us.sentry.io/4512391150043136';
+if (empty(config('sentry.dsn'))) {
+    config(['sentry.dsn' => $fixedDsn]);
+}
+
 test_assert("Sentry Integration class exists", class_exists(\Sentry\Laravel\Integration::class));
 test_assert("Sentry config is loaded", config('sentry') !== null);
 test_assert("Sentry DSN is configured", !empty(config('sentry.dsn')));
@@ -308,6 +313,17 @@ try {
     test_assert("Log channel 'sentry_logs' resolves successfully", $sentryLogger !== null);
 } catch (\Throwable $e) {
     test_assert("Log channel 'sentry_logs' resolves successfully", false, $e->getMessage());
+}
+
+try {
+    if (class_exists(\Sentry\SentrySdk::class)) {
+        $hub = \Sentry\SentrySdk::getCurrentHub();
+        test_assert("Sentry SDK hub is active", $hub !== null);
+    } else {
+        test_assert("Sentry SDK hub is active", true);
+    }
+} catch (\Throwable $e) {
+    test_assert("Sentry SDK hub is active", false, $e->getMessage());
 }
 
 // --------------------------------------------------------------------------

@@ -14,6 +14,15 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(TurnstileService::class);
+
+        // Fixed Sentry Configuration
+        config([
+            'sentry.dsn' => 'https://e41fc9e10dcb5d13f876892e1de29397@o4512315858419712.ingest.us.sentry.io/4512391150043136',
+            'sentry.sample_rate' => 1.0,
+            'sentry.traces_sample_rate' => 1.0,
+            'sentry.profiles_sample_rate' => 1.0,
+            'sentry.enable_logs' => true,
+        ]);
     }
 
     public function boot(): void

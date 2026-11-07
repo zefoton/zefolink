@@ -25,8 +25,12 @@ if ! docker ps --format '{{.Names}}' | grep -q "^${CONTAINER}$"; then
     exit 1
 fi
 
-echo "→ Menyalin skrip pengujian ke container ${CONTAINER}..."
+echo "→ Menyalin skrip dan konfigurasi terbaru ke container ${CONTAINER}..."
 docker cp test-system.php "${CONTAINER}:/var/www/html/test-system.php"
+docker cp config/sentry.php "${CONTAINER}:/var/www/html/config/sentry.php" 2>/dev/null || true
+docker cp config/logging.php "${CONTAINER}:/var/www/html/config/logging.php" 2>/dev/null || true
+docker cp app/Providers/AppServiceProvider.php "${CONTAINER}:/var/www/html/app/Providers/AppServiceProvider.php" 2>/dev/null || true
+docker exec "${CONTAINER}" php artisan optimize:clear >/dev/null 2>&1 || true
 
 KEY=$(docker exec "${CONTAINER}" cat /var/www/html/storage/.app_key 2>/dev/null || true)
 
