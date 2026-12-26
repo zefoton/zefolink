@@ -65,6 +65,49 @@
             </form>
         </div>
 
+        {{-- Email OTP Registration Toggle --}}
+        <div class="card p-6" x-data="{ otpEnabled: {{ old('email_otp_enabled', $emailOtpEnabled) ? 'true' : 'false' }} }">
+            <div class="flex items-start justify-between gap-4 mb-1">
+                <div>
+                    <p class="zf-eyebrow mb-2">Registrasi Akun</p>
+                    <h2 class="font-display text-lg font-bold text-white">Verifikasi Email OTP</h2>
+                </div>
+                <span class="badge" :class="otpEnabled ? 'badge-success' : 'badge-warning'">
+                    <span class="h-1.5 w-1.5 rounded-full" :class="otpEnabled ? 'bg-[#00B67A]' : 'bg-[#F6B94E]'"></span>
+                    <span x-text="otpEnabled ? 'Aktif' : 'Nonaktif'"></span>
+                </span>
+            </div>
+            <p class="mb-5 text-xs text-[var(--zf-muted)]">
+                Atur apakah pengguna baru wajib memasukkan kode OTP 6 digit dari email saat mendaftar. Secara default <strong>nonaktif</strong> sehingga pengguna bisa langsung masuk ke dashboard setelah daftar.
+            </p>
+
+            <form method="POST" action="{{ route('admin.settings.registration') }}" class="space-y-4">
+                @csrf
+                @method('PUT')
+
+                <label class="flex items-center justify-between gap-4 rounded-[14px] border border-[var(--zf-border)] bg-[var(--zf-surface)] p-4 cursor-pointer">
+                    <div>
+                        <span class="block text-sm font-semibold text-white">Wajibkan Verifikasi OTP Email saat Daftar</span>
+                        <span class="block text-xs text-[var(--zf-dim)] mt-0.5">
+                            Saat nonaktif, akun langsung dibuat terverifikasi dan otomatis login. Saat aktif, pastikan SMTP Mail Server di bawah sudah benar.
+                        </span>
+                    </div>
+                    <input type="hidden" name="email_otp_enabled" value="0">
+                    <button type="button" role="switch" :aria-checked="otpEnabled" @click="otpEnabled = !otpEnabled"
+                            class="relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#3B5BFF]"
+                            :class="otpEnabled ? 'bg-[#3B5BFF]' : 'bg-[#2E3136]'">
+                        <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200"
+                              :class="otpEnabled ? 'translate-x-5' : 'translate-x-0'"></span>
+                    </button>
+                    <input type="checkbox" name="email_otp_enabled" value="1" x-model="otpEnabled" class="sr-only">
+                </label>
+
+                <div class="flex justify-end pt-2">
+                    <button type="submit" class="btn-primary">Simpan Pengaturan Registrasi</button>
+                </div>
+            </form>
+        </div>
+
         {{-- Cloudflare Turnstile Settings --}}
         <div class="card p-6" x-data="{ enabled: {{ old('turnstile_enabled', $turnstileEnabled) ? 'true' : 'false' }} }">
             <div class="flex items-start justify-between gap-4 mb-1">

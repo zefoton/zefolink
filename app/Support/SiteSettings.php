@@ -127,6 +127,20 @@ class SiteSettings
     }
 
     /**
+     * Email OTP verification toggle on registration (default false).
+     * When false, newly registered users are created and logged in immediately.
+     */
+    public static function emailOtpEnabled(): bool
+    {
+        $val = self::get('email_otp_enabled', null);
+        if ($val === null) {
+            return false;
+        }
+
+        return filter_var($val, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    /**
      * Fixed anonymous links time-to-live in days. Hardcoded to 90 (3 months)
      * in config/shortlink.php — intentionally not editable from the admin panel.
      */

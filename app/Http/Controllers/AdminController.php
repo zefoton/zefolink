@@ -652,6 +652,7 @@ class AdminController extends Controller
             'turnstileEnabled' => SiteSettings::turnstileEnabled(),
             'turnstileSiteKey' => SiteSettings::turnstileSiteKey(),
             'hasTurnstileSecret' => SiteSettings::turnstileSecret() !== '',
+            'emailOtpEnabled' => SiteSettings::emailOtpEnabled(),
             'mailMailer' => (string) SiteSettings::get('mail_mailer', config('mail.default', 'log')),
             'mailHost' => (string) SiteSettings::get('mail_host', config('mail.mailers.smtp.host', 'smtp-relay.brevo.com')),
             'mailPort' => (int) SiteSettings::get('mail_port', config('mail.mailers.smtp.port', 587)),
@@ -700,6 +701,17 @@ class AdminController extends Controller
         return back()->with('status', $enabled
             ? 'Cloudflare Turnstile diaktifkan dan konfigurasi disimpan.'
             : 'Cloudflare Turnstile dinonaktifkan.');
+    }
+
+    public function updateRegistrationSettings(Request $request)
+    {
+        $enabled = $request->boolean('email_otp_enabled');
+
+        SiteSettings::set('email_otp_enabled', $enabled ? '1' : '0');
+
+        return back()->with('status', $enabled
+            ? 'Verifikasi OTP email saat pendaftaran diaktifkan.'
+            : 'Verifikasi OTP email dinonaktifkan. Pengguna baru bisa langsung masuk.');
     }
 
     public function updateMailSettings(Request $request)

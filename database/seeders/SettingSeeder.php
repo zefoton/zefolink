@@ -37,5 +37,10 @@ class SettingSeeder extends Seeder
             ['key' => 'turnstile_site_key'],
             ['value' => '', 'type' => 'string']
         );
+
+        Setting::firstOrCreate(
+            ['key' => 'email_otp_enabled'],
+            ['value' => '0', 'type' => 'boolean']
+        );
     }
 }

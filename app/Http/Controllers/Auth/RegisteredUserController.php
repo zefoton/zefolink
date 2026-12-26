@@ -6,8 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Mail\RegisterOtpMail;
 use App\Models\User;
 use App\Services\OtpService;
+use App\Support\SiteSettings;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rules;
@@ -69,11 +72,37 @@ class RegisteredUserController extends Controller
 
         $username = strtolower($validated['username']);
         $email = $validated['email'];
+        $hashedPassword = Hash::make($validated['password']);
+
+        // When Email OTP verification is disabled (default), create the user immediately and log in.
+        if (! SiteSettings::emailOtpEnabled()) {
+            $user = User::create([
+                'name' => $validated['name'],
+                'username' => $username,
+                'email' => $email,
+                'password' => $hashedPassword,
+                'role' => 'user',
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ]);
+
+            $user->biolink()->create([
+                'display_name' => $user->name,
+            ]);
+
+            event(new Registered($user));
+
+            Auth::login($user);
+            $request->session()->regenerate();
+
+            return redirect(route('dashboard', absolute: false))
+                ->with('status', 'Pendaftaran berhasil! Selamat datang di '.SiteSettings::name().'.');
+        }
 
         $payload = [
             'name' => $validated['name'],
             'username' => $username,
-            'password' => Hash::make($validated['password']),
+            'password' => $hashedPassword,
         ];
 
         $code = $otpService->generate($email, OtpService::TYPE_REGISTER, $payload);
