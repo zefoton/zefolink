@@ -1,7 +1,7 @@
 const ExcelJS = require('exceljs');
 
 const wb = new ExcelJS.Workbook();
-wb.creator = 'Bezn Project';
+wb.creator = 'Zefoton Technologies';
 wb.created = new Date();
 
 const headerFill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F2937' } };
@@ -20,13 +20,13 @@ const readme = wb.addWorksheet('Petunjuk Pengisian');
 readme.columns = [{ width: 26 }, { width: 95 }];
 readme.getColumn(2).alignment = wrap;
 const rows = [
-    ['BeznLink - Checklist UAT', ''],
+    ['Zefolink - Checklist UAT', ''],
     ['Tanggal Template', '11 Agustus 2026'],
-    ['Nama Produk', 'BeznLink (https://bezn.me) - produk dari Bezn Project'],
-    ['Tujuan', 'Memvalidasi kesiapan BeznLink sebagai SaaS publik: fungsionalitas, keamanan, privasi, dan performa.'],
+    ['Nama Produk', 'Zefolink (https://mysrc.me) - produk dari Zefoton Technologies'],
+    ['Tujuan', 'Memvalidasi kesiapan Zefolink sebagai SaaS publik: fungsionalitas, keamanan, privasi, dan performa.'],
     ['', ''],
     ['CARA PENGISIAN', ''],
-    ['Lingkungan Uji', 'Tulis environment yang dipakai: Production (bezn.me) / Staging / Lokal, serta browser/OS/device yang dipakai.'],
+    ['Lingkungan Uji', 'Tulis environment yang dipakai: Production (mysrc.me) / Staging / Lokal, serta browser/OS/device yang dipakai.'],
     ['Kolom Status', 'Isi PASS jika hasil sesuai, FAIL jika tidak sesuai, N/A jika fitur tidak relevan untuk diuji (dropdown tersedia).'],
     ['Kolom Catatan', 'Isi dengan bukti (URL screenshot, pesan error, langkah reproduksi) bila status FAIL.'],
     ['Kolom Penguji & Tanggal', 'Isi nama penguji dan tanggal uji pada setiap baris.'],
@@ -38,12 +38,12 @@ const rows = [
     ['Data penguji', 'Gunakan data uji yang aman. Jangan pakai akun produksi nyata atau data pribadi orang lain.'],
     ['Pelaporan bug', 'Setiap temuan FAIL boleh langsung dibuat laporan lewat /report/bug agar masuk ke antrean tim.'],
     ['', ''],
-    ['Referensi', 'Dokumentasi pengembang: docs-dev/README.md. Halaman laporan: /report dan /report/bug. Kontak: support@beznproject.com'],
+    ['Referensi', 'Dokumentasi pengembang: docs-dev/README.md. Halaman laporan: /report dan /report/bug. Kontak: support@zefoton.com'],
 ];
 rows.forEach((r, i) => {
     const c1 = readme.getCell('A' + (i + 1));
     const c2 = readme.getCell('B' + (i + 1));
-    c1.font = { bold: /BeznLink - Checklist|CARA|CATATAN PENTING/.test(r[0]), size: 12 };
+    c1.font = { bold: /Zefolink - Checklist|CARA|CATATAN PENTING/.test(r[0]), size: 12 };
     c2.value = r[1];
 });
 
@@ -52,7 +52,7 @@ function buildSheet(name, module, cases) {
     ws.columns = [
         { width: 5 }, { width: 11 }, { width: 9 }, { width: 44 }, { width: 52 }, { width: 10 }, { width: 30 }, { width: 12 }, { width: 12 },
     ];
-    ws.getCell('A1').value = 'Modul: ' + module + ' - BeznLink UAT';
+    ws.getCell('A1').value = 'Modul: ' + module + ' - Zefolink UAT';
     ws.getCell('A1').font = { bold: true, size: 13 };
     ws.mergeCells('A1:I1');
     ws.getCell('A2').value = 'Lingkungan Uji: ____________________   |   Browser/OS/Device: ____________________   |   Penguji: ____________________';
@@ -129,7 +129,7 @@ const modules = [
             ['Login pakai username + password benar', 'Login berhasil, redirect ke dashboard.', 'AUTH-08', 'P1'],
             ['Login dengan password salah berulang kali', 'Dibatasi rate limit (30/menit) + per-email; muncul pesan error.', 'AUTH-09', 'P2'],
             ['Login sebagai admin', 'Redirect ke /admin (bukan dashboard user).', 'AUTH-10', 'P1'],
-            ['Fitur lupa password', 'TIDAK tersedia; halaman login mengarahkan ke /contact (support@beznproject.com).', 'AUTH-11', 'P1'],
+            ['Fitur lupa password', 'TIDAK tersedia; halaman login mengarahkan ke /contact (support@zefoton.com).', 'AUTH-11', 'P1'],
             ['Logout', 'Sesi berakhir; halaman protected tidak bisa diakses lagi.', 'AUTH-12', 'P1'],
         ],
     },
@@ -235,7 +235,7 @@ const modules = [
         name: 'Halaman Publik & SEO',
         cases: [
             ['Landing /, /pricing, /bio, /docs, /contact, /privacy, /terms', 'Semua tampil tanpa error; meta title & description unik per halaman.', 'SEO-01', 'P1'],
-            ['Atribusi Bezn Project', 'Footer / konten menyebut BeznLink adalah produk dari Bezn Project.', 'SEO-02', 'P1'],
+            ['Atribusi Zefoton Technologies', 'Footer / konten menyebut Zefolink adalah produk dari Zefoton Technologies.', 'SEO-02', 'P1'],
             ['/sitemap.xml', 'XML valid; memakai base URL kelolaan admin; mencakup /bio.', 'SEO-03', 'P1'],
             ['/robots.txt', 'Mengizinkan halaman marketing; memblokir /@, /s/, /admin, /dashboard, /login, /register.', 'SEO-04', 'P1'],
             ['Canonical & OG tag di halaman publik', 'Canonical memakai base URL; OG/Twitter card lengkap.', 'SEO-05', 'P2'],
@@ -245,7 +245,7 @@ const modules = [
             ['Pembuatan shortlink anonim dari landing', 'Berhasil; muncul hasil + QR.', 'SEO-09', 'P1'],
             ['Tombol donasi', 'Mengarah ke link donasi yang dikonfigurasi (di luar sistem).', 'SEO-10', 'P2'],
             ['404 untuk kode tidak dikenal', 'Tidak crash; ada halaman 404.', 'SEO-11', 'P1'],
-            ['Footer biolink "Powered by BeznLink"', 'Ada link balik yang wajar.', 'SEO-12', 'P3'],
+            ['Footer biolink "Powered by Zefolink"', 'Ada link balik yang wajar.', 'SEO-12', 'P3'],
         ],
     },
     {
@@ -271,7 +271,7 @@ const modules = [
         name: 'Privasi & Legal',
         cases: [
             ['Kebijakan Privasi akurat dengan sistem', 'Klaim sesuai kode: IP dianonimkan, TTL anonim 90 hari, tanpa penjualan data, tanpa cookie pelacakan pihak ketiga.', 'PV-01', 'P1'],
-            ['Ketentuan Layanan akurat dengan sistem', 'Menyebut BeznLink produk Bezn Project; custom domain via donasi (bukan gratis).', 'PV-02', 'P1'],
+            ['Ketentuan Layanan akurat dengan sistem', 'Menyebut Zefolink produk Zefoton Technologies; custom domain via donasi (bukan gratis).', 'PV-02', 'P1'],
             ['Hak hapus akun', 'User bisa hapus akun; shortlink + biolink ikut terhapus, username bisa dipakai ulang.', 'PV-03', 'P1'],
             ['Retensi link anonim', 'Link anonim otomatis kedaluwarsa 90 hari.', 'PV-04', 'P1'],
             ['Cookie yang dipakai', 'Hanya cookie sesi autentikasi + XSRF (bukan pelacak).', 'PV-05', 'P1'],
@@ -335,8 +335,8 @@ sr += 2;
 const rows2 = [
     ['Kriteria layak rilis', 'Seluruh skenario prioritas P1 (High) berstatus PASS, tidak ada FAIL yang memblokir fungsi inti.'],
     ['Persetujuan QA / Penguji', 'Nama: ____________   Tanda tangan: ____________   Tanggal: ____________'],
-    ['Persetujuan Owner / Bezn Project', 'Nama: ____________   Tanda tangan: ____________   Tanggal: ____________'],
-    ['Status', 'pilih: Layak Rilis ke Publik (https://bezn.me)  /  Perlu Perbaikan  /  Tidak Layak'],
+    ['Persetujuan Owner / Zefoton Technologies', 'Nama: ____________   Tanda tangan: ____________   Tanggal: ____________'],
+    ['Status', 'pilih: Layak Rilis ke Publik (https://mysrc.me)  /  Perlu Perbaikan  /  Tidak Layak'],
 ];
 rows2.forEach((r, i) => {
     sum.getCell(sr + i, 1).value = r[0];
@@ -346,7 +346,7 @@ rows2.forEach((r, i) => {
     sum.getCell(sr + i, 2).alignment = wrap;
 });
 
-const out = '/home/nafiurohman/www/dev/beznlink/uat/BeznLink_UAT_Checklist.xlsx';
+const out = '/home/nafiurohman/www/dev/zefolink/uat/Zefolink_UAT_Checklist.xlsx';
 wb.xlsx.writeFile(out).then(() => {
     console.log('OK ->', out);
     console.log('Sheets:', wb.worksheets.map((s) => s.name).join(', '));

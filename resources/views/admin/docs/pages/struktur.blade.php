@@ -33,7 +33,7 @@
 <h3 class="mb-2 mt-6 font-semibold text-bio-100">Struktur Kode (Tree View)</h3>
 <p class="mb-3">Hanya berkas yang ditulis tangan — <code class="code">vendor/</code> dan <code class="code">node_modules/</code> dihasilkan saat build.</p>
 
-<pre class="code-block">beznlink/
+<pre class="code-block">zefolink/
 ├── app/
 │   ├── Http/
 │   │   ├── Controllers/
@@ -142,7 +142,7 @@ cache, jobs   # bawaan Laravel</pre>
 <h3 class="mb-2 mt-6 font-semibold text-bio-100">Container yang Berjalan</h3>
 <pre class="code-block">nginx      :9090 → :80    melayani HTTP, meneruskan PHP ke app
 app                       php-fpm; menjalankan migrasi + seeder (RUN_SETUP=true)
-db                        PostgreSQL 17 (volume beznlink_pgdata)
+db                        PostgreSQL 17 (volume zefolink_pgdata)
 worker                    queue:work
 scheduler                 schedule:work (tugas terjadwal)
-backup                    pg_dump harian → volume beznlink_backups</pre>
+backup                    pg_dump harian → volume zefolink_backups</pre>

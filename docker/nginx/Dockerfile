@@ -1,4 +1,4 @@
-# BeznLink nginx image — serves the Laravel public dir and proxies php-fpm
+# Zefolink nginx image — serves the Laravel public dir and proxies php-fpm
 # to the `app` service (FastCGI hostname resolved via the compose network).
 #
 # Built assets (public/build) are published by the app container onto the

@@ -199,11 +199,11 @@ require __DIR__.'/auth.php';
 | Public link resolution (keep LAST so it does not shadow app routes)
 |--------------------------------------------------------------------------
 */
-// Biolink profile: bezn.me/@username
+// Biolink profile: mysrc.me/@username
 Route::get('/@{username}', [BiolinkPageController::class, 'show'])->middleware('track-visit')->name('biolink.public');
 Route::get('/biolink/item/{item}', [BiolinkPageController::class, 'trackItem'])->name('biolink.item.click');
 
-// Shortlink redirect: bezn.me/{code}
+// Shortlink redirect: mysrc.me/{code}
 Route::get('/{code}', [RedirectController::class, 'show'])
     ->where('code', '[A-Za-z0-9_-]+')
     ->middleware('track-visit')

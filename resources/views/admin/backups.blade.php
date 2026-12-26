@@ -61,7 +61,7 @@
                 <p class="mt-1 text-xs leading-relaxed text-gray-400">
                     Unggah file backup yang kamu unduh sebelumnya. Di panel web hanya boleh format
                     <code class="font-mono">.gz</code> (sesuai yang diunduh). Format lain gunakan CLI:
-                    <code class="font-mono">php artisan beznlink:restore &lt;file&gt;</code>.
+                    <code class="font-mono">php artisan zefolink:restore &lt;file&gt;</code>.
                 </p>
                 <form method="POST" action="{{ route('admin.backups.upload') }}" enctype="multipart/form-data" class="mt-3 space-y-2">
                     @csrf
@@ -83,7 +83,7 @@
                 <h3 class="font-semibold text-bio-100"><x-icon name="terminal" class="inline h-4 w-4" /> Lewat CLI</h3>
                 <pre class="mt-3 overflow-x-auto rounded-lg bg-gray-900 p-3 text-xs text-gray-300 font-mono">./backup.sh          # buat dump
 ./restore.sh file.dump.gz
-php artisan beznlink:restore /path/bebas.dump.gz   # CLI: semua format</pre>
+php artisan zefolink:restore /path/bebas.dump.gz   # CLI: semua format</pre>
                 <p class="mt-2 text-xs text-gray-500">
                     CLI menerima format apa pun (nama file bebas) asal isinya dump database mysrc.me yang valid
                     (format custom <code class="font-mono">pg_dump</code>) — diverifikasi otomatis sebelum restore.

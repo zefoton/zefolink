@@ -10,7 +10,7 @@ use Illuminate\Validation\Rule;
 
 class ReportController extends Controller
 {
-    public const SUPPORT_EMAIL = 'support@beznproject.com';
+    public const SUPPORT_EMAIL = 'support@zefoton.com';
 
     public function create()
     {

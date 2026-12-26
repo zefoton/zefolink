@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 #
-# restore.sh — Pulihkan database PostgreSQL BeznLink dari hasil backup.
+# restore.sh — Pulihkan database PostgreSQL Zefolink dari hasil backup.
 #
 # Menerima file .dump.gz atau .dump yang dibuat oleh backup.sh / service
 # `backup`. Operasi ini MENIMPA data yang ada, jadi diminta konfirmasi dulu
 # (lewati dengan --yes untuk pemakaian otomatis).
 #
 # Pemakaian:
-#   ./restore.sh backups/beznlink-20260806-020000.dump.gz
-#   ./restore.sh --yes backups/beznlink-....dump.gz
+#   ./restore.sh backups/zefolink-20260806-020000.dump.gz
+#   ./restore.sh --yes backups/zefolink-....dump.gz
 #   ./restore.sh --list                # daftar backup yang tersedia
 #
 set -euo pipefail
@@ -24,7 +24,7 @@ for arg in "$@"; do
         --yes|-y) ASSUME_YES=true ;;
         --list|-l)
             echo "Backup tersedia di ${BACKUP_DIR}/:"
-            ls -1t "${BACKUP_DIR}"/beznlink-*.dump.gz 2>/dev/null || echo "  (kosong)"
+            ls -1t "${BACKUP_DIR}"/zefolink-*.dump.gz 2>/dev/null || echo "  (kosong)"
             exit 0
             ;;
         *) FILE="$arg" ;;

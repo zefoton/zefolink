@@ -16,9 +16,9 @@ ADMIN_PASSWORD="password-kuat-..."</pre>
 
 <h3 class="mb-2 mt-6 font-semibold text-bio-100">Fallback (lupa isi ADMIN_* di env)</h3>
 <pre class="code-block"># Angkat user yang sudah ada menjadi admin (username tetap dipakai):
-php artisan beznlink:make-admin user@example.com
+php artisan zefolink:make-admin user@example.com
 
 # Atau buat akun admin baru (username WAJIB eksplisit):
-php artisan beznlink:make-admin admin@zefoton.com \
+php artisan zefolink:make-admin admin@zefoton.com \
   --username=admin --name="Admin" --password="rahasia-kuat"</pre>
 <p class="mt-4">Semua pendaftaran publik tetap ber-role <code class="code">user</code>; hanya promosi oleh admin (panel <code class="code">/admin</code>) atau command di atas yang menghasilkan role <code class="code">admin</code>.</p>

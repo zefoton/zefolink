@@ -17,7 +17,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-CONTAINER="beznlink-app-1"
+CONTAINER="zefolink-app-1"
 
 if ! docker ps --format '{{.Names}}' | grep -q "^${CONTAINER}$"; then
     echo "❌ Container ${CONTAINER} tidak sedang berjalan!"

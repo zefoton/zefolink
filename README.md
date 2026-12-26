@@ -44,6 +44,18 @@ Service yang berjalan:
 - `scheduler` - Laravel Scheduler (`schedule:work`)
 - `backup` - Autobackup harian ke `./backups/`
 
+## Akun Admin Awal (Default)
+
+Pada instalasi baru (*fresh install*), akun admin dibuat otomatis oleh `AdminSeeder` dari variabel `.env` / `.env.docker`:
+
+- **Email (`ADMIN_EMAIL`):** `admin@mysrc.me`
+- **Password (`ADMIN_PASSWORD`):** `admin123`
+- **Username (`ADMIN_USERNAME`):** `admin`
+- **Nama (`ADMIN_NAME`):** `Admin`
+- **Panel Admin:** `/admin`
+
+> Wajib segera ganti `ADMIN_EMAIL` dan `ADMIN_PASSWORD` di `.env.docker` sebelum deploy ke server publik.
+
 ## Konfigurasi Panel Admin (`/admin/settings`)
 
 Seluruh pengaturan utama dapat diubah langsung dari dashboard admin tanpa mengedit `.env`:

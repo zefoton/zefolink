@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 
 class PruneExpiredShortlinks extends Command
 {
-    protected $signature = 'beznlink:prune-expired {--grace=30 : Days to keep an expired anonymous link before deleting}';
+    protected $signature = 'zefolink:prune-expired {--grace=30 : Days to keep an expired anonymous link before deleting}';
 
     protected $description = 'Delete anonymous shortlinks that expired long ago, along with their click rows';
 

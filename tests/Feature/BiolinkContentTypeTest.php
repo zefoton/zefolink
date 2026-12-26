@@ -66,7 +66,7 @@ class BiolinkContentTypeTest extends TestCase
         $this->actingAs($user)->post(route('biolink.items.store'), [
             'title' => 'Hubungi',
             'type' => 'contact',
-            'url' => 'https://teer.id/beznproject',
+            'url' => 'https://zefoton.com/donate-id',
             'contact_email' => 'halo@example.com',
         ])->assertRedirect();
 

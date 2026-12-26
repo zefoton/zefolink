@@ -173,7 +173,6 @@ Alpine.start();
 
 // Zefoton Chart palette
 window.zefotonChartColors = ['#3B5BFF', '#00B67A', '#6B85FF', '#9EB2FF', '#F6B94E', '#0044FF', '#34D399', '#EF4444', '#B4B8C2', '#6E737D'];
-window.beznChartColors = window.zefotonChartColors;
 
 // =========================================================
 // Clipboard helper

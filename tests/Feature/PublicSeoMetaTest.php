@@ -109,12 +109,12 @@ class PublicSeoMetaTest extends TestCase
         $this->assertStringContainsString('Catatan Rilis', $home);
     }
 
-    public function test_structured_data_declares_bezn_project_as_publisher(): void
+    public function test_structured_data_declares_zefoton_project_as_publisher(): void
     {
         $html = $this->get(route('home'))->assertOk()->getContent();
 
         $this->assertStringContainsString('application/ld+json', $html);
-        $this->assertStringContainsString('Bezn Project', $html);
+        $this->assertStringContainsString('Zefoton Technologies', $html);
         $this->assertStringContainsString('WebApplication', $html);
     }
 

@@ -65,7 +65,7 @@ this one governs *how*, `AGENTS.md` governs *what/where*.
 
 ### 3.4 Git Workflow (`rules/git-workflow.md`)
 - The workspace is a git repo (branch `main`), remote
-  `git@gitlab.com:bezn.project/beznlink.git`.
+  `git@gitlab.com:zefoton/zefolink.git`.
 - Commit format: conventional, short subject + body, e.g.
   `feat(admin): manage domains from admin panel`. One concern per commit.
 - Do **not** commit unless explicitly asked.
@@ -73,7 +73,7 @@ this one governs *how*, `AGENTS.md` governs *what/where*.
 ### 3.5 Performance & Context (`rules/performance.md`)
 - Keep DB queries in loops out; eager-load relationships (`with()`).
 - Cache admin-settable values (`SiteSettings`) instead of querying per view.
-- PostgreSQL 17 in Docker volume `beznlink_pgdata` — the only database; SQLite was removed.
+- PostgreSQL 17 in Docker volume `zefolink_pgdata` — the only database; SQLite was removed.
 
 ---
 
@@ -147,8 +147,8 @@ npm run build                    # production assets (Vite)
   4. `config('shortlink.base_url')` → env → `APP_URL`
 - **Registration** requires unique `username` (min 3) and auto-provisions a biolink.
 - **Docker**: `db` (PostgreSQL 17), `app` (php-fpm), `nginx` on `9090:80`,
-  `worker`, `scheduler`, `backup` (daily pg_dump). Volumes: `beznlink_pgdata`,
-  `beznlink_storage`, `beznlink_backups`. `APP_KEY` in `storage/.app_key`;
+  `worker`, `scheduler`, `backup` (daily pg_dump). Volumes: `zefolink_pgdata`,
+  `zefolink_storage`, `zefolink_backups`. `APP_KEY` in `storage/.app_key`;
   migrations+seed only on `app` (`RUN_SETUP=true`).
 - **Live production**: `https://mysrc.me` (Cloudflare Flexible SSL). Portability:
   no native stack needed — `PORT=80 ./start.sh` on a fresh server exposes the

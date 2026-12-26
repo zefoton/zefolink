@@ -79,7 +79,7 @@ class UsernameReuseTest extends TestCase
 
         $this->assertDatabaseHas('biolinks', ['id' => $biolink->id]);
 
-        $this->artisan('beznlink:cleanup-orphaned-biolinks')
+        $this->artisan('zefolink:cleanup-orphaned-biolinks')
             ->expectsOutputToContain($biolink->id)
             ->assertExitCode(0);
 
@@ -95,7 +95,7 @@ class UsernameReuseTest extends TestCase
 
         $this->assertDatabaseHas('biolinks', ['id' => $biolink->id]);
 
-        $this->artisan('beznlink:cleanup-orphaned-biolinks', ['--dry-run' => true])
+        $this->artisan('zefolink:cleanup-orphaned-biolinks', ['--dry-run' => true])
             ->assertExitCode(0);
 
         $this->assertDatabaseHas('biolinks', ['id' => $biolink->id]);

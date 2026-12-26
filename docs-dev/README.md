@@ -31,7 +31,7 @@ selalu diperbarui bersama kode. Untuk panduan ringkas agen AI, lihat `AGENTS.md`
 
 - **Laravel 13** (PHP 8.4+), Breeze untuk auth.
 - **Frontend**: Blade + Tailwind CSS (dark mode paksa), Alpine.js, Chart.js, SortableJS.
-- **Database**: PostgreSQL 17 (Docker, volume `beznlink_pgdata`) — **satu-satunya
+- **Database**: PostgreSQL 17 (Docker, volume `zefolink_pgdata`) — **satu-satunya
   DB**. SQLite sudah dihapus total (kode, config, test, docs). Dev lokal dan
   produksi sama-sama PostgreSQL.
 - **Routing**: semua route aplikasi di `routes/web.php`, route auth Breeze di
@@ -112,7 +112,7 @@ php artisan serve
 ```
 
 > Setup membutuhkan instance PostgreSQL yang bisa dijangkau (mis. container
-> `bezn-pgtest` port `55432` untuk tes, lihat `phpunit.xml`). Tidak ada SQLite.
+> `zefoton-pgtest` port `55432` untuk tes, lihat `phpunit.xml`). Tidak ada SQLite.
 
 Setting sistem domain + `base_url` tersedia via:
 
@@ -235,11 +235,11 @@ Bila akun admin belum dibuat (env kosong), pakai command manual tanpa env:
 
 ```bash
 # Angkat user yang sudah ada menjadi admin (username yang ada tetap dipakai):
-php artisan beznlink:make-admin user@example.com
+php artisan zefolink:make-admin user@example.com
 
 # Atau buat akun admin baru (username WAJIB eksplisit, password diminta
 # interaktif bila tidak lewat --password):
-php artisan beznlink:make-admin admin@zefoton.com --username=admin --name="Admin" --password="rahasia-kuat"
+php artisan zefolink:make-admin admin@zefoton.com --username=admin --name="Admin" --password="rahasia-kuat"
 ```
 
 Command ini (di `routes/console.php`) menangani dua kasus: mempromosikan user
@@ -262,7 +262,7 @@ MAIL_PORT=587
 MAIL_USERNAME=user@example.com
 MAIL_PASSWORD=password
 MAIL_ENCRYPTION=tls
-MAIL_FROM_ADDRESS=no-reply@beznlink.xyz
+MAIL_FROM_ADDRESS=no-reply@zefoton.com
 MAIL_FROM_NAME="${APP_NAME}"
 ```
 
@@ -309,7 +309,7 @@ dipalsukan:
      per host. Ini menangani apex domain di belakang Cloudflare/CDN: CNAME
      di-flatten menjadi A record, jadi tidak pernah muncul CNAME literal.
 2. **TXT** — `host` → token kepemilikan `Domain::expectedTxt()`, format
-   `beznlink-verify-` + 40 karakter acak huruf kecil (selalu wajib).
+   `zefolink-verify-` + 40 karakter acak huruf kecil (selalu wajib).
 
 Panduan lengkap untuk user ada di halaman detail request (`/dashboard/domain-requests/{r}`,
 view `_dns-guide.blade.php`), termasuk langkah per-langkah untuk Cloudflare.
@@ -363,13 +363,13 @@ registrar lain). Untuk CNAME ke mysrc - Zefolink cukup HTTP / tanpa skema.
 
 ## Database & Backup
 
-Produksi: PostgreSQL 17 di Docker (volume `beznlink_pgdata`). Dev/test juga
+Produksi: PostgreSQL 17 di Docker (volume `zefolink_pgdata`). Dev/test juga
 PostgreSQL (satu-satunya DB; SQLite sudah dihapus).
 
 `./backup.sh` (manual/on-demand):
 
 - `pg_dump -Fc` (custom format) via container `db`, lalu gzip.
-- Output: `backups/beznlink-YYYYMMDD-HHMMSS.dump.gz`.
+- Output: `backups/zefolink-YYYYMMDD-HHMMSS.dump.gz`.
 - **Retensi selalu 5**: hanya `BACKUP_KEEP` file terbaru yang disimpan (default 5),
   file terlama **dihapus penuh** setiap kali backup selesai — folder backup tidak
   pernah menumpuk dan selalu berisi 5 backup paling baru. Konfigurasi via env
@@ -378,7 +378,7 @@ PostgreSQL (satu-satunya DB; SQLite sudah dihapus).
 Autobackup harian (service `backup` di compose):
 
 - Menjalankan `docker/php/backup-loop.sh` — `pg_dump -Fc` tiap `BACKUP_AT`
-  (default `02:00`), gzip, simpan ke volume `beznlink_backups` + dicerminkan
+  (default `02:00`), gzip, simpan ke volume `zefolink_backups` + dicerminkan
   ke `./backups/` di host, pruning sesuai `BACKUP_KEEP` (default 5) di kedua
   lokasi.
 - `BACKUP_ON_START=true` untuk backup langsung saat container mulai.
@@ -395,7 +395,7 @@ Backup pengaman bernama `pre-restore-*.dump.gz` **ikut di-prune** — hanya
 **Unggah & restore via panel** (`/admin/backups`): form unggah dibatasi format
 `.gz` (sesuai file yang diunduh); file diverifikasi magic bytes `PGDMP`
 (format custom `pg_dump`) sebelum disimpan. **CLI**
-`php artisan beznlink:restore <file>` menerima **semua nama file** (.dump,
+`php artisan zefolink:restore <file>` menerima **semua nama file** (.dump,
 .dump.gz, atau bebas) asal isinya dump mysrc - Zefolink yang valid — pembuatan backup
 pengaman, dekompresi gzip, dan `pg_restore --clean --if-exists` dipakai bersama
 oleh web & CLI lewat `App\Services\DatabaseRestoreService`.
@@ -416,8 +416,8 @@ tetap bertipe default Laravel.
   urut waktu). **Jangan cast id ke `int` di model/code.**
 - Basis kode lama masih pakai bigint? Migrasi in-place:
   ```bash
-  php artisan beznlink:convert-ids-to-uuid            # jalan
-  php artisan beznlink:convert-ids-to-uuid --dry-run  # cek dulu tanpa menulis
+  php artisan zefolink:convert-ids-to-uuid            # jalan
+  php artisan zefolink:convert-ids-to-uuid --dry-run  # cek dulu tanpa menulis
   ```
   Command ini idempotent & transaksional: drop FK → backfill `id_new` →
   rewrite kolom anak → rewrite polymorphic `clicks.link_id` satu pass → swap
@@ -451,7 +451,7 @@ Pelacakan kunjungan anonim di halaman publik (privacy-first):
 Kelola dump PostgreSQL langsung dari panel:
 
 - `createBackup()`: `pg_dump -Fc` + gzip → `storage/app/backups/` (volume
-  `beznlink_backups`, sama dengan yang dipakai container `backup` dan dicerminkan
+  `zefolink_backups`, sama dengan yang dipakai container `backup` dan dicerminkan
   ke `./backups/` host).
 - Unduh file dump (`GET /admin/backups/download/{file}`) atau stream dump segar
   (`GET /admin/backup`, legacy).
@@ -459,7 +459,7 @@ Kelola dump PostgreSQL langsung dari panel:
   safety dump dulu, lalu `pg_restore --clean --if-exists` + `optimize:clear`.
 - Path traversal digagalkan oleh `resolveBackupPath()` (realpath must stay di
   dalam backup dir). Hapus file via `DELETE /admin/backups/{file}`.
-- Service `app` me-mount `beznlink_backups` di `storage/app/backups`;
+- Service `app` me-mount `zefolink_backups` di `storage/app/backups`;
   `docker/php/entrypoint.sh` mkdir + chown direktori tersebut.
 
 ### Dokumentasi Developer (`/admin/docs`)
@@ -505,7 +505,7 @@ pernah memutus request asal. Semua IP dianonimkan via `IpAnonymizer::anonymize()
 
 **Retensi (masa simpan)**: SEMUA log — `login_logs`, `activity_logs`,
 `site_visits`, dan file `laravel-*.log` — otomatis dihapus
-setelah **14 hari (2 minggu)** oleh `php artisan beznlink:prune-logs`
+setelah **14 hari (2 minggu)** oleh `php artisan zefolink:prune-logs`
 (dijadwalkan tiap hari 03:40 di `routes/console.php`). Admin/user tidak perlu
 membersihkan manual; keterangan retensi ini ditampilkan di halaman log.
 
@@ -567,8 +567,8 @@ iklan ditampilkan:
 Server baru (menginstal Docker + compose plugin otomatis, sekali dengan sudo):
 
 ```bash
-git clone git@gitlab.com:bezn.project/beznlink.git
-cd beznlink
+git clone git@gitlab.com:zefoton/zefolink.git
+cd zefolink
 ./start.sh 9090
 # lalu isi ADMIN_EMAIL, ADMIN_PASSWORD, TURNSTILE_SECRET di .env.docker
 # dan jalankan ulang: ./stop.sh && ./start.sh
@@ -597,8 +597,8 @@ docker compose up -d --build         # atau: ./start.sh
   SettingSeeder + AdminSeeder hanya bila `RUN_SETUP=true`), `nginx` (port
   `9090:80`), `worker` (queue:work), `scheduler` (schedule:work), `backup`
   (autobackup harian).
-- Data di volume: `beznlink_pgdata` (DB), `beznlink_storage` (upload/log/
-  APP_KEY/aset build), `beznlink_backups` (dump). `docker compose down` aman.
+- Data di volume: `zefolink_pgdata` (DB), `zefolink_storage` (upload/log/
+  APP_KEY/aset build), `zefolink_backups` (dump). `docker compose down` aman.
 - `APP_KEY` dipertahankan di `storage/.app_key` (shared volume).
 - Migrasi dilakukan hanya di container `app`; worker/scheduler/backup skip DB.
 - Ganti port host via `PORT` di `.env.docker`.
@@ -663,7 +663,7 @@ penuh**; shared/cPanel hosting tidak didukung.
 - **CPU**: 1 vCPU (2 vCPU disarankan — ada 6 container berjalan).
 - **RAM**: 1 GB bebas (2 GB disarankan). Postgres + PHP-FPM + worker + scheduler
   di container terpisah, sisa RAM kena overhead Docker itu sendiri.
-- **Disk**: 10 GB (SSD disarankan; volume `beznlink_pgdata` tumbuh seiring klik
+- **Disk**: 10 GB (SSD disarankan; volume `zefolink_pgdata` tumbuh seiring klik
   tercatat — pantau bila trafik besar).
 - **OS**: Linux (Debian/Ubuntu paling mudah), arsitektur amd64/arm64 (build
   image butuh Docker yang jalan native).
@@ -704,8 +704,8 @@ dari akun yang sudah dihapus (mis. database legacy pindahan dari SQLite yang
 FK cascade-nya hilang), bersihkan biolink yatim:
 
 ```bash
-php artisan beznlink:cleanup-orphaned-biolinks            # hapus biolink yatim
-php artisan beznlink:cleanup-orphaned-biolinks --dry-run  # cek dulu
+php artisan zefolink:cleanup-orphaned-biolinks            # hapus biolink yatim
+php artisan zefolink:cleanup-orphaned-biolinks --dry-run  # cek dulu
 ```
 
 Form registrasi punya live check (`GET /username/check` →
@@ -714,24 +714,24 @@ sebelum submit.
 
 ## Pindah Server (migrasi dengan Docker)
 
-> Seluruh stack hidup di Docker + volume `beznlink_*`. Karena tidak ada
+> Seluruh stack hidup di Docker + volume `zefolink_*`. Karena tidak ada
 > instalasi native (PHP/Postgres/nginx) yang wajib, migrasi antar-server cukup:
 > **clone → `./start.sh` → restore backup**. Data aman karena `docker compose
 > down` tidak menghapus volume, dan `./backup.sh` mengekspor database.
 
-1. **Di server lama — backup:** `./backup.sh` → hasil di `backups/beznlink-<stamp>.dump.gz`.
+1. **Di server lama — backup:** `./backup.sh` → hasil di `backups/zefolink-<stamp>.dump.gz`.
 
 2. **Salin ke server baru** (lewat SCP/rsync, termasuk repo bila perlu):
 
    ```bash
-   scp backups/beznlink-<stamp>.dump.gz user@IP-BARU:/srv/beznlink/backups/
+   scp backups/zefolink-<stamp>.dump.gz user@IP-BARU:/srv/zefolink/backups/
    ```
 
 3. **Di server baru — clone + env:**
 
    ```bash
-   git clone git@gitlab.com:bezn.project/beznlink.git
-   cd beznlink
+   git clone git@gitlab.com:zefoton/zefolink.git
+   cd zefolink
    cp .env.docker.example .env.docker
    # isi minimal: ADMIN_EMAIL, ADMIN_PASSWORD, TURNSTILE_SECRET, APP_URL
    # opsional: PORT=80 agar langsung publik tanpa reverse proxy
@@ -745,7 +745,7 @@ sebelum submit.
 5. **Restore data:**
 
    ```bash
-   ./restore.sh backups/beznlink-<stamp>.dump.gz
+   ./restore.sh backups/zefolink-<stamp>.dump.gz
    ```
 
    Skrip ini membuat backup pengaman dulu, menghentikan app/worker/scheduler,
@@ -781,8 +781,8 @@ php artisan test --filter=Name       # satu class
 
 - 298 test, semuanya hijau di PostgreSQL (`phpunit.xml`) — SQLite sudah dihapus
   (kode, config, test, docs).
-- `phpunit.xml` butuh Postgres yang bisa dijangkau dengan DB `beznlink_test`
-  (mis. `docker run -d -p 55432:5432 -e POSTGRES_USER=beznlink -e POSTGRES_PASSWORD=testpass -e POSTGRES_DB=beznlink_test -e POSTGRES_INITDB_ARGS='encoding=UTF8 locale=C' postgres:17-alpine`) dan ekstensi `pdo_pgsql` di host.
+- `phpunit.xml` butuh Postgres yang bisa dijangkau dengan DB `zefolink_test`
+  (mis. `docker run -d -p 55432:5432 -e POSTGRES_USER=zefolink -e POSTGRES_PASSWORD=testpass -e POSTGRES_DB=zefolink_test -e POSTGRES_INITDB_ARGS='encoding=UTF8 locale=C' postgres:17-alpine`) dan ekstensi `pdo_pgsql` di host.
 - `phpunit.xml` menonaktifkan Turnstile (`TURNSTILE_ENABLED=false`) dan menetapkan
   DB ke PostgreSQL. Jangan ubah tanpa alasan.
 - Tidak ada Pest (meski terdaftar di `allow-plugins`); gunakan PHPUnit style.

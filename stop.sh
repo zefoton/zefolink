@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
-# stop.sh — Hentikan semua container BeznLink
+# stop.sh — Hentikan semua container Zefolink
 #           (db / app / nginx / worker / scheduler / backup).
 #
 # Data TETAP aman di volume:
-#   beznlink_pgdata   → database PostgreSQL
-#   beznlink_storage  → file publik/upload + APP_KEY
-#   beznlink_backups  → arsip backup
+#   zefolink_pgdata   → database PostgreSQL
+#   zefolink_storage  → file publik/upload + APP_KEY
+#   zefolink_backups  → arsip backup
 #
 # Untuk menghapus data sekaligus (DESTRUKTIF): ./start.sh --fresh
 #
@@ -32,7 +32,7 @@ COMPOSE=(docker compose)
 
 if [ -n "$("${COMPOSE[@]}" ps -q 2>/dev/null)" ]; then
     "${COMPOSE[@]}" down --remove-orphans
-    echo "🛑 BeznLink dihentikan. Database & backup tetap aman di volume."
+    echo "🛑 Zefolink dihentikan. Database & backup tetap aman di volume."
 else
-    echo "ℹ️  Tidak ada container BeznLink yang berjalan."
+    echo "ℹ️  Tidak ada container Zefolink yang berjalan."
 fi

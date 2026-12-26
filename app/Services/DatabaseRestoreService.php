@@ -7,9 +7,9 @@ use Illuminate\Support\Str;
 use Symfony\Component\Process\Process;
 
 /**
- * Restore the BeznLink PostgreSQL database from a pg_dump custom-format dump.
+ * Restore the Zefolink PostgreSQL database from a pg_dump custom-format dump.
  *
- * Shared by the admin panel (/admin/backups) and the `beznlink:restore`
+ * Shared by the admin panel (/admin/backups) and the `zefolink:restore`
  * console command so the flow is identical everywhere:
  *
  *   1. a safety dump of the current state is created first (reversible),
@@ -43,7 +43,7 @@ class DatabaseRestoreService
     }
 
     /**
-     * Whether the file is a genuine BeznLink/PostgreSQL dump. A pg_dump
+     * Whether the file is a genuine Zefolink/PostgreSQL dump. A pg_dump
      * custom-format archive always starts with the "PGDMP" magic bytes — also
      * after the gzip layer is peeled off for compressed dumps. Anything else
      * (plain SQL, arbitrary uploads, wrong database dumps) is rejected.

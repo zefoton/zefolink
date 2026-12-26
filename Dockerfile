@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---------------------------------------------------------------------------
-# BeznLink — production image (php-fpm). Nginx, queue worker, scheduler and the
+# Zefolink — production image (php-fpm). Nginx, queue worker, scheduler and the
 # backup job are separate compose services built on top of this image.
 # ---------------------------------------------------------------------------
 
@@ -70,7 +70,7 @@ ENV TZ=Asia/Jakarta
 RUN ln -snf "/usr/share/zoneinfo/$TZ" /etc/localtime && echo "$TZ" > /etc/timezone
 
 # Optimized defaults for production (opcache etc.).
-COPY docker/php/php.ini /usr/local/etc/php/conf.d/beznlink.ini
+COPY docker/php/php.ini /usr/local/etc/php/conf.d/zefolink.ini
 
 # php-fpm pool: listen on all interfaces (reachable from the nginx service)
 # and keep the container environment visible to workers (clear_env=no) so
@@ -102,11 +102,11 @@ RUN set -eux; \
 RUN composer dump-autoload --no-dev --optimize --ignore-platform-req=php+ --ignore-platform-req=ext-fileinfo \
     && php artisan package:discover --ansi || true
 
-COPY docker/php/entrypoint.sh /usr/local/bin/beznlink-entrypoint
-COPY docker/php/backup-loop.sh /usr/local/bin/beznlink-backup-loop
-RUN chmod +x /usr/local/bin/beznlink-entrypoint /usr/local/bin/beznlink-backup-loop
+COPY docker/php/entrypoint.sh /usr/local/bin/zefolink-entrypoint
+COPY docker/php/backup-loop.sh /usr/local/bin/zefolink-backup-loop
+RUN chmod +x /usr/local/bin/zefolink-entrypoint /usr/local/bin/zefolink-backup-loop
 
 EXPOSE 9000
 
-ENTRYPOINT ["beznlink-entrypoint"]
+ENTRYPOINT ["zefolink-entrypoint"]
 CMD ["php-fpm"]

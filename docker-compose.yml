@@ -1,19 +1,19 @@
-name: beznlink
+name: zefolink
 
 services:
-  # PostgreSQL — the single source of truth. Data lives in the beznlink_pgdata
+  # PostgreSQL — the single source of truth. Data lives in the zefolink_pgdata
   # volume, so `docker compose down` (without -v) never loses it.
   db:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: "${DB_DATABASE:-beznlink}"
-      POSTGRES_USER: "${DB_USERNAME:-beznlink}"
+      POSTGRES_DB: "${DB_DATABASE:-zefolink}"
+      POSTGRES_USER: "${DB_USERNAME:-zefolink}"
       POSTGRES_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD wajib diisi di .env}"
       # Deterministic index/text ordering regardless of host locale.
       POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
     volumes:
-      - beznlink_pgdata:/var/lib/postgresql/data
+      - zefolink_pgdata:/var/lib/postgresql/data
     # Tuned for a small VPS serving ~100-1000 users. Raise shared_buffers to
     # roughly 25% of RAM if the host gets more memory.
     command:
@@ -35,21 +35,21 @@ services:
       retries: 10
       start_period: 15s
     networks:
-      - beznlink
+      - zefolink
 
   # PHP-FPM application container — the only one that runs migrations/seeders.
   app:
     build:
       context: .
       dockerfile: Dockerfile
-    image: beznlink:latest
+    image: zefolink:latest
     restart: unless-stopped
     env_file: .env.docker
     environment:
       RUN_SETUP: "true"
     volumes:
-      - beznlink_storage:/var/www/html/storage
-      - beznlink_backups:/var/www/html/storage/app/backups
+      - zefolink_storage:/var/www/html/storage
+      - zefolink_backups:/var/www/html/storage/app/backups
     depends_on:
       db:
         condition: service_healthy
@@ -62,19 +62,19 @@ services:
       retries: 5
       start_period: 30s
     networks:
-      - beznlink
+      - zefolink
 
   # Nginx reverse proxy — host port maps to 9090 by default (override via PORT).
   nginx:
     build:
       context: .
       dockerfile: docker/nginx/Dockerfile
-    image: beznlink-nginx:latest
+    image: zefolink-nginx:latest
     restart: unless-stopped
     ports:
       - "${PORT:-9090}:80"
     volumes:
-      - beznlink_storage:/var/www/html/storage:ro
+      - zefolink_storage:/var/www/html/storage:ro
     depends_on:
       app:
         condition: service_healthy
@@ -85,14 +85,14 @@ services:
       retries: 5
       start_period: 10s
     networks:
-      - beznlink
+      - zefolink
 
   # Queue worker — consumes the database queue (jobs table created by migrations).
   worker:
     build:
       context: .
       dockerfile: Dockerfile
-    image: beznlink:latest
+    image: zefolink:latest
     pull_policy: never
     restart: unless-stopped
     env_file: .env.docker
@@ -100,19 +100,19 @@ services:
       RUN_SETUP: "false"
     command: ["php", "artisan", "queue:work", "--tries=3", "--timeout=90", "--max-jobs=500", "--max-time=3600"]
     volumes:
-      - beznlink_storage:/var/www/html/storage
+      - zefolink_storage:/var/www/html/storage
     depends_on:
       app:
         condition: service_healthy
     networks:
-      - beznlink
+      - zefolink
 
   # Scheduler — runs scheduled tasks (schedule:work keeps one foreground loop).
   scheduler:
     build:
       context: .
       dockerfile: Dockerfile
-    image: beznlink:latest
+    image: zefolink:latest
     pull_policy: never
     restart: unless-stopped
     env_file: .env.docker
@@ -120,22 +120,22 @@ services:
       RUN_SETUP: "false"
     command: ["php", "artisan", "schedule:work"]
     volumes:
-      - beznlink_storage:/var/www/html/storage
+      - zefolink_storage:/var/www/html/storage
     depends_on:
       app:
         condition: service_healthy
     networks:
-      - beznlink
+      - zefolink
 
   # Automatic backups — pg_dump once a day at BACKUP_AT, gzipped into the
-  # beznlink_backups volume and mirrored to ./backups on the host, keeping the
+  # zefolink_backups volume and mirrored to ./backups on the host, keeping the
   # newest BACKUP_KEEP files (default 5) and deleting older ones in full.
   # Restore with ./restore.sh <file>.
   backup:
     build:
       context: .
       dockerfile: Dockerfile
-    image: beznlink:latest
+    image: zefolink:latest
     pull_policy: never
     restart: unless-stopped
     env_file: .env.docker
@@ -145,20 +145,20 @@ services:
       BACKUP_KEEP: "${BACKUP_KEEP:-5}"
       BACKUP_DIR: /backups
       BACKUP_MIRROR_DIR: /backups/host
-    entrypoint: ["beznlink-backup-loop"]
+    entrypoint: ["zefolink-backup-loop"]
     volumes:
-      - beznlink_backups:/backups
+      - zefolink_backups:/backups
       - ./backups:/backups/host
     depends_on:
       db:
         condition: service_healthy
     networks:
-      - beznlink
+      - zefolink
 
 volumes:
-  beznlink_storage:
-  beznlink_pgdata:
-  beznlink_backups:
+  zefolink_storage:
+  zefolink_pgdata:
+  zefolink_backups:
 
 networks:
-  beznlink:
+  zefolink:

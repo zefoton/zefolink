@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# BeznLink automatic backup loop (compose service `backup`).
+# Zefolink automatic backup loop (compose service `backup`).
 #
 # Sleeps until BACKUP_AT (HH:MM, container clock) every day, runs pg_dump in
 # the custom format (-Fc, restorable with pg_restore), gzips it, mirrors it to
@@ -15,8 +15,8 @@ set -eu
 
 DB_HOST="${DB_HOST:-db}"
 DB_PORT="${DB_PORT:-5432}"
-DB_NAME="${DB_DATABASE:-beznlink}"
-DB_USER="${DB_USERNAME:-beznlink}"
+DB_NAME="${DB_DATABASE:-zefolink}"
+DB_USER="${DB_USERNAME:-zefolink}"
 BACKUP_AT="${BACKUP_AT:-02:00}"
 KEEP="${BACKUP_KEEP:-5}"
 DIR="${BACKUP_DIR:-/backups}"
@@ -24,11 +24,11 @@ MIRROR="${BACKUP_MIRROR_DIR:-}"
 
 export PGPASSWORD="${DB_PASSWORD:-}"
 
-log() { echo "[beznlink-backup] $(date '+%Y-%m-%d %H:%M:%S') $*"; }
+log() { echo "[zefolink-backup] $(date '+%Y-%m-%d %H:%M:%S') $*"; }
 
 run_backup() {
     stamp="$(date +%Y%m%d-%H%M%S)"
-    out="${DIR}/beznlink-${stamp}.dump"
+    out="${DIR}/zefolink-${stamp}.dump"
 
     mkdir -p "$DIR"
 

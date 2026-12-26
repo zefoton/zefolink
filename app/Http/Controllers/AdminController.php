@@ -876,7 +876,7 @@ class AdminController extends Controller
     {
         $cfg = config('database.connections.pgsql');
         $stamp = date('Ymd-His');
-        $out = $this->backupDir().'/beznlink-'.$stamp.'.dump';
+        $out = $this->backupDir().'/zefolink-'.$stamp.'.dump';
 
         $dump = new Process([
             'pg_dump', '--format=custom', '--no-owner', '--no-privileges',
@@ -893,7 +893,7 @@ class AdminController extends Controller
         $gz = new Process(['gzip', '-f', $out], null, null, null, 120);
         $gz->run();
 
-        return back()->with('status', 'Backup dibuat: beznlink-'.$stamp.'.dump.gz');
+        return back()->with('status', 'Backup dibuat: zefolink-'.$stamp.'.dump.gz');
     }
 
     public function downloadBackupFile(string $file)
@@ -957,7 +957,7 @@ class AdminController extends Controller
     /**
      * Upload a backup from the admin panel. The web upload is restricted to
      * .gz files (the format the panel produces); anything else must be
-     * restored via the CLI command `beznlink:restore` which accepts any file
+     * restored via the CLI command `zefolink:restore` which accepts any file
      * name as long as it is a genuine custom-format dump.
      */
     public function uploadBackup(Request $request): RedirectResponse
@@ -971,16 +971,16 @@ class AdminController extends Controller
 
         if (! str_ends_with(strtolower($original), '.gz')) {
             throw ValidationException::withMessages([
-                'backup' => 'Di panel web hanya boleh format .gz (sesuai file yang diunduh). Untuk format lain gunakan CLI: php artisan beznlink:restore <file>.',
+                'backup' => 'Di panel web hanya boleh format .gz (sesuai file yang diunduh). Untuk format lain gunakan CLI: php artisan zefolink:restore <file>.',
             ]);
         }
 
         if (! (new DatabaseRestoreService)->isValidDump($file->getRealPath())) {
-            return back()->with('error', 'File bukan dump database BeznLink yang valid (format custom pg_dump).');
+            return back()->with('error', 'File bukan dump database Zefolink yang valid (format custom pg_dump).');
         }
 
         $name = preg_replace('/[^A-Za-z0-9._-]+/', '-', basename($original))
-            ?: 'beznlink-'.date('Ymd-His').'.dump.gz';
+            ?: 'zefolink-'.date('Ymd-His').'.dump.gz';
 
         $file->move($this->backupDir(), $name);
 

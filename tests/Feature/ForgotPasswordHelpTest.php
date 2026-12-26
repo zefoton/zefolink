@@ -32,7 +32,7 @@ class ForgotPasswordHelpTest extends TestCase
         $this->get(route('contact'))
             ->assertOk()
             ->assertSee('Lupa password?')
-            ->assertSee('support@beznproject.com')
+            ->assertSee('support@zefoton.com')
             ->assertSee('Admin akan mereset');
     }
 

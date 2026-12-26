@@ -34,7 +34,7 @@ class BackupUploadTest extends TestCase
 
     public function test_web_upload_rejects_non_gz_format(): void
     {
-        $file = UploadedFile::fake()->createWithContent('backup.dump', 'PGDMPbeznlink');
+        $file = UploadedFile::fake()->createWithContent('backup.dump', 'PGDMPzefolink');
         $path = storage_path('app/backups/backup.dump');
 
         $this->actingAs($this->admin())
@@ -74,11 +74,11 @@ class BackupUploadTest extends TestCase
         $service = new DatabaseRestoreService;
 
         $raw = tempnam(sys_get_temp_dir(), 'dump');
-        file_put_contents($raw, 'PGDMPbeznlink');
+        file_put_contents($raw, 'PGDMPzefolink');
         $this->assertTrue($service->isValidDump($raw));
 
         $gz = tempnam(sys_get_temp_dir(), 'dump');
-        file_put_contents($gz, gzencode('PGDMPbeznlink'));
+        file_put_contents($gz, gzencode('PGDMPzefolink'));
         $this->assertTrue($service->isValidDump($gz));
 
         file_put_contents($raw, '-- plain SQL dump');

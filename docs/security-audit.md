@@ -1,4 +1,4 @@
-# Audit Keamanan BeznLink
+# Audit Keamanan Zefolink
 
 - **Tanggal audit**: 11 Agustus 2026
 - **Metodologi**: `anthropics/claude-code-security-review` (audit semantik berbasis AI — kategori: injection, authentication/authorization, data exposure, kriptografi, input validation, business logic, konfigurasi keamanan, supply chain, code execution, XSS). Dijalankan manual pada seluruh codebase (bukan hanya diff), mengikuti kategori yang sama.

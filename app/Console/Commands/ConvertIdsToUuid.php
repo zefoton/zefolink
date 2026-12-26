@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Convert legacy bigint primary keys to UUIDs in place, preserving all data.
  *
- * Historical versions of BeznLink used auto-increment integer primary keys.
+ * Historical versions of Zefolink used auto-increment integer primary keys.
  * This command rewrites every application table to UUID PKs and rewrites the
  * foreign-key columns of dependent tables to match, then restores the FK
  * constraints. It is idempotent: when the primary keys are already UUIDs it
@@ -29,7 +29,7 @@ use Illuminate\Support\Facades\DB;
  */
 class ConvertIdsToUuid extends Command
 {
-    protected $signature = 'beznlink:convert-ids-to-uuid {--dry-run : Show what would change without touching the database}';
+    protected $signature = 'zefolink:convert-ids-to-uuid {--dry-run : Show what would change without touching the database}';
 
     protected $description = 'Convert all app primary keys from bigint to UUID, preserving data';
 

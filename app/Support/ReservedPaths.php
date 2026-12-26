@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 /**
  * Every first path segment the application already owns.
  *
- * A short code lives at the root (`bezn.me/{code}`), so it may never equal a
+ * A short code lives at the root (`mysrc.me/{code}`), so it may never equal a
  * segment that a real route answers first — otherwise the link is created
  * successfully but can never redirect. The list is derived from the live route
  * table instead of being hand-maintained, so adding a page to routes/web.php

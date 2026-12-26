@@ -1,6 +1,6 @@
-# Dokumentasi BeznLink
+# Dokumentasi Zefolink
 
-Selamat datang di dokumentasi **BeznLink** — platform URL shortener + biolink dengan analytics mendalam.
+Selamat datang di dokumentasi **Zefolink** — platform URL shortener + biolink dengan analytics mendalam.
 
 Dokumentasi ini ditulis untuk developer, admin, dan operator yang akan menjalankan, mengelola, dan mengembangkan sistem ini.
 
@@ -25,7 +25,7 @@ Dokumentasi ini ditulis untuk developer, admin, dan operator yang akan menjalank
 
 ## Gambaran Umum
 
-BeznLink adalah sistem URL shortener dan biolink profile yang dibangun dengan:
+Zefolink adalah sistem URL shortener dan biolink profile yang dibangun dengan:
 
 - **Backend**: Laravel 13 (PHP 8.3+)
 - **Frontend**: Blade + Tailwind CSS + Alpine.js + Chart.js + SortableJS
@@ -37,7 +37,7 @@ BeznLink adalah sistem URL shortener dan biolink profile yang dibangun dengan:
 
 - Shortlink dengan custom code, password protection, expiration
 - Analytics: klik real-time, perangkat, browser, OS, negara, referrer
-- Biolink profile: halaman `bezn.me/@username` dengan drag & drop
+- Biolink profile: halaman `mysrc.me/@username` dengan drag & drop
 - Admin panel: kelola pengguna, shortlink, dan pengaturan base domain
 - QR code otomatis untuk setiap shortlink
 - Dark mode only dengan palet warna biophilic
@@ -47,7 +47,7 @@ BeznLink adalah sistem URL shortener dan biolink profile yang dibangun dengan:
 ## Struktur Folder
 
 ```
-beznlink/
+zefolink/
 ├── app/
 │   ├── Http/Controllers/
 │   │   ├── AdminController.php          # Panel admin (users, shortlinks, settings)
@@ -175,7 +175,7 @@ beznlink/
 ### Flow Singkat
 
 1. **Shortlink Resolution** (`/{code}`)
-   - User mengakses `bezn.me/abc123`
+   - User mengakses `mysrc.me/abc123`
    - `RedirectController::show()` mencari shortlink dengan code `abc123`
    - Jika ada custom domain terverifikasi untuk user, gunakan itu
    - Jika ada password, tampilkan form password
@@ -184,7 +184,7 @@ beznlink/
    - Redirect 301/302 ke `original_url`
 
 2. **Biolink Page** (`/@{username}`)
-   - User mengakses `bezn.me/@johndoe`
+   - User mengakses `mysrc.me/@johndoe`
    - `BiolinkPageController::show()` load biolink + visible items
    - Render via `public._biolink_render` dengan tema user (light/dark)
    - Setiap klik link item di-track via `/biolink/item/{item}`
@@ -259,8 +259,8 @@ beznlink/
 
 ```bash
 # 1. Clone repository
-git clone git@gitlab.com:bezn.project/beznlink.git
-cd beznlink
+git clone git@gitlab.com:zefoton/zefolink.git
+cd zefolink
 
 # 2. Install dependencies
 composer install --ignore-platform-req=ext-fileinfo
@@ -291,15 +291,15 @@ Lihat file `.env` untuk konfigurasi lengkap. Berikut yang paling penting:
 
 ```env
 # Aplikasi
-APP_NAME="BeznLink"
+APP_NAME="Zefolink"
 APP_ENV=local
 APP_KEY=base64:...
 APP_DEBUG=true
-APP_URL=https://dev.bezn.me
+APP_URL=https://dev.mysrc.me
 
 # Base Domain (DEFAULT DOMAIN YANG TIDAK BISA DIUBAH DI PANEL ADMIN)
 # Jika ada setting di tabel `settings` (key: base_url), itu yang akan dipakai.
-SHORTLINK_BASE_URL=https://dev.bezn.me
+SHORTLINK_BASE_URL=https://dev.mysrc.me
 
 
 # Auto-verify custom domain (untuk demo/local)
@@ -309,7 +309,7 @@ SHORTLINK_AUTO_VERIFY_DOMAINS=true
 DB_CONNECTION=pgsql
 DB_HOST=127.0.0.1
 DB_PORT=5432
-DB_DATABASE=beznlink
+DB_DATABASE=zefolink
 DB_USERNAME=postgres
 DB_PASSWORD=
 
@@ -347,7 +347,7 @@ composer dev
 ### Using start.sh / stop.sh
 
 ```bash
-# Start (background, PID disimpan di storage/beznlink.pid)
+# Start (background, PID disimpan di storage/zefolink.pid)
 ./start.sh [PORT]    # default 8000
 
 # Stop
@@ -383,7 +383,7 @@ php artisan test tests/Feature/ShortlinkTest.php
 
 1. Login sebagai admin
 2. Buka `/admin/settings`
-3. Masukkan base URL baru (misal: `https://dev.bezn.me`)
+3. Masukkan base URL baru (misal: `https://dev.mysrc.me`)
 4. Klik **Simpan Pengaturan**
 
 Setting ini disimpan di database dan berlaku **segera** tanpa perlu restart server.
@@ -393,7 +393,7 @@ Setting ini disimpan di database dan berlaku **segera** tanpa perlu restart serv
 Edit file `.env`:
 
 ```env
-SHORTLINK_BASE_URL=https://dev.bezn.me
+SHORTLINK_BASE_URL=https://dev.mysrc.me
 ```
 
 **Catatan**: Setting di database (`/admin/settings`) akan **meng-override** nilai `.env`. Jadi jika kamu sudah mengubah via admin panel, mengubah `.env` tidak akan berpengaruh sampai kamu menghapus record di tabel `settings`.
@@ -412,11 +412,11 @@ Ini akan menyimpan `SHORTLINK_BASE_URL` dari `.env` ke tabel `settings` (jika be
 # Cek via Tinker
 php artisan tinker
 >>> \App\Models\Setting::where('key', 'base_url')->value('value')
-=> "https://dev.bezn.me"
+=> "https://dev.mysrc.me"
 
 # Cek short URL dari model
 >>> \App\Models\Shortlink::first()->shortUrl()
-=> "https://dev.bezn.me/abc123"
+=> "https://dev.mysrc.me/abc123"
 ```
 
 ---
@@ -630,19 +630,19 @@ php artisan test --parallel
 ```nginx
 server {
     listen 80;
-    server_name dev.bezn.me;
+    server_name dev.mysrc.me;
     return 301 https://$server_name$request_uri;
 }
 
 server {
     listen 443 ssl;
-    server_name dev.bezn.me;
+    server_name dev.mysrc.me;
 
-    root /path/to/beznlink/public;
+    root /path/to/zefolink/public;
     index index.php;
 
-    ssl_certificate /etc/letsencrypt/live/dev.bezn.me/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/dev.bezn.me/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/dev.mysrc.me/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/dev.mysrc.me/privkey.pem;
 
     add_header X-Frame-Options "SAMEORIGIN";
     add_header X-Content-Type-Options "nosniff";
@@ -676,7 +676,7 @@ Jika kamu menggunakan aaPanel sebagai reverse proxy, pastikan konfigurasi beriku
 #### 1. Build Assets untuk Produksi
 
 ```bash
-cd /path/to/beznlink
+cd /path/to/zefolink
 npm run build
 ```
 
@@ -687,8 +687,8 @@ Ini akan mengompilasi semua asset ke `public/build/`. **Jangan gunakan `npm run 
 Di aaPanel:
 
 1. **Buat Website Baru**:
-   - Domain: `dev.bezn.me`
-   - Root directory: `/path/to/beznlink/public`
+   - Domain: `dev.mysrc.me`
+   - Root directory: `/path/to/zefolink/public`
    - PHP version: 8.3+
    - Pastikan document root mengarah ke folder `public/` Laravel, BUKAN root repository
 
@@ -700,13 +700,13 @@ Di aaPanel:
    ```
 
 3. **SSL Certificate**:
-   - Install SSL via aaPanel untuk domain `dev.bezn.me`
+   - Install SSL via aaPanel untuk domain `dev.mysrc.me`
    - Atau gunakan Let's Encrypt
 
 4. **Set Permissions**:
    ```bash
-   chown -R www-data:www-data /path/to/beznlink/storage
-   chown -R www-data:www-data /path/to/beznlink/bootstrap/cache
+   chown -R www-data:www-data /path/to/zefolink/storage
+   chown -R www-data:www-data /path/to/zefolink/bootstrap/cache
    ```
 
 #### 3. Laravel Configuration
@@ -716,8 +716,8 @@ Pastikan `.env` di production:
 ```env
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://dev.bezn.me
-SHORTLINK_BASE_URL=https://dev.bezn.me
+APP_URL=https://dev.mysrc.me
+SHORTLINK_BASE_URL=https://dev.mysrc.me
 ```
 
 #### 4. Important: Vite Config
@@ -796,9 +796,9 @@ File `vite.config.js` tidak perlu diubah untuk production.
 
 ## Kontak & Support
 
-- **Repository**: git@gitlab.com:bezn.project/beznlink.git
-- **Developer**: nafiurohman / nafiurohman@beznproject.com
+- **Repository**: git@gitlab.com:zefoton/zefolink.git
+- **Developer**: nafiurohman / support@zefoton.com
 
 ---
 
-*Dokumentasi ini dibuat untuk versi BeznLink terbaru. Update berkala.*
+*Dokumentasi ini dibuat untuk versi Zefolink terbaru. Update berkala.*

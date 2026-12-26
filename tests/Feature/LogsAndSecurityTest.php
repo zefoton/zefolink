@@ -70,7 +70,7 @@ class LogsAndSecurityTest extends TestCase
                 ->get(route('admin.logs.download', ['type' => $type]))
                 ->assertOk()
                 ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
-                ->assertHeader('Content-Disposition', 'attachment; filename="beznlink-'.$type.'-'.now()->format('Y-m-d-Hi').'.log"');
+                ->assertHeader('Content-Disposition', 'attachment; filename="zefolink-'.$type.'-'.now()->format('Y-m-d-Hi').'.log"');
         }
     }
 
@@ -96,7 +96,7 @@ class LogsAndSecurityTest extends TestCase
         $this->touchCreatedAt(SiteVisit::create(['path' => '/lama']), $old);
         $this->touchCreatedAt(SiteVisit::create(['path' => '/baru']), $recent);
 
-        $this->artisan('beznlink:prune-logs')->assertSuccessful();
+        $this->artisan('zefolink:prune-logs')->assertSuccessful();
 
         $this->assertSame(1, LoginLog::count());
         $this->assertSame(1, ActivityLog::count());
@@ -122,7 +122,7 @@ class LogsAndSecurityTest extends TestCase
         touch($old, now()->subDays(15)->getTimestamp());
         touch($fresh, now()->getTimestamp());
 
-        $this->artisan('beznlink:prune-logs')->assertSuccessful();
+        $this->artisan('zefolink:prune-logs')->assertSuccessful();
 
         $this->assertFileDoesNotExist($old);
         $this->assertFileExists($fresh);
@@ -132,7 +132,7 @@ class LogsAndSecurityTest extends TestCase
 
     public function test_log_inspector_extracts_exception_message_from_json_context(): void
     {
-        $dir = sys_get_temp_dir().'/beznlink-log-test-'.uniqid();
+        $dir = sys_get_temp_dir().'/zefolink-log-test-'.uniqid();
         mkdir($dir);
 
         $today = now()->format('Y-m-d');

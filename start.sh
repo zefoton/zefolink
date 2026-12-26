@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# start.sh — Bootstrap lengkap + jalankan BeznLink (Docker + PostgreSQL).
+# start.sh — Bootstrap lengkap + jalankan Zefolink (Docker + PostgreSQL).
 #
 # Di server baru cukup jalankan `./start.sh` — tidak perlu PHP, Composer, Node,
 # atau npm di host. Semuanya dikerjakan di dalam Docker build:
@@ -16,7 +16,7 @@
 # Database mulai KOSONG: tanpa user selain admin dari .env, tanpa link, dan
 # tanpa domain. Domain ditambahkan dari /admin/domains.
 #
-# Data PostgreSQL tersimpan di volume `beznlink_pgdata` — aman dari ./stop.sh.
+# Data PostgreSQL tersimpan di volume `zefolink_pgdata` — aman dari ./stop.sh.
 # Backup harian otomatis oleh service `backup` (lihat docker/php/backup-loop.sh).
 #
 # Penggunaan:
@@ -106,7 +106,7 @@ COMPOSE=(docker compose --env-file "$ENV_FILE")
 
 if [ "$FRESH" = "true" ]; then
     warn "Mode --fresh akan MENGHAPUS volume termasuk DATABASE PostgreSQL."
-    if [ -n "$(docker volume ls -q -f name=beznlink_pgdata 2>/dev/null)" ]; then
+    if [ -n "$(docker volume ls -q -f name=zefolink_pgdata 2>/dev/null)" ]; then
         printf "  Ketik 'ya' untuk konfirmasi: "
         read -r confirm
         [ "$confirm" = "ya" ] || { echo "Dibatalkan."; exit 1; }
@@ -116,8 +116,8 @@ if [ "$FRESH" = "true" ]; then
     "${COMPOSE[@]}" down -v --remove-orphans
 fi
 
-if [ "$BUILD" = "true" ] || ! docker image inspect beznlink:latest >/dev/null 2>&1; then
-    say "Membangun image beznlink (bisa makan waktu beberapa menit)…"
+if [ "$BUILD" = "true" ] || ! docker image inspect zefolink:latest >/dev/null 2>&1; then
+    say "Membangun image zefolink (bisa makan waktu beberapa menit)…"
     "${COMPOSE[@]}" up -d --build --wait
 else
     say "Menjalankan service…"
@@ -152,7 +152,7 @@ fi
 
 IP=$(hostname -I 2>/dev/null | awk '{print $1}')
 echo ""
-echo "✅ BeznLink berjalan (Docker + PostgreSQL):"
+echo "✅ Zefolink berjalan (Docker + PostgreSQL):"
 echo "   Lokal   : http://127.0.0.1:${PORT}"
 [ -n "${IP:-}" ] && echo "   Jaringan: http://${IP}:${PORT}"
 echo "   Service : $("${COMPOSE[@]}" ps --format '{{.Name}}: {{.Status}}' 2>/dev/null | tr '\n' ' | ')"

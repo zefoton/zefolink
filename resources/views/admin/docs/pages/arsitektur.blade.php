@@ -2,7 +2,7 @@
 <ul class="mb-4 list-disc space-y-1 pl-5">
     <li><strong class="text-gray-200">Laravel 13</strong> (PHP 8.4+), Breeze untuk auth.</li>
     <li><strong class="text-gray-200">Frontend:</strong> Blade + Tailwind CSS (dark mode paksa), Alpine.js, Chart.js, SortableJS.</li>
-    <li><strong class="text-gray-200">Database:</strong> PostgreSQL 17 (Docker, volume <code class="code">beznlink_pgdata</code>) — satu-satunya DB. SQLite sudah dihapus total.</li>
+    <li><strong class="text-gray-200">Database:</strong> PostgreSQL 17 (Docker, volume <code class="code">zefolink_pgdata</code>) — satu-satunya DB. SQLite sudah dihapus total.</li>
     <li><strong class="text-gray-200">Routing:</strong> semua route aplikasi di <code class="code">routes/web.php</code>; route auth Breeze di <code class="code">routes/auth.php</code> (di-require di akhir web.php). Route publik resolusi (<code class="code">/{code}</code>, <code class="code">/@username</code>) diletakkan paling akhir dengan constraint regex <code class="code">[A-Za-z0-9_-]+</code>.</li>
     <li><strong class="text-gray-200">Middleware admin:</strong> alias <code class="code">admin</code> di <code class="code">bootstrap/app.php</code> (<code class="code">EnsureUserIsAdmin</code>).</li>
 </ul>

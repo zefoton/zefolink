@@ -69,7 +69,7 @@ class UsernameFromEmailTest extends TestCase
 
     public function test_make_admin_requires_username_for_a_new_account(): void
     {
-        $this->artisan('beznlink:make-admin', [
+        $this->artisan('zefolink:make-admin', [
             'email' => 'bos@example.com',
             '--password' => 'rahasia123',
         ])
@@ -81,7 +81,7 @@ class UsernameFromEmailTest extends TestCase
 
     public function test_make_admin_creates_new_account_with_the_explicit_username(): void
     {
-        $this->artisan('beznlink:make-admin', [
+        $this->artisan('zefolink:make-admin', [
             'email' => 'bos@example.com',
             '--username' => 'boskuh',
             '--password' => 'rahasia123',
@@ -98,7 +98,7 @@ class UsernameFromEmailTest extends TestCase
     {
         $user = User::factory()->create(['username' => 'siadmin']);
 
-        $this->artisan('beznlink:make-admin', ['email' => $user->email])
+        $this->artisan('zefolink:make-admin', ['email' => $user->email])
             ->assertExitCode(0);
 
         $this->assertSame('siadmin', $user->fresh()->username);

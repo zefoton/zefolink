@@ -16,7 +16,7 @@ class ReportFactory extends Factory
             'user_id' => User::factory(),
             'type' => fake()->randomElement(['abuse', 'bug']),
             'reporter_email' => fake()->safeEmail(),
-            'reported_url' => 'bezn.me/'.fake()->unique()->regexify('[a-z0-9]{6}'),
+            'reported_url' => 'mysrc.me/'.fake()->unique()->regexify('[a-z0-9]{6}'),
             'category' => fake()->randomElement(['spam', 'phishing', 'malware', 'abuse', 'copyright', 'other', 'shortlink', 'biolink', 'analytics', 'dashboard', 'auth', 'qr']),
             'message' => fake()->sentence(12),
             'status' => 'open',

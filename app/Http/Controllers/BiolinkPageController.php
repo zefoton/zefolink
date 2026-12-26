@@ -12,7 +12,7 @@ class BiolinkPageController extends Controller
     public function __construct(protected ClickTracker $tracker) {}
 
     /**
-     * Render a public biolink profile (bezn.me/@username).
+     * Render a public biolink profile (mysrc.me/@username).
      */
     public function show(Request $request, string $username)
     {

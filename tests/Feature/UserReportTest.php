@@ -36,7 +36,7 @@ class UserReportTest extends TestCase
         $user = $this->user();
 
         $response = $this->actingAs($user)->post(route('reports.store'), [
-            'reported_url' => 'bezn.me/abc123',
+            'reported_url' => 'mysrc.me/abc123',
             'category' => 'phishing',
             'message' => 'Tautan ini mencurigakan, mohon diperiksa.',
         ]);
@@ -46,7 +46,7 @@ class UserReportTest extends TestCase
         $this->assertDatabaseHas('reports', [
             'user_id' => $user->id,
             'reporter_email' => $user->email,
-            'reported_url' => 'bezn.me/abc123',
+            'reported_url' => 'mysrc.me/abc123',
             'category' => 'phishing',
             'status' => 'open',
         ]);
@@ -57,8 +57,8 @@ class UserReportTest extends TestCase
         $user = $this->user();
         $other = User::factory()->create(['username' => 'lain']);
 
-        Report::factory()->create(['user_id' => $user->id, 'reported_url' => 'bezn.me/milik-saya']);
-        Report::factory()->create(['user_id' => $other->id, 'reported_url' => 'bezn.me/milik-orang-lain']);
+        Report::factory()->create(['user_id' => $user->id, 'reported_url' => 'mysrc.me/milik-saya']);
+        Report::factory()->create(['user_id' => $other->id, 'reported_url' => 'mysrc.me/milik-orang-lain']);
 
         $this->actingAs($user)
             ->get(route('reports.index'))
@@ -74,7 +74,7 @@ class UserReportTest extends TestCase
         $this->actingAs($user)
             ->from(route('reports.index'))
             ->post(route('reports.store'), [
-                'reported_url' => 'bezn.me/xyz',
+                'reported_url' => 'mysrc.me/xyz',
                 'category' => 'spam',
                 'message' => 'pendek',
             ])

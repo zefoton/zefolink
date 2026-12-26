@@ -19,12 +19,12 @@ yarn-error.log
 /.idea
 /.vscode
 
-# BeznLink-specific
+# Zefolink-specific
 /database/*.sqlite
 /database/*.sqlite-journal
 /composer.phar
 /composer-setup.php
-/storage/beznlink.pid
+/storage/zefolink.pid
 /storage/.app_key
 /backups/
 /.env.docker

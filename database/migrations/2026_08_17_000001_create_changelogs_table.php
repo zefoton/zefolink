@@ -132,7 +132,7 @@ return new class extends Migration
                 'version' => 'v1.1.0',
                 'release_date' => '2026-08-11',
                 'badge' => 'Rilis Peluncuran',
-                'summary' => 'Versi peluncuran (launching) — rangkuman lengkap persiapan rilis sebagai produk SaaS dari Bezn Project.',
+                'summary' => 'Versi peluncuran (launching) — rangkuman lengkap persiapan rilis sebagai produk SaaS dari Zefoton Technologies.',
                 'changes' => [
                     ['category' => 'Fitur Baru', 'icon' => 'bell', 'title' => 'Badge notifikasi admin', 'description' => 'Penghitung belum dibaca untuk laporan penyalahgunaan dan laporan bug di sidebar admin.'],
                     ['category' => 'Fitur Baru', 'icon' => 'chart', 'title' => 'Analitik admin mendalam', 'description' => 'Halaman /admin/analytics baru: KPI kunjungan/registrasi/klik, konversi & keterlibatan, aktivitas pengguna, komposisi tautan, grafik harian & per jam.'],

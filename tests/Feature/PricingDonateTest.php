@@ -15,7 +15,7 @@ class PricingDonateTest extends TestCase
         $this->get(route('pricing'))
             ->assertOk()
             ->assertSee('Donasi')
-            ->assertSee('teer.id/beznproject')
+            ->assertSee('teer.id/zefoton')
             ->assertSee('Donasi Sekarang');
     }
 
@@ -42,7 +42,7 @@ class PricingDonateTest extends TestCase
     {
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('teer.id/beznproject')
+            ->assertSee('teer.id/zefoton')
             ->assertSee('Donasi');
     }
 
@@ -57,6 +57,6 @@ class PricingDonateTest extends TestCase
 
         $this->get(route('shortlink.redirect', $link->short_code))
             ->assertOk()
-            ->assertSee('teer.id/beznproject');
+            ->assertSee('teer.id/zefoton');
     }
 }

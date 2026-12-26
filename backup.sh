@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# backup.sh — Backup manual database PostgreSQL BeznLink (on-demand).
+# backup.sh — Backup manual database PostgreSQL Zefolink (on-demand).
 #
 # Backup otomatis harian sudah dijalankan oleh service `backup` di
 # docker-compose.yml (lihat docker/php/backup-loop.sh). Script ini untuk
@@ -34,7 +34,7 @@ fi
 mkdir -p "$BACKUP_DIR"
 
 stamp="$(date +%Y%m%d-%H%M%S)"
-out="${BACKUP_DIR}/beznlink-${stamp}.dump"
+out="${BACKUP_DIR}/zefolink-${stamp}.dump"
 
 # pg_dump dijalankan di dalam container db. Kredensial dibaca langsung dari
 # env file (deterministik) — tidak bergantung pada POSTGRES_DB yang baru

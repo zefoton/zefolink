@@ -18,7 +18,7 @@ Artisan::command('inspire', function () {
 
 /*
 |--------------------------------------------------------------------------
-| mail:test / beznlink:test-mail
+| mail:test / zefolink:test-mail
 |--------------------------------------------------------------------------
 | Menguji konektivitas mail server (SMTP / Brevo / Mailgun / dsb.)
 |   php artisan mail:test target@example.com
@@ -35,7 +35,7 @@ Artisan::command('mail:test {email}', function (string $email) {
     }
 })->purpose('Uji coba pengiriman email dari server ke alamat tujuan');
 
-Artisan::command('beznlink:test-mail {email}', function (string $email) {
+Artisan::command('zefolink:test-mail {email}', function (string $email) {
     return $this->call('mail:test', ['email' => $email]);
 })->purpose('Alias untuk mail:test');
 
@@ -45,7 +45,7 @@ Artisan::command('beznlink:test-mail {email}', function (string $email) {
 |--------------------------------------------------------------------------
 */
 // Link anonim yang lewat masa berlaku + 30 hari dibuang berikut baris klik-nya.
-Schedule::command('beznlink:prune-expired')->dailyAt('03:10')->withoutOverlapping();
+Schedule::command('zefolink:prune-expired')->dailyAt('03:10')->withoutOverlapping();
 
 // Token reset & batch job basi tidak menumpuk di database.
 Schedule::command('auth:clear-resets')->dailyAt('03:20');
@@ -53,32 +53,32 @@ Schedule::command('queue:prune-batches --hours=48')->dailyAt('03:30');
 
 /*
 |--------------------------------------------------------------------------
-| beznlink:prune-logs
+| zefolink:prune-logs
 |--------------------------------------------------------------------------
 | Log punya masa simpan tetap: 14 hari (2 minggu). Setiap hari pukul 03:40
 | baris login_logs, activity_logs, dan site_visits yang lebih
 | tua dari 14 hari dihapus, begitu juga file laravel-YYYY-MM-DD.log yang
 | usianya lebih dari 14 hari. User/admin tidak perlu membersihkan manual —
 | ini yang tertulis di keterangan halaman log.
-|   php artisan beznlink:prune-logs --dry-run
+|   php artisan zefolink:prune-logs --dry-run
 */
-Schedule::command('beznlink:prune-logs')->dailyAt('03:40')->withoutOverlapping();
+Schedule::command('zefolink:prune-logs')->dailyAt('03:40')->withoutOverlapping();
 
 /*
 |--------------------------------------------------------------------------
-| beznlink:make-admin
+| zefolink:make-admin
 |--------------------------------------------------------------------------
 | Fallback manual bila ADMIN_* di .env belum diisi (AdminSeeder skip):
 | mengangkat user yang sudah ada menjadi admin, atau membuat akun admin baru.
 | Username adalah entitas terpisah dari email dan WAJIB diisi eksplisit untuk
 | akun baru (tidak pernah diturunkan dari email).
-|   php artisan beznlink:make-admin user@example.com --username=nama
-|   php artisan beznlink:make-admin user@example.com --username=nama --name="Nama" --password="rahasia"
+|   php artisan zefolink:make-admin user@example.com --username=nama
+|   php artisan zefolink:make-admin user@example.com --username=nama --name="Nama" --password="rahasia"
 | Password tidak wajib untuk user yang sudah ada; bila kosong password lama
 | tetap dipertahankan. Untuk user baru, password wajib (diminta interaktif
 | bila tidak lewat --password).
 */
-Artisan::command('beznlink:make-admin {email} {--name=} {--username=} {--password=}', function (string $email) {
+Artisan::command('zefolink:make-admin {email} {--name=} {--username=} {--password=}', function (string $email) {
     $email = strtolower(trim($email));
 
     if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -154,15 +154,15 @@ Artisan::command('beznlink:make-admin {email} {--name=} {--username=} {--passwor
 
 /*
 |--------------------------------------------------------------------------
-| beznlink:cleanup-orphaned-biolinks
+| zefolink:cleanup-orphaned-biolinks
 |--------------------------------------------------------------------------
 | Buang biolink yang user-nya sudah tidak ada (akun dihapus tapi biolink
 | tertinggal karena FK cascade hilang di database legacy / migrasi SQLite).
 | Ini yang membuat username "terpakai" padahal akunnya sudah dihapus.
-|   php artisan beznlink:cleanup-orphaned-biolinks
-|   php artisan beznlink:cleanup-orphaned-biolinks --dry-run
+|   php artisan zefolink:cleanup-orphaned-biolinks
+|   php artisan zefolink:cleanup-orphaned-biolinks --dry-run
 */
-Artisan::command('beznlink:prune-logs {--dry-run : tampilkan saja tanpa menghapus}', function () {
+Artisan::command('zefolink:prune-logs {--dry-run : tampilkan saja tanpa menghapus}', function () {
     $cutoff = now()->subDays(14);
     $dryRun = $this->option('dry-run');
 
@@ -214,7 +214,7 @@ Artisan::command('beznlink:prune-logs {--dry-run : tampilkan saja tanpa menghapu
     return Command::SUCCESS;
 })->purpose('Hapus semua log (login, aktivitas, kunjungan, file) lebih tua dari 14 hari');
 
-Artisan::command('beznlink:cleanup-orphaned-biolinks {--dry-run : tampilkan saja tanpa menghapus}', function () {
+Artisan::command('zefolink:cleanup-orphaned-biolinks {--dry-run : tampilkan saja tanpa menghapus}', function () {
     $orphans = Biolink::query()
         ->leftJoin('users', 'biolinks.user_id', '=', 'users.id')
         ->whereNull('users.id')
@@ -248,17 +248,17 @@ Artisan::command('beznlink:cleanup-orphaned-biolinks {--dry-run : tampilkan saja
 
 /*
 |--------------------------------------------------------------------------
-| beznlink:restore
+| zefolink:restore
 |--------------------------------------------------------------------------
-| Pulihkan database dari dump BeznLink (format custom pg_dump "PGDMP").
+| Pulihkan database dari dump Zefolink (format custom pg_dump "PGDMP").
 | Berbeda dengan upload web yang dibatasi .gz, perintah CLI ini menerima
 | SEMUA nama file (.dump, .dump.gz, atau nama lain) selama isinya benar-benar
-| dump database BeznLink yang valid. File diverifikasi via magic bytes PGDMP
+| dump database Zefolink yang valid. File diverifikasi via magic bytes PGDMP
 | (setelah membuka gzip bila perlu) sebelum restore dijalankan.
-|   php artisan beznlink:restore backups/beznlink-20260806-020000.dump.gz
-|   php artisan beznlink:restore /tmp/bebas.dump --yes
+|   php artisan zefolink:restore backups/zefolink-20260806-020000.dump.gz
+|   php artisan zefolink:restore /tmp/bebas.dump --yes
 */
-Artisan::command('beznlink:restore {file : path file dump (.dump / .dump.gz / format lain)} {--yes : langsung tanpa konfirmasi}', function (string $file) {
+Artisan::command('zefolink:restore {file : path file dump (.dump / .dump.gz / format lain)} {--yes : langsung tanpa konfirmasi}', function (string $file) {
     $path = realpath($file) ?: $file;
 
     if (! is_file($path)) {
@@ -270,7 +270,7 @@ Artisan::command('beznlink:restore {file : path file dump (.dump / .dump.gz / fo
     $service = new DatabaseRestoreService;
 
     if (! $service->isValidDump($path)) {
-        $this->error('File bukan dump database BeznLink yang valid (format custom pg_dump "PGDMP").');
+        $this->error('File bukan dump database Zefolink yang valid (format custom pg_dump "PGDMP").');
 
         return Command::FAILURE;
     }
@@ -297,4 +297,4 @@ Artisan::command('beznlink:restore {file : path file dump (.dump / .dump.gz / fo
     $this->info("Database berhasil dipulihkan dari {$file}. Backup pengaman tersimpan sebelum restore.");
 
     return Command::SUCCESS;
-})->purpose('Pulihkan database dari dump BeznLink (format custom pg_dump)');
+})->purpose('Pulihkan database dari dump Zefolink (format custom pg_dump)');

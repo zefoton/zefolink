@@ -6,7 +6,7 @@
 >
     <!--
         PostgreSQL is the only supported database (SQLite was removed entirely).
-        `php artisan test` needs a reachable PostgreSQL with a `beznlink_test`
+        `php artisan test` needs a reachable PostgreSQL with a `zefolink_test`
         database. Spin one up with:
           ./test-db.sh up
         (needs ext-pgsql on the host).
@@ -34,8 +34,8 @@
         <env name="DB_CONNECTION" value="pgsql" force="true"/>
         <env name="DB_HOST" value="127.0.0.1" force="true"/>
         <env name="DB_PORT" value="55432" force="true"/>
-        <env name="DB_DATABASE" value="beznlink_test" force="true"/>
-        <env name="DB_USERNAME" value="beznlink" force="true"/>
+        <env name="DB_DATABASE" value="zefolink_test" force="true"/>
+        <env name="DB_USERNAME" value="zefolink" force="true"/>
         <env name="DB_PASSWORD" value="testpass" force="true"/>
         <env name="DB_URL" value="" force="true"/>
         <env name="MAIL_MAILER" value="array" force="true"/>
@@ -66,8 +66,8 @@
         <server name="DB_CONNECTION" value="pgsql" force="true"/>
         <server name="DB_HOST" value="127.0.0.1" force="true"/>
         <server name="DB_PORT" value="55432" force="true"/>
-        <server name="DB_DATABASE" value="beznlink_test" force="true"/>
-        <server name="DB_USERNAME" value="beznlink" force="true"/>
+        <server name="DB_DATABASE" value="zefolink_test" force="true"/>
+        <server name="DB_USERNAME" value="zefolink" force="true"/>
         <server name="DB_PASSWORD" value="testpass" force="true"/>
         <server name="DB_URL" value="" force="true"/>
         <server name="MAIL_MAILER" value="array" force="true"/>

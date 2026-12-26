@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 
 class FixReservedShortcodes extends Command
 {
-    protected $signature = 'beznlink:fix-reserved-codes {--dry-run : Show what would change without saving}';
+    protected $signature = 'zefolink:fix-reserved-codes {--dry-run : Show what would change without saving}';
 
     protected $description = 'Rename shortlinks whose code collides with an application page (they can never redirect)';
 

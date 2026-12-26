@@ -94,7 +94,7 @@ Penyederhanaan log sistem, unduh log, penggabungan alur domain, dan penarikan lo
 - **Log error admin** — `App\Support\LogInspector` membaca SEMUA file `storage/logs/laravel-*.log`, memparse stack trace multi-baris, dan mengekstrak pesan exception dari konteks JSON trailing.
 
 ### Fitur Baru
-- **Retensi log 14 hari** — command `beznlink:prune-logs` (jadwal harian 03:40) menghapus `login_logs`, `activity_logs`, `site_visits`, dan file `laravel-*.log` yang lebih tua dari 2 minggu.
+- **Retensi log 14 hari** — command `zefolink:prune-logs` (jadwal harian 03:40) menghapus `login_logs`, `activity_logs`, `site_visits`, dan file `laravel-*.log` yang lebih tua dari 2 minggu.
 - **Iklan halaman pengalihan (splash)** — setting `splash_ad_code` di `/admin/settings`; iklan dirender HANYA di `public/splash.blade.php`.
 
 ### Dokumen Legal
@@ -102,7 +102,7 @@ Penyederhanaan log sistem, unduh log, penggabungan alur domain, dan penarikan lo
 
 ### Teknis
 - Support: `LogInspector`. Migrasi: `2026_08_12_000005_drop_security_logs_table`.
-- `beznlink:prune-logs` + jadwal 03:40; docs dan AGENTS.md diperbarui.
+- `zefolink:prune-logs` + jadwal 03:40; docs dan AGENTS.md diperbarui.
 
 ---
 
@@ -116,7 +116,7 @@ Retensi log otomatis, perbaikan bug tampilan, iklan splash, dan pembaruan dokume
 - **Log error admin** — tidak lagi hanya membaca file log hari ini; `App\Support\LogInspector` membaca SEMUA file `storage/logs/laravel-*.log`, memparse stack trace multi-baris, dan mengekstrak pesan exception dari konteks JSON trailing (kelas + pesan + file/baris). Semua terdeteksi server-side, bukan dari console browser.
 
 ### Fitur Baru
-- **Retensi log 14 hari** — command `beznlink:prune-logs` (jadwal harian 03:40) menghapus `login_logs`, `activity_logs`, `site_visits`, dan file `laravel-*.log` yang lebih tua dari 2 minggu. Keterangan muncul di halaman log admin & user.
+- **Retensi log 14 hari** — command `zefolink:prune-logs` (jadwal harian 03:40) menghapus `login_logs`, `activity_logs`, `site_visits`, dan file `laravel-*.log` yang lebih tua dari 2 minggu. Keterangan muncul di halaman log admin & user.
 - **Iklan halaman pengalihan (splash)** — setting `splash_ad_code` di `/admin/settings`; iklan dirender HANYA di `public/splash.blade.php`. Halaman lain tidak pernah memuat iklan.
 
 ### Dokumen Legal
@@ -124,7 +124,7 @@ Retensi log otomatis, perbaikan bug tampilan, iklan splash, dan pembaruan dokume
 
 ### Teknis
 - Support: `LogInspector`.
-- `beznlink:prune-logs` + jadwal 03:40; docs dan AGENTS.md diperbarui.
+- `zefolink:prune-logs` + jadwal 03:40; docs dan AGENTS.md diperbarui.
 
 ---
 

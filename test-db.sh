@@ -8,7 +8,7 @@
 #
 set -euo pipefail
 
-CONTAINER=beznlink-test-pg
+CONTAINER=zefolink-test-pg
 PORT=55432
 
 case "${1:-up}" in
@@ -22,15 +22,15 @@ case "${1:-up}" in
 
         docker run -d --name "$CONTAINER" \
             -p "${PORT}:5432" \
-            -e POSTGRES_USER=beznlink \
+            -e POSTGRES_USER=zefolink \
             -e POSTGRES_PASSWORD=testpass \
-            -e POSTGRES_DB=beznlink_test \
+            -e POSTGRES_DB=zefolink_test \
             -e POSTGRES_INITDB_ARGS='--encoding=UTF8 --locale=C' \
             postgres:17-alpine >/dev/null
 
         printf 'Menunggu database siap'
         for _ in $(seq 1 60); do
-            if docker exec "$CONTAINER" pg_isready -U beznlink -d beznlink_test >/dev/null 2>&1; then
+            if docker exec "$CONTAINER" pg_isready -U zefolink -d zefolink_test >/dev/null 2>&1; then
                 echo " — siap di port ${PORT}."
                 exit 0
             fi

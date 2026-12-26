@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
 
 class DashboardController extends Controller
 {
-    public const SUPPORT_EMAIL = 'support@beznproject.com';
+    public const SUPPORT_EMAIL = 'support@zefoton.com';
 
     public function __construct(protected AnalyticsService $analytics) {}
 

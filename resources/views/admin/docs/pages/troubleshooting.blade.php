@@ -8,7 +8,7 @@
         <tr><td class="py-2 pr-4">Test hijau di lokal tapi submit form gagal</td><td><code class="code">TURNSTILE_ENABLED=true</code> &amp; <code class="code">TURNSTILE_SECRET</code> kosong → fail-closed. Isi secret di <code class="code">.env</code></td></tr>
         <tr><td class="py-2 pr-4">Halaman lama (cache)</td><td><code class="code">php artisan optimize:clear</code> (config/route/view cache)</td></tr>
         <tr><td class="py-2 pr-4">Link anonim tidak terekam</td><td>TTL anonim sudah lewat; buat ulang</td></tr>
-        <tr><td class="py-2 pr-4"><code class="code">/admin</code> menolak user</td><td>Role bukan <code class="code">admin</code>. Jalankan AdminSeeder dengan env yang benar atau <code class="code">beznlink:make-admin</code></td></tr>
+        <tr><td class="py-2 pr-4"><code class="code">/admin</code> menolak user</td><td>Role bukan <code class="code">admin</code>. Jalankan AdminSeeder dengan env yang benar atau <code class="code">zefolink:make-admin</code></td></tr>
         <tr><td class="py-2 pr-4">Backup tidak jalan</td><td>Cek service <code class="code">db</code> berjalan dan <code class="code">.env.docker</code> punya <code class="code">DB_PASSWORD</code></td></tr>
         <tr><td class="py-2 pr-4">Postgres tidak bisa start</td><td><code class="code">DB_PASSWORD</code> kosong — compose menolak (interpolasi error)</td></tr>
         <tr><td class="py-2 pr-4">Port 9090 bentrok</td><td>Ubah <code class="code">PORT</code> di <code class="code">.env.docker</code> lalu <code class="code">./stop.sh && ./start.sh</code></td></tr>
