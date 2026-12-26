@@ -1,5 +1,5 @@
 @extends('public._layout', [
-    'title' => 'Mengalihkan — mysrc.me',
+    'title' => 'Mengalihkan - mysrc.me',
     'description' => 'Halaman pengalihan mysrc.me.',
     'robots' => 'noindex,nofollow',
 ])
@@ -37,7 +37,7 @@
         </div>
 
         <p class="mt-4 text-xs text-ink-500">
-            Link Shortener &amp; Bio Link by <a href="https://beznproject.com" target="_blank" rel="noopener noreferrer" class="font-medium text-ink-300 underline decoration-ink-600 underline-offset-4 hover:text-white">Beznproject</a>
+            Link Shortener &amp; Bio Link by <a href="https://zefoton.com" target="_blank" rel="noopener noreferrer" class="font-medium text-ink-300 underline decoration-ink-600 underline-offset-4 hover:text-white">Zefoton Technologies</a>
         </p>
     </div>
 </section>

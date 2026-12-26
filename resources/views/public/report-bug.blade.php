@@ -1,5 +1,5 @@
 @extends('public._layout', [
-    'title' => 'Laporkan Bug/Error — mysrc.me',
+    'title' => 'Laporkan Bug/Error - mysrc.me',
     'description' => 'Laporkan bug atau error yang kamu temukan di mysrc.me: shortlink, biolink, analitik, dashboard, login, atau QR code. Laporan masuk ke antrean tim kami.',
 ])
 
@@ -8,7 +8,7 @@
     <h1 class="text-3xl font-medium tracking-tightest text-ink-50">Laporkan Bug / Error</h1>
     <p class="mt-2 text-ink-400">
         Menemukan masalah teknis di {{ $siteName }}? Ceritakan di sini. Laporan dikirim ke tim kami di
-        <a href="mailto:support@beznproject.com" class="text-ice-300 hover:underline">support@beznproject.com</a>
+        <a href="mailto:support@zefoton.com" class="text-ice-300 hover:underline">support@zefoton.com</a>
         dan ditindaklanjuti dari panel admin.
     </p>
     <p class="mt-1 text-xs text-ink-400">

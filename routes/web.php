@@ -159,6 +159,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Settings
     Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
     Route::put('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
+    Route::put('/settings/turnstile', [AdminController::class, 'updateTurnstileSettings'])->name('settings.turnstile');
     Route::put('/settings/mail', [AdminController::class, 'updateMailSettings'])->name('settings.mail');
     Route::post('/settings/test-email', [AdminController::class, 'sendTestEmail'])->name('settings.test-email');
 

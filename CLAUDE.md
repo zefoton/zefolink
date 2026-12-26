@@ -1,4 +1,4 @@
-# BeznLink — AI Agent Operating Manual
+# mysrc - Zefolink — AI Agent Operating Manual
 
 > Method: **[everything-claude-code](https://github.com/worldflowai/everything-claude-code)** —
 > production-grade agents, skills, commands, rules, and verification loops for AI-assisted development.
@@ -8,7 +8,7 @@
 
 ## 1. Your Role
 
-You are an AI pair-programmer on **BeznLink**, a Laravel 13 shortlink + biolink platform
+You are an AI pair-programmer on **mysrc - Zefolink**, a Laravel 13 shortlink + biolink platform
 with analytics. Your job: make correct, secure, tested changes that ship. You follow the
 same discipline as a senior engineer — not a chatbot.
 
@@ -29,7 +29,7 @@ this one governs *how*, `AGENTS.md` governs *what/where*.
    `.env`, never weaken validation.
 6. **Production-first.** The app is deployed with Docker on port `9090` (override
    via `PORT`, e.g. `PORT=80 ./start.sh` for direct public exposure) over
-   PostgreSQL 17. Live production is `https://bezn.me` behind Cloudflare. Local
+   PostgreSQL 17. Live production is `https://mysrc.me` behind Cloudflare. Local
    tweaks must not break the Docker build or the admin-managed configuration.
 7. **Admin-managed configuration.** Domain/base URL, app name, anonymous TTL, etc. are edited
    from the **admin panel**, not by hardcoding. Do not re-hardcode values the admin can change.
@@ -150,7 +150,7 @@ npm run build                    # production assets (Vite)
   `worker`, `scheduler`, `backup` (daily pg_dump). Volumes: `beznlink_pgdata`,
   `beznlink_storage`, `beznlink_backups`. `APP_KEY` in `storage/.app_key`;
   migrations+seed only on `app` (`RUN_SETUP=true`).
-- **Live production**: `https://bezn.me` (Cloudflare Flexible SSL). Portability:
+- **Live production**: `https://mysrc.me` (Cloudflare Flexible SSL). Portability:
   no native stack needed — `PORT=80 ./start.sh` on a fresh server exposes the
   site directly; move-server tutorial in `docs-dev/README.md`.
 - **Admin panel**: `/admin` — users, shortlinks, domains, reports, settings,

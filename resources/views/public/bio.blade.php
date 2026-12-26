@@ -1,6 +1,6 @@
 @extends('public._layout', [
-    'title' => 'Biolink — Satu Halaman untuk Seluruh Tautan Anda | mysrc.me',
-    'description' => 'Buat halaman biolink di mysrc.me/@username. Satukan media sosial, portofolio, dan kontak dalam satu halaman minimalis. mysrc.me dari Bezn Project.',
+    'title' => 'Biolink - Satu Halaman untuk Seluruh Tautan Anda | mysrc.me',
+    'description' => 'Buat halaman biolink di mysrc.me/@username. Satukan media sosial, portofolio, dan kontak dalam satu halaman minimalis. mysrc.me dari Zefoton Technologies.',
 ])
 
 @section('content')

@@ -1,5 +1,5 @@
 @extends('public._layout', [
-    'title' => 'Link Siap — mysrc.me',
+    'title' => 'Link Siap - mysrc.me',
     'description' => 'Tautan pendek kamu sudah siap dipakai.',
     'robots' => 'noindex,nofollow',
 ])

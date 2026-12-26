@@ -17,9 +17,9 @@ cp .env.docker.example .env.docker
         <pre class="code-block">./restore.sh backups/beznlink-&lt;stamp&gt;.dump.gz</pre>
         Skrip membuat backup pengaman dulu, stop app/worker/scheduler, <code class="code">pg_restore --clean --if-exists</code>, lalu start lagi.
     </li>
-    <li><strong class="text-gray-200">DNS/Cloudflare:</strong> pindahkan record <code class="code">bezn.me A</code> ke IP server baru. Verifikasi:
-        <pre class="code-block">curl -sI https://bezn.me/up          # → 200
-curl -sI https://bezn.me/login       # → 200</pre>
+    <li><strong class="text-gray-200">DNS/Cloudflare:</strong> pindahkan record <code class="code">mysrc.me A</code> ke IP server baru. Verifikasi:
+        <pre class="code-block">curl -sI https://mysrc.me/up          # → 200
+curl -sI https://mysrc.me/login       # → 200</pre>
     </li>
 </ol>
 

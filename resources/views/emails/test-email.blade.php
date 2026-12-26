@@ -48,7 +48,7 @@
                     </tr>
                     <tr>
                         <td style="padding-top: 32px; border-top: 1px solid #262938; margin-top: 32px; font-size: 12px; color: #6b7280; text-align: center;">
-                            &copy; {{ date('Y') }} {{ $siteName }} &bull; Link Shortener &amp; Bio Link by <a href="https://beznproject.com" style="color: #9ca3af; text-decoration: underline;">Beznproject</a>
+                            &copy; {{ date('Y') }} {{ $siteName }} &bull; Link Shortener &amp; Bio Link by <a href="https://zefoton.com" style="color: #9ca3af; text-decoration: underline;">Zefoton Technologies</a>
                         </td>
                     </tr>
                 </table>

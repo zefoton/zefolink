@@ -2,14 +2,19 @@ import './bootstrap';
 import Alpine from 'alpinejs';
 import Chart from 'chart.js/auto';
 import Sortable from 'sortablejs';
+import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { animate } from 'motion';
+
+gsap.registerPlugin(ScrollTrigger);
 
 window.Alpine = Alpine;
 window.Chart = Chart;
 window.Sortable = Sortable;
 
 // =========================================================
-// Custom short code availability — shared by the public homepage form and the
-// dashboard create form so both reject reserved/taken codes before submit.
+// Custom short code availability checker
 // =========================================================
 Alpine.data('codeChecker', (endpoint, open = false, initial = '') => ({
     open,
@@ -26,7 +31,6 @@ Alpine.data('codeChecker', (endpoint, open = false, initial = '') => ({
 
     async check() {
         const code = this.code.trim();
-
         if (! code) {
             this.reset();
             return;
@@ -40,7 +44,6 @@ Alpine.data('codeChecker', (endpoint, open = false, initial = '') => ({
             this.message = data.message || '';
             this.suggestions = data.suggestions || [];
         } catch (e) {
-            // Network hiccup — let the server decide on submit.
             this.reset();
         }
     },
@@ -57,8 +60,7 @@ Alpine.data('codeChecker', (endpoint, open = false, initial = '') => ({
 }));
 
 // =========================================================
-// Username availability — live check on the register form so a taken
-// username (user or biolink) is rejected before the form is submitted.
+// Username availability checker
 // =========================================================
 Alpine.data('usernameChecker', (endpoint, open = false, initial = '') => ({
     open,
@@ -74,7 +76,6 @@ Alpine.data('usernameChecker', (endpoint, open = false, initial = '') => ({
 
     async check() {
         const username = this.username.trim();
-
         if (! username) {
             this.reset();
             return;
@@ -87,7 +88,6 @@ Alpine.data('usernameChecker', (endpoint, open = false, initial = '') => ({
             this.status = data.available ? 'available' : 'unavailable';
             this.message = data.message || '';
         } catch (e) {
-            // Network hiccup — let the server decide on submit.
             this.reset();
         }
     },
@@ -99,8 +99,7 @@ Alpine.data('usernameChecker', (endpoint, open = false, initial = '') => ({
 }));
 
 // =========================================================
-// Global confirmation dialog — replaces confirm()/prompt()
-// for every destructive action. Opened via window.confirmDialog().
+// Global confirmation dialog
 // =========================================================
 Alpine.store('confirm', {
     open: false,
@@ -172,10 +171,12 @@ window.confirmDialog = (opts) => Alpine.store('confirm').ask(opts);
 
 Alpine.start();
 
-window.beznChartColors = ['#B2D5FF', '#DFD1FF', '#8FBFF7', '#C1DDFF', '#6BA5E8', '#C9B6F5', '#4E86C9', '#AE97E4', '#F7F8F8', '#8A8F98'];
+// Zefoton Chart palette
+window.zefotonChartColors = ['#3B5BFF', '#00B67A', '#6B85FF', '#9EB2FF', '#F6B94E', '#0044FF', '#34D399', '#EF4444', '#B4B8C2', '#6E737D'];
+window.beznChartColors = window.zefotonChartColors;
 
 // =========================================================
-// Clipboard helper — Clipboard API with execCommand fallback
+// Clipboard helper
 // =========================================================
 window.copyToClipboard = async function (text) {
     if (navigator.clipboard && window.isSecureContext) {
@@ -183,7 +184,7 @@ window.copyToClipboard = async function (text) {
             await navigator.clipboard.writeText(text);
             return true;
         } catch (e) {
-            // fall through to legacy path
+            // fallback below
         }
     }
 
@@ -204,135 +205,208 @@ window.copyToClipboard = async function (text) {
 };
 
 // =========================================================
-// Scroll reveal observer
+// Zefoton Motion & Interactive System
 // =========================================================
-function initScrollReveal() {
+function initNeonBentoCards() {
+    document.querySelectorAll('.zf-bento-card').forEach((card) => {
+        card.addEventListener('pointermove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = ((e.clientX - rect.left) / rect.width) * 100;
+            const y = ((e.clientY - rect.top) / rect.height) * 100;
+            card.style.setProperty('--mx', `${x}%`);
+            card.style.setProperty('--my', `${y}%`);
+        });
+    });
+}
+
+function initSectionDots() {
+    const sections = Array.from(document.querySelectorAll('[data-fullpage-section]'));
+    const dotsWrap = document.getElementById('zf-section-dots');
+    if (! sections.length || ! dotsWrap) return;
+
+    const dots = Array.from(dotsWrap.querySelectorAll('[data-dot-target]'));
+    const setActive = (id) => {
+        dots.forEach((dot) => {
+            const active = dot.dataset.dotTarget === id;
+            dot.classList.toggle('h-6', active);
+            dot.classList.toggle('w-2.5', active);
+            dot.classList.toggle('bg-[#3B5BFF]', active);
+            dot.classList.toggle('h-2', ! active);
+            dot.classList.toggle('w-2', ! active);
+            dot.classList.toggle('bg-[#3C3E42]', ! active);
+        });
+    };
+
     const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
             if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
+                setActive(entry.target.id);
             }
         });
-    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    }, { threshold: 0.45 });
 
-    document.querySelectorAll('.reveal-on-scroll').forEach((el) => observer.observe(el));
+    sections.forEach((sec) => observer.observe(sec));
 }
 
-// =========================================================
-// Proximity-aware dashboard elements
-// =========================================================
-function initProximityEffects() {
-    const cards = document.querySelectorAll('.proximity-element');
-    cards.forEach((card) => {
-        card.addEventListener('mousemove', (e) => {
-            const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            const centerX = rect.width / 2;
-            const centerY = rect.height / 2;
-            const deltaX = (x - centerX) / centerX;
-            const deltaY = (y - centerY) / centerY;
-            card.style.transform = `translate(${deltaX * 4}px, ${deltaY * 4}px) scale(1.01)`;
-            card.style.boxShadow = `${-deltaX * 10}px ${-deltaY * 10}px 30px rgba(149,163,90,0.15)`;
+function initZefotonMotion() {
+    // Admin console: zero scroll effects, zero Lenis, zero GSAP/Motion animations.
+    if (document.body.dataset.zfMotion === 'admin') {
+        document.querySelectorAll('[data-reveal]').forEach((el) => {
+            el.style.opacity = '1';
+            el.style.transform = 'none';
         });
-        card.addEventListener('mouseleave', () => {
-            card.style.transform = '';
-            card.style.boxShadow = '';
+        return;
+    }
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reducedMotion) {
+        document.querySelectorAll('[data-reveal]').forEach((el) => {
+            el.style.opacity = '1';
+            el.style.transform = 'none';
+        });
+        return;
+    }
+
+    // Lenis smooth inertial scroll (public pages only)
+    const isPublic = document.body.dataset.zfMotion === 'public';
+    if (isPublic) {
+        const lenis = new Lenis({
+            duration: 1.15,
+            wheelMultiplier: 0.95,
+            touchMultiplier: 1.5,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        });
+
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => lenis.raf(time * 1000));
+        gsap.ticker.lagSmoothing(0);
+    }
+
+    // Top scroll progress bar
+    const progressBar = document.getElementById('zf-scroll-progress');
+    if (progressBar) {
+        gsap.to(progressBar, {
+            scaleX: 1,
+            ease: 'none',
+            scrollTrigger: {
+                trigger: document.documentElement,
+                start: 'top top',
+                end: 'bottom bottom',
+                scrub: 0.15,
+            },
+        });
+    }
+
+    // Hero entrance stagger
+    const heroItems = document.querySelectorAll('[data-hero-stagger]');
+    if (heroItems.length) {
+        gsap.fromTo(
+            heroItems,
+            { y: 20, opacity: 0 },
+            {
+                y: 0,
+                opacity: 1,
+                duration: 0.75,
+                stagger: 0.08,
+                ease: 'power3.out',
+                clearProps: 'transform',
+            }
+        );
+    }
+
+    // Continuous orbital rings
+    document.querySelectorAll('[data-orbit]').forEach((el) => {
+        gsap.to(el, { rotation: 360, duration: 48, repeat: -1, ease: 'none' });
+    });
+    document.querySelectorAll('[data-orbit-reverse]').forEach((el) => {
+        gsap.to(el, { rotation: -360, duration: 64, repeat: -1, ease: 'none' });
+    });
+
+    // Parallax layers
+    document.querySelectorAll('[data-scroll-layer]').forEach((el) => {
+        const speed = parseFloat(el.dataset.speed || '0.15');
+        gsap.to(el, {
+            yPercent: speed * 100,
+            ease: 'none',
+            scrollTrigger: {
+                trigger: el,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: true,
+            },
         });
     });
-}
 
-// =========================================================
-// Morphing adaptive dashboard
-// =========================================================
-function initMorphicDashboard() {
-    const statCards = document.querySelectorAll('.dashboard-stat');
-    const usageHistory = JSON.parse(localStorage.getItem('bezn-dash-usage') || '[]');
+    // Scroll scale elements
+    document.querySelectorAll('[data-scroll-scale]').forEach((el) => {
+        gsap.fromTo(
+            el,
+            { scale: 0.965 },
+            {
+                scale: 1,
+                ease: 'power2.out',
+                scrollTrigger: {
+                    trigger: el,
+                    start: 'top 85%',
+                    end: 'top 45%',
+                    scrub: true,
+                },
+            }
+        );
+    });
 
-    statCards.forEach((card, index) => {
-        const usageCount = usageHistory[index] || 0;
-        if (usageCount > 3) {
-            card.classList.add('dashboard-stat--expanded');
-            card.style.gridColumn = 'span 2';
+    // Scroll reveal elements
+    document.querySelectorAll('[data-reveal]').forEach((el) => {
+        const dir = el.dataset.reveal;
+        const delay = parseInt(el.dataset.revealDelay || '0', 10) * 0.08;
+        const fromVars = { opacity: 0, y: dir === 'left' || dir === 'right' ? 0 : 26 };
+        if (dir === 'left') fromVars.x = -24;
+        if (dir === 'right') fromVars.x = 24;
+
+        gsap.fromTo(el, fromVars, {
+            opacity: 1,
+            x: 0,
+            y: 0,
+            duration: 0.7,
+            delay,
+            ease: 'power3.out',
+            clearProps: 'transform',
+            scrollTrigger: {
+                trigger: el,
+                start: 'top 88%',
+                once: true,
+            },
+        });
+    });
+
+    // Tactile button press & card hover lift via Motion
+    document.querySelectorAll('.rounded-full').forEach((btn) => {
+        if (btn.tagName === 'A' || btn.tagName === 'BUTTON') {
+            btn.addEventListener('pointerdown', () => {
+                animate(btn, { scale: 0.97 }, { duration: 0.1 });
+            });
+            btn.addEventListener('pointerup', () => {
+                animate(btn, { scale: 1 }, { duration: 0.14 });
+            });
+            btn.addEventListener('pointerleave', () => {
+                animate(btn, { scale: 1 }, { duration: 0.14 });
+            });
         }
     });
 
-    document.querySelectorAll('.dashboard-stat').forEach((card) => {
-        card.addEventListener('click', () => {
-            const index = usageHistory.indexOf(card.dataset.statId ?? index);
-            const newIndex = Math.max(0, index === -1 ? 0 : index);
-            if (index === -1) {
-                usageHistory.push(card.dataset.statId ?? index);
-            }
-            if (usageHistory.length > 10) usageHistory.shift();
-            localStorage.setItem('bezn-dash-usage', JSON.stringify(usageHistory));
+    document.querySelectorAll('.zf-bento-card').forEach((card) => {
+        card.addEventListener('pointerenter', () => {
+            animate(card, { y: -3 }, { duration: 0.22, ease: [0.16, 1, 0.3, 1] });
+        });
+        card.addEventListener('pointerleave', () => {
+            animate(card, { y: 0 }, { duration: 0.22, ease: [0.16, 1, 0.3, 1] });
         });
     });
 }
 
-// =========================================================
-// Form field morphing
-// =========================================================
-function initFormMorphing() {
-    document.querySelectorAll('.morph-button').forEach((btn) => {
-        btn.addEventListener('click', function () {
-            if (this.dataset.expanded === 'true') {
-                this.style.borderRadius = '';
-                this.style.paddingLeft = '';
-                this.style.paddingRight = '';
-                this.dataset.expanded = 'false';
-            }
-        });
-    });
-}
-
-// =========================================================
-// Typography adaptive scaling
-// =========================================================
-function initAdaptiveTypography() {
-    const scrollY = window.scrollY;
-    const viewportHeight = window.innerHeight;
-    const sections = document.querySelectorAll('.adaptive-text');
-
-    sections.forEach((section) => {
-        const rect = section.getBoundingClientRect();
-        const visibility = Math.max(0, Math.min(1, 1 - rect.top / viewportHeight));
-        const scale = 0.9 + visibility * 0.2;
-        const opacity = Math.max(0.3, visibility);
-        section.style.transform = `scale(${scale})`;
-        section.style.opacity = opacity;
-    });
-}
-
-window.addEventListener('scroll', initAdaptiveTypography, { passive: true });
-
-// =========================================================
-// Water ripple effect on interactive elements
-// =========================================================
-function initRippleEffects() {
-    document.querySelectorAll('.bio-interactive').forEach((el) => {
-        el.addEventListener('mouseenter', function (e) {
-            const ripple = document.createElement('div');
-            ripple.className = 'absolute rounded-full bg-nature-400/20 pointer-events-none';
-            ripple.style.width = '60px';
-            ripple.style.height = '60px';
-            ripple.style.left = (e.offsetX - 30) + 'px';
-            ripple.style.top = (e.offsetY - 30) + 'px';
-            ripple.style.animation = 'ripple 2s ease-out forwards';
-            this.appendChild(ripple);
-            setTimeout(() => ripple.remove(), 2000);
-        });
-    });
-}
-
-// =========================================================
-// Init
-// =========================================================
 document.addEventListener('DOMContentLoaded', () => {
-    initScrollReveal();
-    initProximityEffects();
-    initMorphicDashboard();
-    initFormMorphing();
-    initAdaptiveTypography();
-    initRippleEffects();
+    initNeonBentoCards();
+    initSectionDots();
+    initZefotonMotion();
 });

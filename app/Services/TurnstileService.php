@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\SiteSettings;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -9,10 +10,11 @@ class TurnstileService
 {
     /**
      * Whether Turnstile is active for the current request.
+     * Reads from Admin Settings (/admin/settings) first; defaults to false.
      */
     public function enabled(): bool
     {
-        return (bool) config('turnstile.enabled');
+        return SiteSettings::turnstileEnabled();
     }
 
     /**
@@ -20,7 +22,15 @@ class TurnstileService
      */
     public function siteKey(): string
     {
-        return (string) config('turnstile.site_key');
+        return SiteSettings::turnstileSiteKey();
+    }
+
+    /**
+     * Secret key used for server-side verification.
+     */
+    public function secret(): string
+    {
+        return SiteSettings::turnstileSecret();
     }
 
     /**
@@ -46,7 +56,7 @@ class TurnstileService
             $response = Http::asForm()
                 ->timeout(5)
                 ->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
-                    'secret' => config('turnstile.secret'),
+                    'secret' => $this->secret(),
                     'response' => $token,
                     'remoteip' => $remoteIp,
                 ]);

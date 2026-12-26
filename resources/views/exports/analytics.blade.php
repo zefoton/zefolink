@@ -48,6 +48,6 @@
         </table>
     @endforeach
 
-    <div class="footer">Dibuat dengan mysrc.me — Link Shortener &amp; Bio Link by Beznproject (beznproject.com)</div>
+    <div class="footer">Dibuat dengan mysrc.me — Link Shortener &amp; Bio Link by Zefoton Technologies (zefoton.com)</div>
 </body>
 </html>

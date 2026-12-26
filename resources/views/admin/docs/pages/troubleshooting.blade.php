@@ -12,7 +12,7 @@
         <tr><td class="py-2 pr-4">Backup tidak jalan</td><td>Cek service <code class="code">db</code> berjalan dan <code class="code">.env.docker</code> punya <code class="code">DB_PASSWORD</code></td></tr>
         <tr><td class="py-2 pr-4">Postgres tidak bisa start</td><td><code class="code">DB_PASSWORD</code> kosong — compose menolak (interpolasi error)</td></tr>
         <tr><td class="py-2 pr-4">Port 9090 bentrok</td><td>Ubah <code class="code">PORT</code> di <code class="code">.env.docker</code> lalu <code class="code">./stop.sh && ./start.sh</code></td></tr>
-        <tr><td class="py-2 pr-4"><code class="code">https://bezn.me</code> → 521 dari Cloudflare</td><td>Origin tidak terjangkau. Pastikan Docker jalan, nginx listen 80/443, dan firewall mengizinkan port tsb</td></tr>
+        <tr><td class="py-2 pr-4"><code class="code">https://mysrc.me</code> → 521 dari Cloudflare</td><td>Origin tidak terjangkau. Pastikan Docker jalan, nginx listen 80/443, dan firewall mengizinkan port tsb</td></tr>
         <tr><td class="py-2 pr-4">Form ter-submit ke <code class="code">http://…</code> padahal di <code class="code">https://</code></td><td><code class="code">X-Forwarded-Proto</code> hilang di chain proxy. Aktifkan <em>Always Use HTTPS</em> di Cloudflare</td></tr>
         <tr><td class="py-2 pr-4">Setelah pindah server semua session user ter-logout</td><td>Wajar: <code class="code">APP_KEY</code> baru dibuat di <code class="code">storage/.app_key</code> server baru</td></tr>
     </tbody>

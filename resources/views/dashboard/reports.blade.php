@@ -20,7 +20,7 @@
                     <div>
                         <label class="label">URL / Link yang dilaporkan <span class="text-red-500">*</span></label>
                         <input type="text" name="reported_url" value="{{ old('reported_url') }}" required
-                               placeholder="bezn.me/xxxx atau @username" class="input font-mono">
+                               placeholder="mysrc.me/xxxx atau @username" class="input font-mono">
                         <x-input-error :messages="$errors->get('reported_url')" class="mt-1" />
                     </div>
 

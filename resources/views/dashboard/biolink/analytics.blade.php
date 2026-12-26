@@ -44,7 +44,7 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const C = window.beznChartColors;
+            const C = window.zefotonChartColors;
             const gridColor = document.documentElement.classList.contains('dark') ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
             new Chart(document.getElementById('bioTrend'), {
                 type: 'line',

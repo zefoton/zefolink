@@ -1,7 +1,7 @@
 <h3 class="mb-2 font-semibold text-bio-100">AdminSeeder</h3>
 <p class="mb-2"><code class="code">database/seeders/AdminSeeder.php</code> membuat/memperbarui akun admin dari env:</p>
 <pre class="code-block">ADMIN_NAME="Nama Admin"
-ADMIN_EMAIL=admin@beznproject.com
+ADMIN_EMAIL=admin@zefoton.com
 ADMIN_USERNAME=admin       # opsional: username eksplisit, terpisah dari email
 ADMIN_PASSWORD="password-kuat-..."</pre>
 <ul class="mb-4 mt-4 list-disc space-y-1 pl-5">
@@ -19,6 +19,6 @@ ADMIN_PASSWORD="password-kuat-..."</pre>
 php artisan beznlink:make-admin user@example.com
 
 # Atau buat akun admin baru (username WAJIB eksplisit):
-php artisan beznlink:make-admin admin@beznproject.com \
+php artisan beznlink:make-admin admin@zefoton.com \
   --username=admin --name="Admin" --password="rahasia-kuat"</pre>
 <p class="mt-4">Semua pendaftaran publik tetap ber-role <code class="code">user</code>; hanya promosi oleh admin (panel <code class="code">/admin</code>) atau command di atas yang menghasilkan role <code class="code">admin</code>.</p>

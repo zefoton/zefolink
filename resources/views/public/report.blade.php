@@ -1,5 +1,5 @@
 @extends('public._layout', [
-    'title' => 'Laporkan Penyalahgunaan — mysrc.me',
+    'title' => 'Laporkan Penyalahgunaan - mysrc.me',
     'description' => 'Laporkan tautan mysrc.me yang melanggar ketentuan: spam, phishing, malware, atau pelanggaran hak cipta. Setiap laporan ditinjau tim moderasi.',
 ])
 
@@ -8,7 +8,7 @@
     <h1 class="text-3xl font-medium tracking-tightest text-ink-50">Laporkan Penyalahgunaan</h1>
     <p class="mt-2 text-ink-400">
         Menemukan tautan yang melanggar <a href="{{ route('terms') }}" class="text-ice-300 hover:underline">Ketentuan Layanan</a>?
-        Laporkan di sini. Laporan dikirim ke tim kami di <a href="mailto:support@beznproject.com" class="text-ice-300 hover:underline">support@beznproject.com</a>.
+        Laporkan di sini. Laporan dikirim ke tim kami di <a href="mailto:support@zefoton.com" class="text-ice-300 hover:underline">support@zefoton.com</a>.
     </p>
     <p class="mt-1 text-xs text-ink-400">
         Mengalami masalah teknis / error? Gunakan halaman

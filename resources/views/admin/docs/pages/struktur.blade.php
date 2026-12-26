@@ -113,7 +113,7 @@
 │       └── public/                        # landing, harga, laporan
 ├── routes/
 │   ├── auth.php                          # route Breeze
-│   ├── console.php                       # perintah artisan kustom BeznLink
+│   ├── console.php                       # perintah artisan kustom mysrc - Zefolink
 │   └── web.php                           # SEMUA route; publik /{code} & /@user PALING AKHIR
 ├── tests/Feature/                        # 197 test, berjalan di PostgreSQL
 ├── Dockerfile                            # 3 stage: node build → composer → runtime

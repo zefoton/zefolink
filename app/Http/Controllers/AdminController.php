@@ -163,7 +163,7 @@ class AdminController extends Controller
             $lines->push('# Tidak ada entri untuk rentang 14 hari terakhir.');
         }
 
-        $filename = sprintf('beznlink-%s-%s.log', $type, now()->format('Y-m-d-Hi'));
+        $filename = sprintf('zefolink-%s-%s.log', $type, now()->format('Y-m-d-Hi'));
 
         return response($lines->implode("\n")."\n", 200, [
             'Content-Type' => 'text/plain; charset=UTF-8',
@@ -228,7 +228,7 @@ class AdminController extends Controller
         $process->setTimeout(300);
         $process->setEnv(['PGPASSWORD' => (string) $cfg['password']]);
 
-        $filename = 'beznlink-'.now()->format('Ymd-His').'.dump';
+        $filename = 'zefolink-'.now()->format('Ymd-His').'.dump';
 
         try {
             $process->mustRun();
@@ -648,6 +648,10 @@ class AdminController extends Controller
             'configuredBaseUrl' => (string) SiteSettings::get('base_url', ''),
             'appName' => SiteSettings::name(),
             'appTagline' => SiteSettings::tagline(),
+            'githubUrl' => SiteSettings::githubUrl(),
+            'turnstileEnabled' => SiteSettings::turnstileEnabled(),
+            'turnstileSiteKey' => SiteSettings::turnstileSiteKey(),
+            'hasTurnstileSecret' => SiteSettings::turnstileSecret() !== '',
             'mailMailer' => (string) SiteSettings::get('mail_mailer', config('mail.default', 'log')),
             'mailHost' => (string) SiteSettings::get('mail_host', config('mail.mailers.smtp.host', 'smtp-relay.brevo.com')),
             'mailPort' => (int) SiteSettings::get('mail_port', config('mail.mailers.smtp.port', 587)),
@@ -665,13 +669,37 @@ class AdminController extends Controller
             'app_name' => ['required', 'string', 'max:120'],
             'app_tagline' => ['nullable', 'string', 'max:255'],
             'base_url' => ['required', 'url:http,https', 'max:255'],
+            'github_url' => ['nullable', 'url:http,https', 'max:255'],
         ]);
 
         SiteSettings::set('app_name', trim($data['app_name']));
         SiteSettings::set('app_tagline', trim($data['app_tagline'] ?? ''));
         SiteSettings::set('base_url', rtrim($data['base_url'], '/'));
+        SiteSettings::set('github_url', trim($data['github_url'] ?? ''));
 
-        return back()->with('status', 'Pengaturan berhasil disimpan.');
+        return back()->with('status', 'Pengaturan aplikasi berhasil disimpan.');
+    }
+
+    public function updateTurnstileSettings(Request $request)
+    {
+        $data = $request->validate([
+            'turnstile_enabled' => ['nullable', 'boolean'],
+            'turnstile_site_key' => ['nullable', 'string', 'max:255'],
+            'turnstile_secret' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $enabled = $request->boolean('turnstile_enabled');
+
+        SiteSettings::set('turnstile_enabled', $enabled ? '1' : '0');
+        SiteSettings::set('turnstile_site_key', trim($data['turnstile_site_key'] ?? ''));
+
+        if (! empty($data['turnstile_secret'])) {
+            SiteSettings::set('turnstile_secret', trim($data['turnstile_secret']));
+        }
+
+        return back()->with('status', $enabled
+            ? 'Cloudflare Turnstile diaktifkan dan konfigurasi disimpan.'
+            : 'Cloudflare Turnstile dinonaktifkan.');
     }
 
     public function updateMailSettings(Request $request)
@@ -753,7 +781,7 @@ class AdminController extends Controller
         'arsitektur' => ['title' => 'Arsitektur & Alur Aplikasi', 'desc' => 'Stack, struktur direktori, dan alur request.'],
         'struktur' => ['title' => 'Struktur Kode & Teknologi', 'desc' => 'Tree view lengkap, stack per lapisan, dan skema database.'],
         'aktivitas' => ['title' => 'Aktivitas Pengguna & Login', 'desc' => 'Pelacakan login, status aktif/dorman, dan privasi IP.'],
-        'setup' => ['title' => 'Setup Lokal', 'desc' => 'Menjalankan BeznLink di mesin pengembangan.'],
+        'setup' => ['title' => 'Setup Lokal', 'desc' => 'Menjalankan mysrc - Zefolink di mesin pengembangan.'],
         'env' => ['title' => 'Environment Variables', 'desc' => 'Daftar variabel penting .env / .env.docker.'],
         'rate-limit' => ['title' => 'Rate Limit', 'desc' => 'Perlindungan throttle pada endpoint publik.'],
         'turnstile' => ['title' => 'Cloudflare Turnstile', 'desc' => 'Captcha tanpa geser, fail-closed.'],

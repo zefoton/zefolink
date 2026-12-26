@@ -1,416 +1,509 @@
-/* Self-hosted fonts — no external CDN (avoids ERR_BLOCKED_BY_CLIENT from ad blockers). */
-@font-face {
-    font-family: 'Inter';
-    font-style: normal;
-    font-weight: 100 900;
-    font-display: swap;
-    src: url('/fonts/inter-latin.woff2') format('woff2');
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-    font-family: 'JetBrains Mono';
-    font-style: normal;
-    font-weight: 100 800;
-    font-display: swap;
-    src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
+/* Local bundled fonts via @fontsource (zero external CDN dependencies) */
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ============================================================
-   Base
-   ============================================================ */
 [x-cloak] { display: none !important; }
 
+/* ============================================================
+   Zefoton Design System (zefoton-web) - CSS Custom Properties
+   ============================================================ */
 @layer base {
     :root {
-        --surface: #23252A;
-        --surface-raised: #35363B;
-        --surface-sunken: #1B1D21;
-        --hairline: #35363B;
-        --accent: #B2D5FF;
-        --accent-soft: #C1DDFF;
-        --text: #F7F8F8;
-        --text-muted: #8A8F98;
+        color-scheme: dark;
+
+        /* Surface & Background Tokens */
+        --zf-canvas: #101113;
+        --zf-header: #07090E;
+        --zf-surface: #181A1F;
+        --zf-card: #202226;
+        --zf-card-alt: #1E2024;
+        --zf-subtle: #232529;
+        --zf-banner: #3C3E42;
+
+        /* Border & Divider Tokens */
+        --zf-border: #2E3136;
+        --zf-divider: #2A2C30;
+
+        /* Text Tokens */
+        --zf-text: #FFFFFF;
+        --zf-muted: #B4B8C2;
+        --zf-dim: #6E737D;
+        --zf-prose: #D4D7DF;
+        --zf-link: #9EB2FF;
+        --zf-link-strong: #6B85FF;
+
+        /* Brand & Semantic Tokens */
+        --zf-accent: #3B5BFF;
+        --zf-accent-hover: #2A4AE8;
+        --zf-cobalt: #0044FF;
+        --zf-cobalt-deep: #0022CC;
+        --zf-ok: #00B67A;
+        --zf-warn: #F6B94E;
+        --zf-crit: #EF4444;
+
+        /* Legacy compatibility aliases */
+        --surface: var(--zf-card);
+        --surface-raised: var(--zf-subtle);
+        --surface-sunken: var(--zf-surface);
+        --hairline: var(--zf-border);
+        --accent: var(--zf-accent);
+        --accent-soft: var(--zf-link);
+        --text: var(--zf-text);
+        --text-muted: var(--zf-muted);
     }
 
     html {
+        background-color: var(--zf-canvas);
         scroll-behavior: smooth;
     }
 
+    html.zf-admin-static,
+    html.zf-admin-static body,
+    body[data-zf-motion="admin"] {
+        scroll-behavior: auto !important;
+    }
+
+    html.zf-admin-static [data-reveal],
+    body[data-zf-motion="admin"] [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    html.lenis,
+    html.lenis body {
+        height: auto;
+    }
+
+    .lenis.lenis-smooth {
+        scroll-behavior: auto !important;
+    }
+
+    .lenis.lenis-stopped {
+        overflow: hidden;
+    }
+
     body {
-        @apply bg-ink-900 font-sans text-ink-50 antialiased;
-        font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+        background-color: var(--zf-canvas);
+        color: var(--zf-text);
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
         line-height: 1.6;
+        overflow-x: clip;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
     }
 
-    /* Display type is optically tighter than body copy. */
-    h1, h2 {
-        letter-spacing: -0.022em;
-        line-height: 1.05;
-        font-weight: 510;
-    }
-
-    h3, h4 {
-        letter-spacing: -0.012em;
-        font-weight: 590;
+    h1, h2, h3, h4 {
+        font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+        color: var(--zf-text);
+        letter-spacing: -0.025em;
     }
 
     ::selection {
-        background: rgba(178, 213, 255, 0.24);
-        color: #F7F8F8;
+        background: rgba(59, 91, 255, 0.35);
+        color: #FFFFFF;
     }
 
-    /* A single consistent focus treatment across every interactive element. */
     :focus-visible {
-        outline: none;
-        box-shadow: 0 0 0 2px #1B1D21, 0 0 0 4px rgba(178, 213, 255, 0.55);
-        border-radius: 6px;
+        outline: 2px solid var(--zf-accent);
+        outline-offset: 2px;
     }
 
-    ::-webkit-scrollbar { width: 10px; height: 10px; }
-    ::-webkit-scrollbar-track { background: #1B1D21; }
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--zf-canvas);
+    }
+
     ::-webkit-scrollbar-thumb {
-        background: #35363B;
-        border: 2px solid #1B1D21;
+        background: var(--zf-border);
         border-radius: 9999px;
     }
-    ::-webkit-scrollbar-thumb:hover { background: #4C505A; }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--zf-accent);
+    }
 }
 
+/* ============================================================
+   Zefoton Official Gradients & Atmospheric Effects
+   ============================================================ */
+.zf-hero-glow {
+    background:
+        radial-gradient(ellipse 78% 58% at 50% 38%, rgba(0, 68, 255, 0.42) 0%, rgba(0, 34, 204, 0.16) 46%, rgba(16, 17, 19, 0) 76%),
+        radial-gradient(circle at 50% 0%, rgba(59, 91, 255, 0.18) 0%, rgba(16, 17, 19, 0) 60%);
+}
+
+.zf-grid-bg {
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 35%, #000 30%, transparent 100%);
+}
+
+.zf-glass {
+    background: rgba(24, 26, 31, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Neon Bento Card with cursor-tracking radial spotlight & border ring */
+.zf-bento-card {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--zf-card);
+    border: 1px solid var(--zf-border);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+    --mx: 50%;
+    --my: 50%;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.zf-bento-card:hover {
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+}
+
+.zf-bento-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background: radial-gradient(
+        460px circle at var(--mx) var(--my),
+        rgba(59, 91, 255, 0.22),
+        rgba(0, 182, 122, 0.08) 38%,
+        transparent 62%
+    );
+    z-index: 1;
+}
+
+.zf-bento-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background: radial-gradient(
+        340px circle at var(--mx) var(--my),
+        rgba(96, 136, 255, 0.95),
+        rgba(0, 212, 146, 0.55) 45%,
+        transparent 72%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    z-index: 2;
+}
+
+.zf-bento-card:hover::before,
+.zf-bento-card:hover::after {
+    opacity: 1;
+}
+
+.zf-bento-card > * {
+    position: relative;
+    z-index: 10;
+}
+
+/* Prose (articles & legal docs) */
+.zf-prose {
+    max-width: 760px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--zf-prose);
+}
+
+.zf-prose h1,
+.zf-prose h2,
+.zf-prose h3 {
+    color: var(--zf-text);
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    font-weight: 700;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+}
+
+.zf-prose h2 { font-size: 1.5rem; letter-spacing: -0.02em; }
+.zf-prose h3 { font-size: 1.15rem; }
+.zf-prose p { margin-bottom: 1rem; color: var(--zf-prose); }
+.zf-prose a { color: var(--zf-link); text-decoration: underline; text-underline-offset: 4px; }
+.zf-prose a:hover { color: #FFFFFF; }
+.zf-prose ul, .zf-prose ol { margin-bottom: 1rem; padding-left: 1.25rem; }
+.zf-prose li { margin-bottom: 0.4rem; }
+.zf-prose strong { color: #FFFFFF; font-weight: 600; }
+
+/* Hero Kinetic Capability Marquee */
+@keyframes zf-marquee-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+.zf-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: zf-marquee-scroll 34s linear infinite;
+}
+
+.zf-marquee-wrap:hover .zf-marquee-track {
+    animation-play-state: paused;
+}
+
+/* Scroll Progress Bar */
+#zf-scroll-progress {
+    transform-origin: 0% 50%;
+    transform: scaleX(0);
+}
+
+/* Reduced Motion Safeguard */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto !important;
+    }
+    .zf-marquee-track {
+        animation: none !important;
+    }
+    [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
+/* ============================================================
+   Component Classes (Shared across Public, Dashboard & Admin)
+   ============================================================ */
 @layer components {
-    /* ---------- Buttons — clean geometry, solid colours, no glows ---------- */
+    .zf-eyebrow {
+        @apply inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em];
+        color: var(--zf-link);
+    }
+
+    /* Buttons */
     .btn {
-        @apply inline-flex select-none items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium leading-none;
-        @apply transition-colors duration-fast ease-standard;
+        @apply inline-flex select-none items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[14px] font-medium leading-none;
+        @apply transition-all duration-fast ease-standard;
         @apply disabled:pointer-events-none disabled:opacity-40;
     }
 
-    /* Primary reads as the brightest thing on the surface. */
     .btn-primary {
-        @apply btn bg-ink-50 text-ink-950 hover:bg-white active:bg-ink-200;
+        @apply btn text-white;
+        background-color: var(--zf-accent);
+        box-shadow: 0 0 28px -6px rgba(59, 91, 255, 0.75);
+    }
+
+    .btn-primary:hover {
+        background-color: var(--zf-accent-hover);
     }
 
     .btn-secondary {
-        @apply btn bg-ink-800 text-ink-100 border border-ink-700/80 hover:bg-ink-700 hover:text-ink-50;
+        @apply btn text-white border;
+        background-color: rgba(24, 26, 31, 0.9);
+        border-color: var(--zf-border);
+    }
+
+    .btn-secondary:hover {
+        background-color: var(--zf-card);
     }
 
     .btn-ghost {
-        @apply btn bg-transparent text-ink-300 hover:bg-ink-800 hover:text-ink-50;
+        @apply btn bg-transparent hover:text-white;
+        color: var(--zf-muted);
+    }
+
+    .btn-ghost:hover {
+        background-color: var(--zf-subtle);
     }
 
     .btn-accent {
-        @apply btn bg-ice-300 text-ink-950 hover:bg-ice-200 active:bg-ice-400;
+        @apply btn-primary;
+    }
+
+    .btn-ok {
+        @apply btn text-white font-semibold;
+        background-color: var(--zf-ok);
+    }
+
+    .btn-ok:hover {
+        background-color: #009E69;
     }
 
     .btn-danger {
-        @apply btn bg-red-500/10 text-red-300 border border-red-500/25 hover:bg-red-500/20 hover:text-red-200;
+        @apply btn border;
+        background-color: rgba(239, 68, 68, 0.12);
+        border-color: rgba(239, 68, 68, 0.3);
+        color: #FCA5A5;
     }
 
-    /* Legacy button aliases retained so existing markup keeps working. */
-    .btn-morph { @apply btn-accent; }
+    .btn-danger:hover {
+        background-color: rgba(239, 68, 68, 0.22);
+        color: #FECACA;
+    }
+
+    .btn-morph { @apply btn-primary; }
     .btn-nature { @apply btn-primary; }
     .btn-bio { @apply btn-secondary; }
 
-    /* ---------- Surfaces — flat tone steps, quiet 1px separation, NO shadows at rest ---------- */
+    /* Surfaces */
     .card {
-        @apply rounded-xl bg-ink-800/80 border border-ink-700/60 p-6;
-        @apply transition-colors duration-base ease-standard;
+        @apply rounded-[20px] border p-6;
+        background-color: var(--zf-card);
+        border-color: var(--zf-border);
+        box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
     }
 
     .card-raised {
-        @apply rounded-xl bg-ink-800 border border-ink-700/80 p-6;
+        @apply rounded-[20px] border p-6;
+        background-color: var(--zf-subtle);
+        border-color: var(--zf-border);
     }
 
-    /* The workhorse surface — used across dashboard, admin and public pages. */
-    .organic-card {
-        @apply relative rounded-xl bg-ink-800/80 border border-ink-700/60 p-6;
-        @apply transition-colors duration-base ease-standard;
-    }
-
-    .organic-card:hover {
-        background-color: #26282E;
-    }
-
+    .organic-card,
     .card-nature,
     .card-morph,
     .morphic-card {
-        @apply organic-card;
+        @apply card;
     }
 
     .panel {
-        @apply rounded-xl bg-ink-800/80 border border-ink-700/60;
+        @apply rounded-[20px] border;
+        background-color: var(--zf-card);
+        border-color: var(--zf-border);
     }
 
-    /* ---------- Forms ---------- */
+    /* Forms */
     .input {
-        @apply block w-full rounded-lg border border-ink-700 bg-ink-950/70 px-3.5 py-2 text-sm text-ink-50;
-        @apply placeholder:text-ink-500;
+        @apply block w-full rounded-[14px] border px-4 py-3 text-[14px] text-white;
+        background-color: var(--zf-surface);
+        border-color: var(--zf-border);
         @apply transition-colors duration-fast ease-standard;
     }
 
+    .input::placeholder {
+        color: var(--zf-dim);
+    }
+
     .input:focus {
-        @apply outline-none border-ice-300 ring-1 ring-ice-300;
+        outline: none;
+        border-color: var(--zf-accent);
+        box-shadow: 0 0 0 2px rgba(59, 91, 255, 0.25);
     }
 
     .input-morph { @apply input; }
 
-    /* ---------- Inline code — JetBrains Mono, sunken chip ---------- */
+    /* Inline code */
     .code {
-        @apply rounded bg-ink-950 px-1.5 py-0.5 font-mono text-[0.8125rem] text-ice-300 border border-ink-700/50;
+        @apply rounded-md border px-1.5 py-0.5 font-mono text-[0.8125rem];
+        background-color: var(--zf-surface);
+        border-color: var(--zf-border);
+        color: var(--zf-link);
     }
 
     .label {
-        @apply mb-1.5 block text-sm font-medium text-ink-200;
+        @apply mb-1.5 block text-[13px] font-medium;
+        color: var(--zf-muted);
     }
 
     .hint {
-        @apply mt-1.5 text-xs leading-relaxed text-ink-400;
+        @apply mt-1.5 text-xs leading-relaxed;
+        color: var(--zf-dim);
     }
 
-    /* ---------- Navigation ---------- */
+    /* Navigation */
     .sidebar-link {
-        @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-ink-400;
+        @apply flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium;
+        color: var(--zf-muted);
         @apply transition-colors duration-fast ease-standard;
-        @apply hover:bg-ink-800/80 hover:text-ink-50;
+    }
+
+    .sidebar-link:hover {
+        background-color: var(--zf-subtle);
+        color: #FFFFFF;
     }
 
     .sidebar-link-active {
-        @apply bg-ink-800 text-ink-50 border border-ink-700/50;
+        background-color: rgba(59, 91, 255, 0.14);
+        color: #FFFFFF;
+        border: 1px solid rgba(59, 91, 255, 0.35);
     }
 
     .nav-link {
-        @apply rounded-lg px-3 py-1.5 text-sm font-medium text-ink-400;
-        @apply transition-colors duration-fast ease-standard hover:bg-ink-800/60 hover:text-ink-50;
+        @apply rounded-full px-3.5 py-1.5 text-[14px] font-medium;
+        color: var(--zf-muted);
+        @apply transition-colors duration-fast ease-standard hover:text-white;
     }
 
-    /* ---------- Chips & badges — subtle geometry ---------- */
+    .nav-link:hover {
+        background-color: rgba(255, 255, 255, 0.06);
+    }
+
+    /* Badges */
     .badge {
-        @apply inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-xs font-medium;
-        @apply bg-ink-800 text-ink-300 border border-ink-700/60;
+        @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium;
+        background-color: var(--zf-subtle);
+        border-color: var(--zf-border);
+        color: var(--zf-muted);
     }
 
-    .badge-accent { @apply bg-ice-300/10 text-ice-300 border-ice-300/20; }
-    .badge-success { @apply bg-emerald-400/10 text-emerald-300 border-emerald-400/20; }
-    .badge-warning { @apply bg-amber-400/10 text-amber-300 border-amber-400/20; }
-    .badge-danger  { @apply bg-red-400/10 text-red-300 border-red-400/20; }
-
-    /* ---------- Brand moments (Solid colour only — no gradients) ---------- */
-    .text-gradient,
-    .text-gradient-morph,
-    .text-gradient-nature {
-        @apply text-ink-50;
+    .badge-accent {
+        background-color: rgba(59, 91, 255, 0.15);
+        border-color: rgba(59, 91, 255, 0.35);
+        color: var(--zf-link);
     }
 
-    .surface-grid {
-        display: none;
+    .badge-success {
+        background-color: rgba(0, 182, 122, 0.14);
+        border-color: rgba(0, 182, 122, 0.35);
+        color: #34D399;
     }
 
-    .hairline-t { border-top: 1px solid #35363B; }
-    .hairline-b { border-bottom: 1px solid #35363B; }
+    .badge-warning {
+        background-color: rgba(246, 185, 78, 0.14);
+        border-color: rgba(246, 185, 78, 0.35);
+        color: var(--zf-warn);
+    }
+
+    .badge-danger {
+        background-color: rgba(239, 68, 68, 0.14);
+        border-color: rgba(239, 68, 68, 0.35);
+        color: #FCA5A5;
+    }
 
     .glass,
     .glass-nature,
     .glass-morph {
-        @apply bg-ink-800/90 border border-ink-700/60;
+        @apply zf-glass;
     }
 
-    /* ---------- Tables ---------- */
     .table-head {
-        @apply text-xs font-medium text-ink-400;
+        @apply text-[11px] font-semibold uppercase tracking-[0.08em];
+        color: var(--zf-dim);
     }
 
     .divider {
-        @apply border-ink-800;
+        border-color: var(--zf-divider);
     }
+
+    .hairline-t { border-top: 1px solid var(--zf-divider); }
+    .hairline-b { border-bottom: 1px solid var(--zf-divider); }
 }
 
-/* ============================================================
-   Motion — short, standard easing (100ms / 160ms)
-   ============================================================ */
-@keyframes fadeUp {
-    0% { transform: translateY(8px); opacity: 0; }
-    100% { transform: translateY(0); opacity: 1; }
-}
-@keyframes scaleIn {
-    0% { transform: scale(0.98); opacity: 0; }
-    100% { transform: scale(1); opacity: 1; }
-}
-@keyframes pulseSoft {
-    0%, 100% { opacity: 0.5; }
-    50% { opacity: 0.8; }
-}
-
-.animate-fade-up { animation: fadeUp 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
-.animate-scale-in { animation: scaleIn 0.16s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
-.animate-pulse-soft { opacity: 0.7; }
-
-/*
- * Retired ornamental motion (blobs, leaves, sway, grain). The class names are
- * kept as inert no-ops because existing views still reference them; the new
- * design language relies on flat surfaces rather than ambient movement.
- */
-.animate-float,
-.animate-float-delayed,
-.animate-sway,
-.animate-sway-slow,
-.animate-drift,
-.animate-morph,
-.animate-morph-grow,
-.animate-blob-morph,
-.animate-leaf-fall,
-.animate-ripple,
-.animate-gradient-shift,
-.animate-grow,
-.grain-overlay::after {
-    animation: none;
-}
-
-.morph-transition,
-.sidebar-morph,
-.proximity-element,
-.card-adaptive,
-.dashboard-stat,
-.morph-button {
-    transition: background-color 160ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
-                color 160ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
-                box-shadow 160ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-
-.reveal-on-scroll {
-    opacity: 0;
-    transform: translateY(12px);
-    transition: opacity 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-                transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-.reveal-on-scroll.is-visible {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-.countdown-ring {
-    transition: stroke-dashoffset 1s linear;
-}
-
-/* ============================================================
-   Reduced Motion
-   ============================================================ */
-@media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-    }
-}
-
-/* ============================================================
-   Admin developer documentation (dev-docs)
-   ============================================================ */
-.dev-docs-prose h3 {
-    font-size: 1.05rem;
-    font-weight: 590;
-    letter-spacing: -0.012em;
-    color: #F7F8F8;
-}
-
-.dev-docs-prose .code {
-    border-radius: 4px;
-    background: #1B1D21;
-    box-shadow: inset 0 0 0 1px #35363B;
-    padding: 0.125rem 0.375rem;
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.8125rem;
-    color: #B2D5FF;
-    white-space: nowrap;
-}
-
-.dev-docs-prose .code-block {
-    display: block;
-    margin: 0.5rem 0 1rem;
-    overflow-x: auto;
-    border-radius: 8px;
-    box-shadow: inset 0 0 0 1px #35363B;
-    background: #1B1D21;
-    padding: 0.75rem 1rem;
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.75rem;
-    line-height: 1.6;
-    color: #C8CBD1;
-}
-
-.dev-docs-prose strong {
-    font-weight: 590;
-    color: #F7F8F8;
-}
-
-.dev-docs-prose a {
-    color: #B2D5FF;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-.dev-docs-prose a:hover {
-    color: #C1DDFF;
-}
-
-/* =========================================================
- * Cetak / Simpan PDF — hanya panduan verifikasi DNS
- * ========================================================= */
-@media print {
-    body {
-        background: #ffffff !important;
-    }
-    body * {
-        visibility: hidden;
-    }
-    .dns-guide,
-    .dns-guide * {
-        visibility: visible;
-    }
-    .dns-guide {
-        position: absolute;
-        inset: 0 auto auto 0;
-        width: 100%;
-        max-width: none;
-        background: #ffffff !important;
-        border: 0 !important;
-        box-shadow: none !important;
-        color: #111827 !important;
-        padding: 0;
-    }
-    .dns-guide h3,
-    .dns-guide p,
-    .dns-guide span,
-    .dns-guide label,
-    .dns-guide strong,
-    .dns-guide .text-ink-50,
-    .dns-guide .text-ink-100,
-    .dns-guide .text-ink-200,
-    .dns-guide .text-ink-300,
-    .dns-guide .text-ink-400,
-    .dns-guide .text-ink-500,
-    .dns-guide .text-ice-100,
-    .dns-guide .text-ice-200,
-    .dns-guide .text-ice-300 {
-        color: #111827 !important;
-    }
-    .dns-guide code,
-    .dns-guide .code,
-    .dns-guide .rounded-input {
-        background: #f3f4f6 !important;
-        color: #111827 !important;
-        border: 1px solid #d1d5db !important;
-    }
-    .dns-guide .rounded-full {
-        background: #111827 !important;
-        color: #ffffff !important;
-    }
-    .dns-guide .btn-secondary,
-    .dns-guide button[type="button"],
-    .dns-guide a,
-    .dns-guide svg {
-        display: none !important;
-    }
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
 }

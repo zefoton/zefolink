@@ -106,7 +106,7 @@
         </a>
 
         <p class="mt-1 text-[11px] text-ink-500">
-            Link Shortener &amp; Bio Link by <a href="https://beznproject.com" target="_blank" rel="noopener noreferrer" class="underline hover:text-ink-300">Beznproject</a>
+            Link Shortener &amp; Bio Link by <a href="https://zefoton.com" target="_blank" rel="noopener noreferrer" class="underline hover:text-ink-300">Zefoton Technologies</a>
         </p>
     </div>
 </div>

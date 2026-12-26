@@ -1,4 +1,4 @@
-# Changelog — BeznLink
+# Changelog — mysrc - Zefolink
 
 Semua perubahan yang signifikan pada proyek ini dicatat di file ini.
 

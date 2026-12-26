@@ -24,23 +24,23 @@ class SiteSettings
      */
     public static function all(): array
     {
-        if (Cache::has(self::CACHE_KEY)) {
-            return Cache::get(self::CACHE_KEY);
-        }
-
         try {
+            if (Cache::has(self::CACHE_KEY)) {
+                return Cache::get(self::CACHE_KEY);
+            }
+
             $values = Setting::query()
                 ->pluck('value', 'key')
                 ->map(fn (mixed $value): mixed => $value)
                 ->all();
+
+            Cache::put(self::CACHE_KEY, $values, 3600);
+
+            return $values;
         } catch (\Throwable) {
-            // DB not ready yet (e.g. during early boot); never cache the failure.
+            // DB or cache table not ready yet (e.g. during early boot/migration).
             return [];
         }
-
-        Cache::put(self::CACHE_KEY, $values, 3600);
-
-        return $values;
     }
 
     public static function get(string $key, mixed $default = null): mixed
@@ -84,11 +84,46 @@ class SiteSettings
     }
 
     /**
-     * The base URL without the scheme, e.g. "bezn.me" — handy for UI labels.
+     * The base URL without the scheme, e.g. "mysrc.me" - handy for UI labels.
      */
     public static function baseHost(): string
     {
         return (string) preg_replace('#^https?://#', '', self::baseUrl());
+    }
+
+    /**
+     * GitHub repository URL configured from the admin panel (/admin/settings).
+     */
+    public static function githubUrl(): string
+    {
+        return trim((string) self::get('github_url', config('shortlink.github_url', '')));
+    }
+
+    /**
+     * Cloudflare Turnstile toggle (default false). Controlled in /admin/settings.
+     */
+    public static function turnstileEnabled(): bool
+    {
+        $val = self::get('turnstile_enabled', null);
+        if ($val === null) {
+            return (bool) config('turnstile.enabled', false);
+        }
+
+        return filter_var($val, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    public static function turnstileSiteKey(): string
+    {
+        $val = (string) self::get('turnstile_site_key', '');
+
+        return $val !== '' ? $val : (string) config('turnstile.site_key', '');
+    }
+
+    public static function turnstileSecret(): string
+    {
+        $val = (string) self::get('turnstile_secret', '');
+
+        return $val !== '' ? $val : (string) config('turnstile.secret', '');
     }
 
     /**
@@ -110,12 +145,12 @@ class SiteSettings
 
     public static function name(): string
     {
-        return (string) self::get('app_name', config('app.name'));
+        return (string) self::get('app_name', config('app.name', 'mysrc - Zefolink'));
     }
 
     public static function tagline(): string
     {
-        return (string) self::get('app_tagline', '');
+        return (string) self::get('app_tagline', 'Platform Shortlink & Biolink Open-Source oleh Zefoton Technologies');
     }
 
     /**

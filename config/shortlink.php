@@ -22,7 +22,17 @@ return [
     | canonical reference for the changelog page (/changelog).
     |
     */
-    'version' => env('SHORTLINK_VERSION', '1.4.4'),
+    'version' => env('SHORTLINK_VERSION', '2.0.0'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Open-Source GitHub Repository
+    |--------------------------------------------------------------------------
+    |
+    | Fallback URL when github_url is not configured in /admin/settings.
+    |
+    */
+    'github_url' => env('GITHUB_REPO_URL', 'https://github.com/zefoton/zefolink'),
 
     /*
     |--------------------------------------------------------------------------
@@ -30,11 +40,11 @@ return [
     |--------------------------------------------------------------------------
     |
     | Link used by the "Donasi" buttons across the public navbar, footer,
-    | dashboard sidebar and the splash page. Points at the Bezn Project
-    | donation page.
+    | dashboard sidebar and the splash page. Points at the Zefoton Technologies
+    | support page.
     |
     */
-    'donate_url' => env('SHORTLINK_DONATE_URL', 'https://teer.id/beznproject'),
+    'donate_url' => env('SHORTLINK_DONATE_URL', 'https://zefoton.com/donate-id'),
 
     /*
     |--------------------------------------------------------------------------

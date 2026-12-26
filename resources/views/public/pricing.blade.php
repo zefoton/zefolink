@@ -1,91 +1,91 @@
 @extends('public._layout', [
-    'title' => 'Harga — mysrc.me',
-    'description' => 'Paket mysrc.me: fitur inti shortlink, biolink, analitik klik, dan QR code gratis selamanya. Dukung pengembangan melalui donasi.',
+    'title' => 'Harga & Donasi - mysrc - Zefolink',
+    'description' => 'Fitur inti mysrc - Zefolink gratis selamanya. Dukung biaya komputasi dan pengembangan open-source melalui donasi sukarela di zefoton.com/donate-id.',
 ])
 
 @section('content')
-<section class="mx-auto max-w-5xl px-4 py-16 sm:py-24">
+<section class="mx-auto max-w-[1200px] px-6 py-16 sm:py-24">
     <div class="text-center">
-        <h1 class="mx-auto max-w-2xl text-3xl font-semibold tracking-tight text-ink-50 sm:text-5xl">
-            Sederhana dan gratis selamanya.
+        <p class="zf-eyebrow">Transparan &amp; Gratis</p>
+        <h1 class="mx-auto mt-3 max-w-2xl font-display text-[32px] font-bold tracking-[-0.03em] text-white sm:text-[46px]">
+            Gratis selamanya untuk semua.
         </h1>
-        <p class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-ink-400">
-            {{ $siteName }} gratis digunakan tanpa batas untuk semua orang. Anda juga dapat memberikan donasi sukarela untuk mendukung operasional server.
+        <p class="mx-auto mt-3 max-w-xl text-[15px] leading-[1.6] text-[var(--zf-muted)]">
+            Semua fitur inti {{ $siteName }} bebas digunakan tanpa batasan. Jika layanan ini bermanfaat, Anda dapat membantu biaya komputasi melalui donasi sukarela.
         </p>
     </div>
 
-    <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
+    <div class="mx-auto mt-12 grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-2">
         {{-- Paket Gratis --}}
-        <div class="rounded-xl border border-ink-800 bg-ink-900 flex flex-col p-6 sm:p-8">
+        <div class="zf-bento-card flex flex-col rounded-[24px] p-7 sm:p-8">
             <div class="flex items-center justify-between">
-                <h2 class="text-lg font-semibold tracking-tight text-ink-50">Gratis</h2>
-                <span class="rounded bg-ink-800 px-2 py-0.5 text-xs text-ink-400">Paket Utama</span>
+                <h2 class="font-display text-lg font-bold text-white">Gratis</h2>
+                <span class="badge badge-accent">Paket Utama</span>
             </div>
-            <p class="mt-2 text-xs text-ink-400">Semua fitur inti mysrc.me tanpa biaya dan tanpa langganan.</p>
-            <div class="mt-6 flex items-baseline gap-1">
-                <span class="font-mono text-3xl font-semibold tracking-tight text-ink-50">Rp 0</span>
-                <span class="text-xs text-ink-400">/ selamanya</span>
+            <p class="mt-2 text-xs text-[var(--zf-muted)]">Seluruh fitur inti tanpa biaya langganan.</p>
+            <div class="mt-6 flex items-baseline gap-1.5">
+                <span class="font-mono text-3xl font-semibold text-white tabular-nums">Rp 0</span>
+                <span class="text-xs text-[var(--zf-dim)]">/ selamanya</span>
             </div>
 
-            <ul class="mt-6 space-y-3 text-xs text-ink-300">
+            <ul class="mt-6 space-y-3 text-sm text-[var(--zf-muted)]">
                 @foreach ([
-                    'Shortlink tanpa batas dengan custom slug',
-                    'Halaman biolink di '. \App\Support\SiteSettings::baseHost() .'/@username',
-                    'Analytics klik: perangkat, browser, sistem operasi, referrer',
-                    'QR code otomatis siap unduh untuk setiap tautan',
-                    'Proteksi tautan dengan kata sandi & masa kadaluarsa',
-                    'Pilihan halaman jeda (splash) aman',
-                    'Gratis selamanya tanpa syarat kartu kredit',
+                    'Shortlink tanpa batas dengan slug kustom',
+                    'Halaman biolink di '.\App\Support\SiteSettings::baseHost().'/@username',
+                    'Analitik klik: perangkat, browser, OS, referrer',
+                    'QR code otomatis untuk setiap tautan',
+                    'Proteksi kata sandi & tanggal kadaluarsa',
+                    'Open-source & siap self-host via Docker',
                 ] as $item)
                     <li class="flex items-start gap-2.5">
-                        <x-icon name="check" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                        <x-icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-[#00B67A]" />
                         <span>{{ $item }}</span>
                     </li>
                 @endforeach
             </ul>
 
             <div class="mt-8 flex flex-1 items-end">
-                <a href="{{ route('register') }}" class="btn-primary w-full">Mulai Gratis Sekarang</a>
+                <a href="{{ route('register') }}" class="btn-primary w-full py-3">Mulai Gratis Sekarang</a>
             </div>
         </div>
 
-        {{-- Donasi --}}
-        <div class="rounded-xl border border-ink-800 bg-ink-900 flex flex-col p-6 sm:p-8">
+        {{-- Donasi Sukarela --}}
+        <div class="zf-bento-card flex flex-col rounded-[24px] p-7 sm:p-8">
             <div class="flex items-center justify-between">
-                <h2 class="text-lg font-semibold tracking-tight text-ink-50">Donasi Sukarela</h2>
-                <span class="rounded bg-ink-800 px-2 py-0.5 text-xs text-ink-400">Dukungan</span>
+                <h2 class="font-display text-lg font-bold text-white">Donasi Sukarela</h2>
+                <span class="badge badge-success">Komputasi</span>
             </div>
-            <p class="mt-2 text-xs text-ink-400">Bantu operasional server dan pengembangan platform.</p>
-            <div class="mt-6 flex items-baseline gap-1">
-                <span class="font-mono text-3xl font-semibold tracking-tight text-ink-50">Bebas</span>
-                <span class="text-xs text-ink-400">/ sukarela</span>
+            <p class="mt-2 text-xs text-[var(--zf-muted)]">Bantu biaya server, database, dan pengembangan.</p>
+            <div class="mt-6 flex items-baseline gap-1.5">
+                <span class="font-mono text-3xl font-semibold text-white">Bebas</span>
+                <span class="text-xs text-[var(--zf-dim)]">/ sukarela</span>
             </div>
 
-            <ul class="mt-6 space-y-3 text-xs text-ink-300">
+            <ul class="mt-6 space-y-3 text-sm text-[var(--zf-muted)]">
                 @foreach ([
-                    'Mendukung biaya komputasi dan database berkecepatan tinggi',
-                    'Membantu penambahan fitur baru di masa mendatang',
-                    'Menjaga platform tetap dapat digunakan gratis untuk semua orang',
-                    'Apresiasi khusus di catatan rilis dan komunitas pengembang',
+                    'Menutup biaya komputasi server & database PostgreSQL',
+                    'Menjaga layanan tetap cepat dan bebas iklan',
+                    'Mendukung pemeliharaan & fitur open-source baru',
+                    'Berlaku untuk seluruh komunitas pengguna',
                 ] as $item)
                     <li class="flex items-start gap-2.5">
-                        <x-icon name="heart" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-ice-300" />
+                        <x-icon name="heart" class="mt-0.5 h-4 w-4 shrink-0 text-[#00B67A]" />
                         <span>{{ $item }}</span>
                     </li>
                 @endforeach
             </ul>
 
-            <div class="mt-8 flex flex-1 flex-col items-end justify-end gap-2">
-                <a href="{{ config('shortlink.donate_url') }}" target="_blank" rel="noopener noreferrer" class="btn-secondary w-full text-center">
-                    <x-icon name="heart" class="h-3.5 w-3.5" /> Donasi Sekarang
+            <div class="mt-8 flex flex-1 items-end">
+                <a href="https://zefoton.com/donate-id" target="_blank" rel="noopener noreferrer" class="btn-ok w-full py-3 text-center">
+                    <x-icon name="heart" class="h-4 w-4" /> Donasi Sekarang
                 </a>
             </div>
         </div>
     </div>
 
-    <div class="mt-12 text-center text-xs text-ink-400">
-        Ada pertanyaan seputar platform? Hubungi tim melalui
-        <a href="mailto:support@beznproject.com" class="font-medium text-ink-200 underline underline-offset-4 hover:text-white">support@beznproject.com</a>.
+    <div class="mt-12 text-center text-xs text-[var(--zf-dim)]">
+        Ada pertanyaan? Hubungi kami di
+        <a href="mailto:support@zefoton.com" class="font-medium text-[var(--zf-muted)] underline underline-offset-4 hover:text-white">support@zefoton.com</a>.
     </div>
 </section>
 @endsection

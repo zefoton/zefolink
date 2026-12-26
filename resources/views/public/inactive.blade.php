@@ -1,5 +1,5 @@
 @extends('public._layout', [
-    'title' => 'Link Tidak Tersedia — mysrc.me',
+    'title' => 'Link Tidak Tersedia - mysrc.me',
     'description' => 'Tautan ini sudah tidak aktif atau telah kedaluwarsa.',
     'robots' => 'noindex,nofollow',
 ])

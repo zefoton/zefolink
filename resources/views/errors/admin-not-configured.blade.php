@@ -6,7 +6,7 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" href="/favicon.ico">
-    <title>Login Belum Aktif — mysrc.me</title>
+    <title>Login Belum Aktif - mysrc.me</title>
     <style>
         body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
                background: #111827; color: #f3f4f6; display: grid; place-items: center; min-height: 100vh; }

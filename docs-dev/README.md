@@ -1,6 +1,6 @@
-# BeznLink — Dokumentasi Pengembang (docs-dev)
+# mysrc - Zefolink — Dokumentasi Pengembang (docs-dev)
 
-Dokumentasi teknis untuk pengembangan & operasional BeznLink. Versi "hidup" —
+Dokumentasi teknis untuk pengembangan & operasional mysrc - Zefolink. Versi "hidup" —
 selalu diperbarui bersama kode. Untuk panduan ringkas agen AI, lihat `AGENTS.md`.
 
 ## Daftar Isi
@@ -143,7 +143,7 @@ Daftar lengkap ada di `.env.example`. Variabel penting:
 | `ADMIN_PASSWORD` | (rahasia) | Password admin awal; **kosong = seeder di-skip + login/register 503** |
 | `MAIL_MAILER` | `log` / `smtp` | Pengiriman email; `log` untuk dev |
 | `SHORTLINK_AUTO_VERIFY_DOMAINS` | `false` | Auto-verifikasi custom domain tanpa DNS TXT — **harus `false` di produksi** (verifikasi DNS wajib) |
-| `SHORTLINK_CNAME_TARGET` | `proxy-origin.beznproject.com` | Host target CNAME custom domain user (tanpa skema, harus **DNS-only** di sisi kita). Isi bila domain utama di belakang Cloudflare/CDN (lihat *Custom Domain & Error 1014*) — kosong = host dari base URL |
+| `SHORTLINK_CNAME_TARGET` | `proxy-origin.zefoton.com` | Host target CNAME custom domain user (tanpa skema, harus **DNS-only** di sisi kita). Isi bila domain utama di belakang Cloudflare/CDN (lihat *Custom Domain & Error 1014*) — kosong = host dari base URL |
 | *(hardcoded)* | `90` | TTL tautan anonim (hari) — dikunci di `config/shortlink.php`, tidak bisa diubah runtime |
 | `BACKUP_AT` | `02:00` | Jadwal autobackup harian (jam container) |
 | `BACKUP_KEEP` | `5` | Jumlah **file backup terbaru** yang dipertahankan; file terlama dihapus penuh tiap backup selesai (selalu 5 terbaru, termasuk safety dump `pre-restore`) |
@@ -200,7 +200,7 @@ Detail penting:
 
 ```bash
 ADMIN_NAME="Nama Admin"
-ADMIN_EMAIL=admin@beznproject.com
+ADMIN_EMAIL=admin@zefoton.com
 ADMIN_USERNAME=admin       # opsional: username eksplisit, terpisah dari email
 ADMIN_PASSWORD="password-kuat-..."
 ```
@@ -239,7 +239,7 @@ php artisan beznlink:make-admin user@example.com
 
 # Atau buat akun admin baru (username WAJIB eksplisit, password diminta
 # interaktif bila tidak lewat --password):
-php artisan beznlink:make-admin admin@beznproject.com --username=admin --name="Admin" --password="rahasia-kuat"
+php artisan beznlink:make-admin admin@zefoton.com --username=admin --name="Admin" --password="rahasia-kuat"
 ```
 
 Command ini (di `routes/console.php`) menangani dua kasus: mempromosikan user
@@ -302,7 +302,7 @@ dipalsukan:
    - **CNAME literal** `host` → `Domain::cnameTarget()` (host polos, tanpa skema).
      Prioritas: setting admin **"Domain Verifikasi"** (`cname_target`, diedit di
      `/admin/domains`) → `SHORTLINK_CNAME_TARGET` env → host dari base URL.
-   - **Domain sampai ke origin BeznLink** (`DnsResolver::reachesOrigin()`): GET
+   - **Domain sampai ke origin mysrc - Zefolink** (`DnsResolver::reachesOrigin()`): GET
      `https://` lalu `http://` root tanpa redirect — **302 → host base** dihitung
      (signature middleware `resolve-custom-domain` untuk domain belum verified),
      **200 dengan marker `build/assets/`** juga dihitung. Hasil di-cache 60 detik
@@ -321,13 +321,13 @@ halaman Kontak (tertulis di guide + status DNS di dashboard).
 Error **1014 "CNAME Cross-User Banned"** muncul dari Cloudflare ketika sebuah
 hostname di-proxy (Cloudflare **Proxied / awan oranye**) dan CNAME-nya menunjuk
 ke hostname milik **akun Cloudflare lain** yang juga di-proxy. Karena
-`proxy-origin.beznproject.com` (target CNAME user) sengaja dibuat **DNS-only
-(awan abu-abu) di sisi Bezn Project**, CNAME user yang di-*proxy* justru AMAN —
-proxy Cloudflare berakhir di origin Bezn Project, bukan di edge akun lain.
+`proxy-origin.zefoton.com` (target CNAME user) sengaja dibuat **DNS-only
+(awan abu-abu) di sisi Zefoton Technologies**, CNAME user yang di-*proxy* justru AMAN —
+proxy Cloudflare berakhir di origin Zefoton Technologies, bukan di edge akun lain.
 
 Aturan yang benar:
 
-- **Target CNAME = hostname polos** (`proxy-origin.beznproject.com`), **tanpa
+- **Target CNAME = hostname polos** (`proxy-origin.zefoton.com`), **tanpa
   `http://`/`https://`, tanpa garis miring.** Record TXT tidak pernah di-proxy:
   tidak ada pilihan awan, tidak ada protokol.
 - **Pilihan "HTTP / HTTPS" di panel DNS:** beberapa penyedia menampilkan
@@ -343,11 +343,11 @@ target CNAME di-proxy Cloudflare (bukan DNS-only), request dengan `Host` custom
 domain berhenti di edge dan tidak sampai ke aplikasi. Solusi yang disarankan
 (konfigurasi produksi saat ini):
 
-1. Tambahkan alias DNS-only di zona `beznproject.com`, misal record A
-   `proxy-origin.beznproject.com → IP-ORIGIN` dengan **awan abu-abu** (DNS only).
-2. Isi **"Domain Verifikasi"** di `/admin/domains` = `proxy-origin.beznproject.com`
-   (atau `SHORTLINK_CNAME_TARGET=proxy-origin.beznproject.com` lalu `config:clear`).
-   User lalu CNAME ke `proxy-origin.beznproject.com`, dan chain-nya berakhir
+1. Tambahkan alias DNS-only di zona `zefoton.com`, misal record A
+   `proxy-origin.zefoton.com → IP-ORIGIN` dengan **awan abu-abu** (DNS only).
+2. Isi **"Domain Verifikasi"** di `/admin/domains` = `proxy-origin.zefoton.com`
+   (atau `SHORTLINK_CNAME_TARGET=proxy-origin.zefoton.com` lalu `config:clear`).
+   User lalu CNAME ke `proxy-origin.zefoton.com`, dan chain-nya berakhir
    langsung di origin server — request custom domain masuk aplikasi normal,
    tanpa Error 1014.
 3. Pastikan nginx origin menerima `Host` apa pun: Docker sudah `server_name _`
@@ -357,9 +357,9 @@ domain berhenti di edge dan tidak sampai ke aplikasi. Solusi yang disarankan
    Publik*).
 
 **HTTPS untuk custom domain:** aplikasi melayani HTTP di origin (port 80/9090).
-HTTPS di custom domain bukan urusan BeznLink — itu dikelola pemilik domain
+HTTPS di custom domain bukan urusan mysrc - Zefolink — itu dikelola pemilik domain
 sendiri (mis. proxy Cloudflare sendiri dengan record A ke IP origin, atau
-registrar lain). Untuk CNAME ke BeznLink cukup HTTP / tanpa skema.
+registrar lain). Untuk CNAME ke mysrc - Zefolink cukup HTTP / tanpa skema.
 
 ## Database & Backup
 
@@ -396,7 +396,7 @@ Backup pengaman bernama `pre-restore-*.dump.gz` **ikut di-prune** — hanya
 `.gz` (sesuai file yang diunduh); file diverifikasi magic bytes `PGDMP`
 (format custom `pg_dump`) sebelum disimpan. **CLI**
 `php artisan beznlink:restore <file>` menerima **semua nama file** (.dump,
-.dump.gz, atau bebas) asal isinya dump BeznLink yang valid — pembuatan backup
+.dump.gz, atau bebas) asal isinya dump mysrc - Zefolink yang valid — pembuatan backup
 pengaman, dekompresi gzip, dan `pg_restore --clean --if-exists` dipakai bersama
 oleh web & CLI lewat `App\Services\DatabaseRestoreService`.
 
@@ -617,7 +617,7 @@ PORT=80 ./start.sh        # nginx Docker menempel 0.0.0.0:80
 ```
 
 Cocok bila host tidak memakai port 80 untuk hal lain (server baru tanpa
-panel/nginx). Setelah itu tinggal arahkan DNS: `bezn.me A → IP-SERVER`.
+panel/nginx). Setelah itu tinggal arahkan DNS: `mysrc.me A → IP-SERVER`.
 
 **B. Di belakang reverse proxy (mis. nginx panel seperti aaPanel):**
 
@@ -641,17 +641,17 @@ Cloudflare mengirim header yang sesuai skema klien (https), dan Laravel
 memakai `trustProxies(at: '*')` + `fastcgi_param HTTPS $http_x_forwarded_proto`
 di `docker/nginx/default.conf` untuk mendeteksi HTTPS.
 
-**Cloudflare (Flexible SSL):** `bezn.me` di-proxy Cloudflare dengan SSL mode
+**Cloudflare (Flexible SSL):** `mysrc.me` di-proxy Cloudflare dengan SSL mode
 **Flexible** — TLS berakhir di Cloudflare, origin cukup HTTP port 80 (mode A di
 atas, atau vhost panel yang listen 80). Aktifkan **Always Use HTTPS** di
-dashboard Cloudflare agar `http://bezn.me` diarahkan ke `https://bezn.me`.
-Status origin bisa dicek via `https://bezn.me/up`.
+dashboard Cloudflare agar `http://mysrc.me` diarahkan ke `https://mysrc.me`.
+Status origin bisa dicek via `https://mysrc.me/up`.
 
 ## Self-Hosting (untuk developer / pembeli source code)
 
 ### VPS atau shared hosting?
 
-**Gunakan VPS, bukan shared hosting.** BeznLink butuh Docker + PostgreSQL +
+**Gunakan VPS, bukan shared hosting.** mysrc - Zefolink butuh Docker + PostgreSQL +
 queue worker + scheduler — semuanya membutuhkan akses root (instalasi Docker,
 `sudo`, dll). Shared hosting umumnya hanya menyediakan PHP/MySQL via FTP, tidak
 bisa menjalankan Docker container, `queue:work` jangka panjang, maupun
@@ -751,12 +751,12 @@ sebelum submit.
    Skrip ini membuat backup pengaman dulu, menghentikan app/worker/scheduler,
    menjalankan `pg_restore --clean --if-exists`, lalu menyalakan ulang.
 
-6. **DNS/Cloudflare:** pindahkan record `bezn.me A` ke IP server baru
+6. **DNS/Cloudflare:** pindahkan record `mysrc.me A` ke IP server baru
    (atau ubah origin di Cloudflare). Setelah TTL lewat, verifikasi:
 
    ```bash
-   curl -sI https://bezn.me/up          # → 200
-   curl -sI https://bezn.me/login       # → 200
+   curl -sI https://mysrc.me/up          # → 200
+   curl -sI https://mysrc.me/login       # → 200
    ```
 
 Catatan migrasi:
@@ -801,6 +801,6 @@ php artisan test --filter=Name       # satu class
 | Backup tidak jalan | Cek service `db` berjalan (`./start.sh`) dan `.env.docker` punya `DB_PASSWORD`. |
 | Postgres tidak bisa start | `DB_PASSWORD` kosong — `docker compose` menolak (interpolasi error). Buat random atau isi manual. |
 | Port 9090 bentrok | Ubah `PORT` di `.env.docker` lalu `./stop.sh && ./start.sh`. |
-| `https://bezn.me` → 521 dari Cloudflare | Origin tidak terjangkau. Pastikan Docker jalan (`docker compose ps`), nginx listen 80/443 (mode A: `PORT=80 ./start.sh`; mode B: vhost panel proxy → 9090), dan firewall/security group mengizinkan port tsb. |
+| `https://mysrc.me` → 521 dari Cloudflare | Origin tidak terjangkau. Pastikan Docker jalan (`docker compose ps`), nginx listen 80/443 (mode A: `PORT=80 ./start.sh`; mode B: vhost panel proxy → 9090), dan firewall/security group mengizinkan port tsb. |
 | Form ter-submit ke `http://…` padahal di `https://` | `X-Forwarded-Proto` hilang di chain proxy. Aktifkan *Always Use HTTPS* di Cloudflare; jangan timpa `X-Forwarded-Proto` Cloudflare di vhost. |
 | Setelah pindah server semua session user ter-logout | Wajar: `APP_KEY` baru dibuat di `storage/.app_key` server baru. |

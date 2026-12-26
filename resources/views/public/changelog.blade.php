@@ -1,5 +1,5 @@
 @extends('public._layout', [
-    'title' => 'Catatan Rilis — ' . $siteName,
+    'title' => 'Catatan Rilis - ' . $siteName,
     'description' => 'Riwayat versi ' . $siteName . ': fitur baru, perbaikan, dan perubahan di tiap rilis.',
 ])
 
@@ -68,7 +68,7 @@
 
         <div class="rounded-card bg-gradient-ice p-8 text-center">
             <h2 class="text-xl font-medium tracking-tightest text-ink-950">Siap mencoba {{ $siteName }}?</h2>
-            <p class="mt-1 text-ink-800">Perpendek link pertamamu sekarang — tanpa login.</p>
+            <p class="mt-1 text-ink-800">Perpendek link pertamamu sekarang - tanpa login.</p>
             <div class="mt-4 flex justify-center gap-3">
                 <a href="{{ route('home') }}" class="btn rounded-xl bg-ink-950 px-5 py-2.5 text-ink-50 hover:bg-black">Coba Sekarang</a>
                 <a href="{{ route('register') }}" class="btn rounded-xl bg-white/20 px-5 py-2.5 text-ink-950 hover:bg-white/40">Daftar Gratis</a>
